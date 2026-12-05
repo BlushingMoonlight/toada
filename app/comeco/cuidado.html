@@ -1,0 +1,42 @@
+<!doctype html>
+<html data-tela="passo-12" data-comeco="cuidado" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Antes de começar · Começo · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--passo">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" data-voltar href="../index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Voltar</a></header>
+    <div class="passo" data-passo="12"><span class="progresso" aria-hidden="true"><span class="progresso__feito" style="width: 75%"></span></span><span class="passo__numero">Passo 12 de 16</span></div>
+    <h1>Antes de começar</h1>
+    <div class="aviso aviso--atencao" role="status" id="aviso-triagem" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-first-aid-kit"/></svg>
+      <div class="aviso__corpo"><p class="aviso__titulo">Antes, fale com um médico</p>
+      <p>Pelo que você marcou, o mais seguro é ter a liberação de um médico antes de começar a treinar. Enquanto isso, você pode registrar comida, água e atividades, e eu não sugiro cargas, intensidade nem déficit.</p></div></div>
+    <div class="aviso aviso--atencao" role="status" id="aviso-gestacao" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-first-aid-kit"/></svg>
+      <div class="aviso__corpo"><p class="aviso__titulo">O que muda para você agora</p>
+      <p>Nesta fase, o Toada não faz meta de perder peso nem déficit. O treino só depois da liberação de quem acompanha a sua gestação. Pare e procure atendimento se tiver sangramento, contrações, perda de líquido, tontura, dor no peito, dor ou inchaço na panturrilha.</p></div></div>
+    <p class="texto-2" id="pergunta">Você já tem a liberação de um médico para treinar?</p>
+  </div>
+  <div class="acao-fixa acao-fixa--sozinha">
+    <button class="botao botao--principal" type="button" id="tenho">Já tenho liberação</button>
+    <button class="botao botao--texto" type="button" id="ainda-nao">Ainda não</button>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../../assets/design/toada.js"></script>
+<script src="../motor.js"></script>
+<script src="../app.js"></script>
+<script src="comeco.js"></script>
+</body>
+</html>

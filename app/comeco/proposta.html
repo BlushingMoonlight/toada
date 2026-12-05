@@ -1,0 +1,70 @@
+<!doctype html>
+<html data-tela="passo-14" data-comeco="proposta" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Sua primeira semana · Começo · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--passo">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" data-voltar href="../index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Voltar</a></header>
+    <div class="passo" data-passo="14"><span class="progresso" aria-hidden="true"><span class="progresso__feito" style="width: 88%"></span></span><span class="passo__numero">Passo 14 de 16</span></div>
+    <h1>Sua primeira semana</h1>
+    <div class="dani"><span class="dani__nome">Dani</span><p class="dani__fala" id="fala"></p></div>
+    <section class="bloco" aria-labelledby="t-gasto" id="bloco-gasto" hidden>
+      <h2 class="bloco__titulo" id="t-gasto">Seu gasto do dia</h2>
+      <p><span class="num" id="gasto"></span> kcal por dia</p>
+      <p class="texto-2">Sem treino, estimado pela sua altura, peso, idade e rotina. O treino soma.</p>
+    </section>
+    <section class="bloco" aria-labelledby="t-metas" id="bloco-metas">
+      <h2 class="bloco__titulo" id="t-metas">Metas do dia</h2>
+      <div class="metas">
+        <div class="meta" id="meta-calorias" hidden><span class="meta__linha"><span class="meta__nome">Calorias</span><span class="meta__valor"><span class="num" data-valor></span> kcal</span></span></div>
+        <div class="meta" id="meta-proteina" hidden><span class="meta__linha"><span class="meta__nome">Proteína</span><span class="meta__valor"><span class="num" data-valor></span> g</span></span></div>
+        <div class="meta" id="meta-agua" hidden><span class="meta__linha"><span class="meta__nome">Água</span><span class="meta__valor"><span class="num" data-valor></span> L</span></span></div>
+        <div class="meta" id="meta-refeicoes" hidden><span class="meta__linha"><span class="meta__nome">Refeições</span><span class="meta__valor"><span class="num" data-valor></span> por dia</span></span></div>
+      </div>
+      <div id="textos-metas"></div>
+    </section>
+    <section class="bloco" aria-labelledby="t-treinos">
+      <h2 class="bloco__titulo" id="t-treinos">Treinos da semana</h2>
+      <div class="lista" id="treinos"></div>
+      <p class="texto-2">Tudo leve na primeira semana. Depois, a Dani ajusta pelo que você registrar.</p>
+    </section>
+    <section class="bloco" aria-labelledby="t-mudar" id="bloco-mudar" hidden>
+      <h2 class="bloco__titulo" id="t-mudar">Para mudar um número</h2>
+      <p class="texto-2">Os números saem do que você contou. Corrija a resposta, e a Dani calcula de novo.</p>
+      <div class="lista">
+        <a class="linha" href="corpo.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-pencil-simple"/></svg><span class="linha__texto"><span class="linha__titulo">Altura e peso</span></span></a>
+        <a class="linha" href="objetivo.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-pencil-simple"/></svg><span class="linha__texto"><span class="linha__titulo">O que você quer agora</span></span></a>
+        <a class="linha" href="dias.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-pencil-simple"/></svg><span class="linha__texto"><span class="linha__titulo">Dias por semana</span></span></a>
+        <a class="linha" href="rotina.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-pencil-simple"/></svg><span class="linha__texto"><span class="linha__titulo">Como é o seu dia</span></span></a>
+      </div>
+    </section>
+    <section class="bloco" aria-labelledby="t-depois">
+      <h2 class="bloco__titulo" id="t-depois">Nos próximos dias, a Dani vai perguntar</h2>
+      <ul class="pontos"><li>Quanto tempo você tem por treino</li><li>Em que cidade você mora</li><li>Que horas você acorda e dorme (ou a Dani percebe pelos seus registros e confirma com você)</li></ul>
+    </section>
+  </div>
+  <div class="acao-fixa acao-fixa--sozinha">
+    <a class="botao botao--principal" id="seguir" href="../entrar.html">Gostei, vamos</a>
+    <button class="botao botao--texto" type="button" id="mudar" aria-controls="bloco-mudar" aria-expanded="false">Mudar um número</button>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../../assets/design/toada.js"></script>
+<script src="../motor.js"></script>
+<script src="../app.js"></script>
+<script src="comeco.js"></script>
+</body>
+</html>

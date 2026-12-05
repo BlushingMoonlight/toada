@@ -10,9 +10,13 @@
   - Os avisos (Web Push) entram no PR 25.
 */
 'use strict';
-var VERSAO = 'toada-app-1';
+var VERSAO = 'toada-app-2';
 var BASE = [
-  './', 'index.html', 'entrar.html', 'codigo.html', 'app.js', 'manifest.webmanifest',
+  './', 'index.html', 'entrar.html', 'codigo.html', 'app.js', 'motor.js', 'manifest.webmanifest',
+  'comeco/comeco.js', 'comeco/nascimento.html', 'comeco/menos-de-14.html', 'comeco/consentimento.html', 'comeco/nome.html',
+  'comeco/objetivo.html', 'comeco/modalidades.html', 'comeco/experiencia.html', 'comeco/onde-treina.html',
+  'comeco/dias.html', 'comeco/corpo.html', 'comeco/rotina.html', 'comeco/triagem.html', 'comeco/cuidado.html',
+  'comeco/antes-do-deficit.html', 'comeco/aviso.html', 'comeco/proposta.html',
   '../assets/config.js', '../assets/design/toada.js', '../assets/design/tokens.css', '../assets/design/componentes.css',
   '../assets/icones/phosphor.svg', '../assets/marca/favicon.svg', '../assets/marca/icone-192.png',
   '../assets/fontes/inter-latin-wght-normal.woff2', '../assets/fontes/plus-jakarta-sans-latin-wght-normal.woff2',

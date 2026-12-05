@@ -1,0 +1,54 @@
+<!doctype html>
+<html data-tela="passo-12" data-comeco="triagem" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Sua segurança · Começo · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--passo">
+  <form class="tela__conteudo" id="form" novalidate>
+    <header class="cabecalho"><a class="voltar" data-voltar href="../index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Voltar</a></header>
+    <div class="passo" data-passo="12"><span class="progresso" aria-hidden="true"><span class="progresso__feito" style="width: 75%"></span></span><span class="passo__numero">Passo 12 de 16</span></div>
+    <h1>Alguma destas vale para você?</h1>
+    <p class="texto-2">É para a sua segurança. Se alguma valer, a Dani pede a liberação de um médico antes de sugerir números.</p>
+    <fieldset class="opcoes">
+      <legend class="campo__rotulo">Marque as que valem agora.</legend>
+      <label class="opcao opcao--texto"><input type="checkbox" name="triagem" value="dor_peito"> Dor no peito</label>
+      <label class="opcao opcao--texto"><input type="checkbox" name="triagem" value="tontura_desmaio"> Tontura ou desmaio</label>
+      <label class="opcao opcao--texto"><input type="checkbox" name="triagem" value="problema_coracao"> Problema no coração</label>
+      <label class="opcao opcao--texto"><input type="checkbox" name="triagem" value="pressao_sem_controle"> Pressão alta sem controle</label>
+      <label class="opcao opcao--texto"><input type="checkbox" name="triagem" value="medico_evitar"> Um médico já disse para evitar exercício</label>
+      <label class="opcao opcao--texto"><input type="checkbox" name="triagem" value="osso_articulacao"> Problema nos ossos ou nas articulações que piora com exercício</label>
+      <label class="opcao opcao--texto"><input type="checkbox" name="triagem" value="outra_cronica"> Outra doença crônica</label>
+      <label class="opcao opcao--texto"><input type="checkbox" name="triagem" value="remedio_cronico"> Remédio para doença crônica</label>
+      <label class="opcao opcao--texto"><input type="checkbox" name="triagem" value="doenca_renal"> Doença renal</label>
+      <label class="opcao opcao--texto" data-gestacao hidden><input type="checkbox" name="triagem" value="gestacao"> Grávida, amamentando ou no pós-parto</label>
+    </fieldset>
+    <fieldset class="opcoes" id="qual-fase" hidden>
+      <legend class="campo__rotulo">Qual delas?</legend>
+      <label class="opcao"><input type="radio" name="fase" value="gravida"> Grávida</label>
+      <label class="opcao"><input type="radio" name="fase" value="amamentando"> Amamentando</label>
+      <label class="opcao"><input type="radio" name="fase" value="pos_parto"> No pós-parto</label>
+    </fieldset>
+  </form>
+  <div class="acao-fixa acao-fixa--sozinha">
+    <button class="botao botao--principal" type="submit" form="form" id="seguir">Nenhuma destas</button>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../../assets/design/toada.js"></script>
+<script src="../motor.js"></script>
+<script src="../app.js"></script>
+<script src="comeco.js"></script>
+</body>
+</html>

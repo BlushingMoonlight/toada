@@ -1,0 +1,76 @@
+<!doctype html>
+<html data-tela="passo-7" data-comeco="experiencia" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Como você está em cada uma? · Começo · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--passo">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" data-voltar href="../index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Voltar</a></header>
+    <div class="passo" data-passo="7"><span class="progresso" aria-hidden="true"><span class="progresso__feito" style="width: 44%"></span></span><span class="passo__numero">Passo 7 de 16</span></div>
+    <h1>Como você está em cada uma?</h1>
+    <p class="texto-2">Uma resposta para cada modalidade que você marcou. Assim a Dani acerta o começo de cada treino.</p>
+    <div class="grupos-escolha" data-escolha-tudo>
+    <fieldset class="opcoes" data-modalidade="musculacao" hidden>
+      <legend class="campo__rotulo">Musculação</legend>
+      <label class="opcao"><input type="radio" name="exp-musculacao" value="comecando"> Começando</label>
+      <label class="opcao"><input type="radio" name="exp-musculacao" value="voltando"> Voltando depois de um tempo</label>
+      <label class="opcao"><input type="radio" name="exp-musculacao" value="ja_treina"> Já treino</label>
+    </fieldset>
+    <fieldset class="opcoes" data-modalidade="corrida" hidden>
+      <legend class="campo__rotulo">Corrida</legend>
+      <label class="opcao"><input type="radio" name="exp-corrida" value="comecando"> Começando</label>
+      <label class="opcao"><input type="radio" name="exp-corrida" value="voltando"> Voltando depois de um tempo</label>
+      <label class="opcao"><input type="radio" name="exp-corrida" value="ja_treina"> Já treino</label>
+    </fieldset>
+    <fieldset class="opcoes opcoes--grade-2" data-modalidade="corrida" hidden>
+      <legend class="campo__rotulo">Qual foi a maior corrida do último mês?</legend>
+      <label class="opcao"><input type="radio" name="maior-corrida" value="nenhum"> Nenhuma</label>
+      <label class="opcao"><input type="radio" name="maior-corrida" value="ate_3km"> Até 3 km</label>
+      <label class="opcao"><input type="radio" name="maior-corrida" value="3_5km"> 3 a 5 km</label>
+      <label class="opcao"><input type="radio" name="maior-corrida" value="5_10km"> 5 a 10 km</label>
+      <label class="opcao"><input type="radio" name="maior-corrida" value="10_21km"> 10 a 21 km</label>
+      <label class="opcao"><input type="radio" name="maior-corrida" value="mais_21km"> Mais de 21 km</label>
+    </fieldset>
+    <fieldset class="opcoes" data-modalidade="caminhada" hidden>
+      <legend class="campo__rotulo">Caminhada</legend>
+      <label class="opcao"><input type="radio" name="exp-caminhada" value="comecando"> Começando</label>
+      <label class="opcao"><input type="radio" name="exp-caminhada" value="voltando"> Voltando depois de um tempo</label>
+      <label class="opcao"><input type="radio" name="exp-caminhada" value="ja_treina"> Já treino</label>
+    </fieldset>
+    <fieldset class="opcoes" data-modalidade="bike" hidden>
+      <legend class="campo__rotulo">Bike</legend>
+      <label class="opcao"><input type="radio" name="exp-bike" value="comecando"> Começando</label>
+      <label class="opcao"><input type="radio" name="exp-bike" value="voltando"> Voltando depois de um tempo</label>
+      <label class="opcao"><input type="radio" name="exp-bike" value="ja_treina"> Já treino</label>
+    </fieldset>
+    <fieldset class="opcoes opcoes--grade-2" data-modalidade="bike" hidden>
+      <legend class="campo__rotulo">Qual foi o maior pedal do último mês?</legend>
+      <label class="opcao"><input type="radio" name="maior-bike" value="nenhum"> Nenhum</label>
+      <label class="opcao"><input type="radio" name="maior-bike" value="ate_30min"> Até 30 min</label>
+      <label class="opcao"><input type="radio" name="maior-bike" value="30min_1h"> 30 min a 1 h</label>
+      <label class="opcao"><input type="radio" name="maior-bike" value="1_2h"> 1 a 2 h</label>
+      <label class="opcao"><input type="radio" name="maior-bike" value="2_3h"> 2 a 3 h</label>
+      <label class="opcao"><input type="radio" name="maior-bike" value="mais_3h"> Mais de 3 h</label>
+    </fieldset>
+    </div>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../../assets/design/toada.js"></script>
+<script src="../motor.js"></script>
+<script src="../app.js"></script>
+<script src="comeco.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html data-tela="passo-10" data-comeco="corpo" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Sobre o seu corpo · Começo · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--passo">
+  <form class="tela__conteudo" id="form" novalidate>
+    <header class="cabecalho"><a class="voltar" data-voltar href="../index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Voltar</a></header>
+    <div class="passo" data-passo="10"><span class="progresso" aria-hidden="true"><span class="progresso__feito" style="width: 63%"></span></span><span class="passo__numero">Passo 10 de 16</span></div>
+    <h1>Sobre o seu corpo</h1>
+    <p class="texto-2">Para calcular o seu gasto do dia. O sexo serve só para as fórmulas e não muda como a Dani fala com você.</p>
+    <fieldset class="opcoes">
+      <legend class="campo__rotulo">Sexo para os cálculos</legend>
+      <label class="opcao"><input type="radio" name="sexo" value="feminino"> Feminino</label>
+      <label class="opcao"><input type="radio" name="sexo" value="masculino"> Masculino</label>
+      <label class="opcao"><input type="radio" name="sexo" value="nao_dizer"> Prefiro não dizer</label>
+    </fieldset>
+    <div class="campo">
+      <label class="campo__rotulo" for="altura">Altura (cm)</label>
+      <input class="campo__entrada" id="altura" type="text" inputmode="numeric" maxlength="5">
+      <span class="campo__erro" id="altura-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span>
+    </div>
+    <div class="campo">
+      <label class="campo__rotulo" for="peso">Peso (kg)</label>
+      <input class="campo__entrada" id="peso" type="text" inputmode="decimal" maxlength="6">
+      <span class="campo__erro" id="peso-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span>
+    </div>
+    <button class="botao botao--texto" type="button" id="sem-peso">Não sei meu peso agora</button>
+  </form>
+  <div class="acao-fixa acao-fixa--sozinha">
+    <button class="botao botao--principal" type="submit" form="form" disabled>Continuar</button>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../../assets/design/toada.js"></script>
+<script src="../motor.js"></script>
+<script src="../app.js"></script>
+<script src="comeco.js"></script>
+</body>
+</html>
