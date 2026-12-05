@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Toada — verificar_design.mjs (DEC-039, DEC-048).
-// Confere o sistema de design e as telas do protótipo. Sai com código 1 se achar um erro.
+// Confere o sistema de design, as telas do protótipo e as do app real (app/). Sai com código 1 se achar um erro.
 //
 // Como rodar (na raiz do repositório toada):
 //   node scripts/verificar_design.mjs            → tudo (a parte das páginas precisa do Playwright)
@@ -160,7 +160,9 @@ function textoVisivel(html) {
   return html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<template[\s\S]*?<\/template>/gi, (t) => t.replace(/<[^>]+>/g, ' '))
     .replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
 }
-for (const arq of listar('prototipo', ['.html'])) {
+// As telas: o protótipo e o app real (app/, entrega 1, DEC-132 no toada-sistema).
+const TELAS = () => [...listar('prototipo', ['.html']), ...listar('app', ['.html'])];
+for (const arq of TELAS()) {
   const html = fs.readFileSync(path.join(RAIZ, arq), 'utf8');
   const txt = textoVisivel(html);
   // DEC-052: "plano alimentar", "cardápio" e "dieta" só aparecem nas telas do Modo profissional, marcadas com
@@ -189,14 +191,14 @@ async function conferirPaginas() {
   try { chromium = createRequire(import.meta.url)('playwright').chromium; }
   catch { try { chromium = createRequire(path.join(RAIZ, 'package.json'))('playwright').chromium; } catch { chromium = null; } }
   if (!chromium) { avisos.push('Playwright não encontrado: a parte das páginas (alvo, texto, rolagem, botão principal) não rodou.'); return; }
-  const paginas = listar('prototipo', ['.html']);
+  const paginas = TELAS();
   if (!paginas.length) return;
   const servidor = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
     if (p.endsWith('/')) p += 'index.html';
     const f = path.join(RAIZ, p);
     if (!f.startsWith(RAIZ) || !fs.existsSync(f)) { res.writeHead(404); return res.end(); }
-    const tipo = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }[path.extname(f)] || 'application/octet-stream';
+    const tipo = { '.webmanifest': 'application/manifest+json', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png' }[path.extname(f)] || 'application/octet-stream';
     res.writeHead(200, { 'content-type': tipo }); fs.createReadStream(f).pipe(res);
   });
   await new Promise((r) => servidor.listen(0, r));
