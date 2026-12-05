@@ -69,6 +69,9 @@
 
   // ---------- 2. A sessão ----------
   var SESSAO = 'toada-sessao';
+  // A versão do texto do consentimento dos dados de saúde (o passo 3 do começo e o "Dar de novo" de V10). O texto
+  // completo vem com a revisão jurídica; aí a versão muda aqui, num lugar só.
+  T.VERSAO_SAUDE = 'saude-v1-rascunho';
   T.sessao = function () { var s = ler(SESSAO); return s && typeof s.token === 'string' ? s : null; };
   T.guardarSessao = function (r, email) {
     gravar(SESSAO, { token: r.token, email: email, faixa_etaria: r.faixa_etaria || null, estado: r.estado || null, desde: new Date().toISOString() });
@@ -93,6 +96,12 @@
       gravar(FILA, f);
       T.fila.subir();
       return f.length;
+    },
+    // A conta saiu do aparelho (pediu a exclusão): os registros dela saem da fila, os de outra conta ficam.
+    esquecerDe: function (dono) {
+      if (!dono) return;
+      var f = ler(FILA) || [], resto = f.filter(function (i) { return i.dono !== dono; });
+      if (resto.length !== f.length) gravar(FILA, resto.length ? resto : null);
     },
     // Só os registros de quem está na sessão agora.
     tamanho: function () { var s = T.sessao(); return (ler(FILA) || []).filter(function (i) { return s && i.dono === s.email; }).length; },

@@ -1,0 +1,40 @@
+<!doctype html>
+<html data-tela="V11" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Excluir conta · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" href="privacidade.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Privacidade</a><span class="cabecalho__titulo">Excluir conta</span></header>
+    <ul class="pontos"><li>Tudo será apagado: perfil, corpo, comida, treinos, conversa, memória e fotos.</li><li>A assinatura é cancelada junto.</li><li>Você tem 7 dias para desfazer, pelo e-mail que chega agora. No 8º dia, a exclusão acontece e não dá para voltar.</li></ul>
+    <p class="texto-2">Antes, se quiser, baixe os seus dados em Privacidade e dados.</p>
+    <form id="form-excluir" novalidate>
+      <div class="campo"><label class="campo__rotulo" for="palavra">Escreva EXCLUIR para confirmar</label><input class="campo__entrada" id="palavra" autocomplete="off" autocapitalize="characters" spellcheck="false"><span class="campo__erro" id="palavra-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div>
+    </form>
+    <div class="aviso aviso--risco" id="excluir-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+  </div>
+  <div class="acao-fixa">
+    <button class="botao botao--principal" type="submit" form="form-excluir" id="excluir" disabled><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Excluir conta e dados</span></button>
+  </div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="voce.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

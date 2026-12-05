@@ -1,0 +1,44 @@
+<!doctype html>
+<html data-tela="V10" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Seus dados de saúde · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <form class="tela__conteudo" id="form-dar" novalidate>
+    <header class="cabecalho"><a class="voltar" href="privacidade.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Privacidade</a><span class="cabecalho__titulo">Dar a permissão</span></header>
+    <h1>Seus dados de saúde</h1>
+    <ul class="pontos">
+      <li>Para calcular suas metas e conversar com você, o Toada usa dados de saúde: corpo, comida e treino.</li>
+      <li>Eles ficam no servidor do Toada e vão à OpenAI (fora do Brasil) para a Dani responder.</li>
+      <li>Você vê, corrige e apaga tudo quando quiser.</li>
+    </ul>
+    <details class="detalhe"><summary>Ler o texto completo</summary>
+      <p class="texto-2">O texto completo, com as bases legais e os seus direitos, entra aqui depois da revisão jurídica.</p></details>
+    <label class="opcao opcao--texto"><input type="checkbox" id="concordo"> Concordo com o uso dos meus dados de saúde para isso</label>
+    <div class="aviso aviso--risco" id="dar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+  </form>
+  <div class="acao-fixa">
+    <button class="botao botao--principal" type="submit" form="form-dar" id="dar" disabled><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Dar a permissão</span></button>
+  </div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="voce.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

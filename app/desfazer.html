@@ -1,0 +1,35 @@
+<!doctype html>
+<html data-tela="V11a" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Desfazer a exclusão · Toada</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../assets/design/tokens.css">
+<link rel="stylesheet" href="../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--passo">
+  <div class="tela__conteudo">
+    <h1>Desfazer a exclusão</h1>
+    <p class="texto-2" id="explica">A conta volta como estava antes do pedido. Depois, você entra de novo pelo código no e-mail.</p>
+    <div class="aviso aviso--atencao" id="feito" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../assets/icones/phosphor.svg#i-check-circle"/></svg><div class="aviso__corpo"><p class="aviso__titulo">A conta voltou</p><p>Nada foi apagado. Entre de novo pelo código no e-mail.</p></div></div>
+    <div class="aviso aviso--risco" id="desfazer-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+  </div>
+  <div class="acao-fixa acao-fixa--sozinha">
+    <button class="botao botao--principal" type="button" id="desfazer"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Desfazer a exclusão</span></button>
+    <a class="botao botao--principal" href="entrar.html" id="entrar" hidden>Entrar</a>
+  </div>
+</main>
+<script src="../assets/config.js"></script>
+<script src="app.js"></script>
+<script src="desfazer.js"></script>
+<script src="../assets/design/toada.js"></script>
+</body>
+</html>

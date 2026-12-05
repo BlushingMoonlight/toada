@@ -14,7 +14,7 @@
   var T = window.Toada, M = window.ToadaMotor;
   var raiz = document.documentElement;
   var tela = raiz.dataset.comeco;
-  var VERSAO_CONSENTIMENTO = 'saude-v1-rascunho';   // a versão do texto do passo 3 (o completo vem com a revisão jurídica)
+  var VERSAO_CONSENTIMENTO = T.VERSAO_SAUDE;   // a versão do texto do passo 3 (app.js; o completo vem com a revisão jurídica)
   var TRIAGEM = ['dor_peito', 'tontura_desmaio', 'problema_coracao', 'pressao_sem_controle', 'medico_evitar',
     'osso_articulacao', 'outra_cronica', 'remedio_cronico', 'doenca_renal'];
 
