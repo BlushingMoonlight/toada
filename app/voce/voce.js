@@ -1,6 +1,8 @@
 /*
-  Você › Privacidade e dados (V10) e Excluir conta (V11), as telas reais (PR 9; DEC-135, DEC-136).
-  Falam com os workflows 12 (consentimentos), 13 (meus dados), 14 (excluir) e 10 (sair), sempre com a sessão.
+  Você › Privacidade e dados (V10) e Excluir conta (V11), as telas reais (PR 9; DEC-135, DEC-136), e Responsável
+  (V12, de 14 a 17; PR 11, DEC-138).
+  Falam com os workflows 12 (consentimentos), 13 (meus dados), 14 (excluir), 15 (responsável) e 10 (sair), sempre
+  com a sessão.
   Nada do que vem do servidor vai para o HTML como código: só textContent.
 */
 (function () {
@@ -46,6 +48,8 @@
   // ---------- Você (V) ----------
   if (tela === 'V') {
     $('hoje').setAttribute('data-data', hojeIso());
+    // De 14 a 17, a linha do responsável (V12).
+    if ((T.sessao() || {}).faixa_etaria === '14-17') $('linha-responsavel').hidden = false;
     $('sair').addEventListener('click', function () {
       var b = this; b.disabled = true; avisar('sair-erro', '');
       T.chamar('sair', {}).then(function (r) {
@@ -160,6 +164,63 @@
         avisar('excluir-erro', erroDe(r));
       });
     });
+  }
+
+  // ---------- Responsável (V12, de 14 a 17) ----------
+  if (tela === 'V12') {
+    var acao = $('acao'), estadoAtual = '';
+    var ERROS_CONVITE = {
+      sem_internet: ERROS.sem_internet,
+      muitos_convites: 'Já saíram 5 convites hoje. Tente de novo amanhã.',
+      muitos_pedidos_rede: 'Muitos convites saíram desta rede agora. Espere alguns minutos e tente de novo.',
+      so_14_a_17: 'Com 18 anos, a conta não precisa mais de responsável.',
+      email_falhou: 'Não deu para mandar o convite agora. Tente de novo em alguns minutos.',
+      email_invalido: 'O e-mail do responsável não recebeu o convite. Mande para outro e-mail.',
+      erro: 'Não deu para mandar o convite agora. Tente de novo.',
+    };
+    var mostrar = function (r) {
+      estadoAtual = r.estado;
+      $('vinculo').hidden = r.estado === 'nenhum';
+      $('sem-convite').hidden = r.estado !== 'nenhum';
+      if (r.estado === 'confirmado') {
+        $('estado').textContent = 'Vínculo confirmado em ' + diaMes(r.confirmado_em);
+        // A conta abriu: o que o Começo deixou neste aparelho sobe agora (entrada.md, "Até o responsável confirmar").
+        T.contaAbriu(); T.subirComeco();
+      } else if (r.estado === 'convidado') {
+        $('estado').textContent = 'Esperando a confirmação · convite enviado em ' + diaMes(r.convidado_em);
+      }
+      $('resp-email').textContent = r.email || '';
+      acao.hidden = r.estado === 'confirmado';
+      acao.querySelector('[data-rotulo]').textContent = r.estado === 'nenhum' ? 'Mandar convite' : 'Reenviar convite';
+      delete acao.dataset.texto;
+    };
+    var carregarV12 = function () {
+      $('carregando').hidden = false; $('erro-carregar').hidden = true;
+      T.chamar('responsavel/estado', {}).then(function (r) {
+        $('carregando').hidden = true;
+        if (!r.ok || !r.estado) {
+          $('erro-carregar').querySelector('[data-texto]').textContent = r.motivo === 'sem_internet' ? ERROS.sem_internet : 'Não deu para carregar agora.';
+          $('erro-carregar').hidden = false; return;
+        }
+        mostrar(r);
+      });
+    };
+    $('tentar').addEventListener('click', carregarV12);
+    acao.addEventListener('click', function () {
+      // Sem convite: o passo 17, com o campo do e-mail.
+      if (estadoAtual === 'nenhum') { location.href = '../responsavel.html'; return; }
+      var b = this; T.tela.ocupado(b, true, 'Mandando o convite'); avisar('acao-erro', ''); $('reenviado').hidden = true;
+      // Sem e-mail: o mesmo do convite que está valendo (o workflow 15 o conhece; aqui ele aparece escondido).
+      T.chamar('responsavel/convite', {}).then(function (r) {
+        T.tela.ocupado(b, false);
+        if (r.ok) { $('reenviado').hidden = false; carregarV12(); return; }
+        if (r.motivo === 'ja_confirmado') { carregarV12(); return; }
+        if (r.motivo === 'so_14_a_17') { T.fezDezoito(); location.replace('index.html'); return; }
+        if (r.motivo === 'muitos_pedidos_rede' && (Number(r.espera_minutos) || 0) > 60) { avisar('acao-erro', 'Muitos convites saíram desta rede hoje. Tente de novo mais tarde ou de outra rede, como os dados do celular.'); return; }
+        avisar('acao-erro', Object.prototype.hasOwnProperty.call(ERROS_CONVITE, r.motivo) ? ERROS_CONVITE[r.motivo] : ERROS_CONVITE.erro);
+      });
+    });
+    carregarV12();
   }
 
   // ---------- Pedido recebido (V11, variante) ----------
