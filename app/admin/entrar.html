@@ -1,0 +1,94 @@
+<!doctype html>
+<html data-tela="AE" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Entrar · Administrador · Toada</title>
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--passo">
+  <!-- 1. Entrar: o e-mail e a senha (no aparelho lembrado, só a senha). -->
+  <form class="tela__conteudo" id="passo-entrar" novalidate>
+    <header class="cabecalho"><span class="cabecalho__titulo">Administrador</span></header>
+    <h1>Entrar</h1>
+    <p class="texto-2" id="lembrado-ajuda" hidden>Este aparelho está lembrado: entra só com a senha.</p>
+    <div class="campo" id="caixa-email">
+      <label class="campo__rotulo" for="email">E-mail</label>
+      <input class="campo__entrada" id="email" name="username" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false">
+    </div>
+    <div class="campo">
+      <label class="campo__rotulo" for="senha">Senha</label>
+      <input class="campo__entrada" id="senha" name="password" type="password" autocomplete="current-password">
+      <span class="campo__erro" id="senha-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span>
+    </div>
+    <label class="interruptor">Mostrar a senha<input type="checkbox" role="switch" data-mostrar="senha"></label>
+    <div class="aviso aviso--atencao" id="bloqueado" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-lock"/></svg><div class="aviso__corpo"><p class="aviso__titulo">Entrada bloqueada por 15 minutos</p><p data-texto></p></div></div>
+    <p class="texto-2" id="codigo-depois">Depois da senha, num aparelho novo, um código chega ao seu e-mail.</p>
+    <button class="botao botao--texto" type="button" id="esquecer" hidden>Não é você? Esquecer este aparelho</button>
+    <button class="botao botao--texto" type="button" id="ir-senha">Primeiro acesso ou esqueci a senha</button>
+  </form>
+
+  <!-- 2. O código do e-mail (o segundo fator). -->
+  <div class="tela__conteudo" id="passo-codigo" hidden>
+    <header class="cabecalho"><button class="voltar" type="button" data-voltar><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Voltar</button><span class="cabecalho__titulo">O código</span></header>
+    <h1>Digite o código</h1>
+    <p class="texto-2">Mandamos 6 números para o seu e-mail. Vale 10 minutos e uma vez só.</p>
+    <div class="campo">
+      <label class="campo__rotulo" for="codigo">Código</label>
+      <input class="campo__entrada campo__entrada--codigo" id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6">
+      <span class="campo__erro" id="codigo-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span>
+    </div>
+    <label class="interruptor">Lembrar este aparelho<input type="checkbox" role="switch" id="lembrar" checked></label>
+    <p class="texto-2">Lembrado, este aparelho entra só com a senha por até 90 dias (30 dias sem uso apagam a lembrança).</p>
+    <p class="texto-2" id="reenviado" role="status" hidden>Mandamos outro código. Confira o último e-mail do Toada.</p>
+  </div>
+
+  <!-- 3. Criar a senha: o primeiro acesso e "Esqueci a senha". -->
+  <form class="tela__conteudo" id="passo-senha" novalidate hidden>
+    <header class="cabecalho"><button class="voltar" type="button" data-voltar><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Voltar</button><span class="cabecalho__titulo">A senha</span></header>
+    <h1>Criar a senha</h1>
+    <p class="texto-2" id="senha-ajuda-1">O código vai ao e-mail do administrador. A senha nova encerra as sessões e esquece os aparelhos lembrados.</p>
+    <div class="campo" id="caixa-email-senha">
+      <label class="campo__rotulo" for="email-senha">E-mail</label>
+      <input class="campo__entrada" id="email-senha" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false">
+      <span class="campo__erro" id="email-senha-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span>
+    </div>
+    <div class="conteudo" id="senha-nova-campos" hidden>
+      <p class="texto-2" id="mandado" role="status">Se este for o e-mail do administrador, o código chegou. Ele vale 10 minutos.</p>
+      <div class="campo">
+        <label class="campo__rotulo" for="codigo-senha">Código</label>
+        <input class="campo__entrada campo__entrada--codigo" id="codigo-senha" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6">
+        <span class="campo__erro" id="codigo-senha-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span>
+      </div>
+      <div class="campo">
+        <label class="campo__rotulo" for="senha-nova">Senha nova</label>
+        <input class="campo__entrada" id="senha-nova" type="password" autocomplete="new-password" data-ajuda="senha-nova-ajuda" aria-describedby="senha-nova-ajuda">
+        <span class="campo__ajuda" id="senha-nova-ajuda">No mínimo 12 caracteres.</span>
+        <span class="campo__erro" id="senha-nova-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span>
+      </div>
+      <label class="interruptor">Mostrar a senha<input type="checkbox" role="switch" data-mostrar="senha-nova"></label>
+    </div>
+  </form>
+
+  <div class="acao-fixa acao-fixa--sozinha" id="acoes-entrar">
+    <button class="botao botao--principal" type="submit" form="passo-entrar" id="continuar" disabled><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Continuar</span></button>
+  </div>
+  <div class="acao-fixa acao-fixa--sozinha" id="acoes-codigo" hidden>
+    <button class="botao botao--texto" type="button" id="reenviar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Reenviar código</span></button>
+  </div>
+  <div class="acao-fixa acao-fixa--sozinha" id="acoes-senha" hidden>
+    <button class="botao botao--principal" type="submit" form="passo-senha" id="mandar-senha" disabled><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Mandar o código</span></button>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="admin.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

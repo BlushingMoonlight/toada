@@ -135,7 +135,8 @@
     },
   };
   // A área do responsável (app/responsavel/) é outra conta: lá, nada do adolescente sobe (DEC-138).
-  var NA_AREA = /\/responsavel\//.test(location.pathname);
+  // Na área do responsável e na do administrador, nada da conta do app neste aparelho (a fila, o tempo de uso) roda.
+  var NA_AREA = /\/(responsavel|admin)\//.test(location.pathname);
   window.addEventListener('online', function () { if (!NA_AREA) T.fila.subir(); });
 
   function novoId() {
@@ -442,7 +443,13 @@
     ativo: function () { var s = T.sessao(); return !NA_AREA && !!s && s.faixa_etaria === '14-17' && s.estado === 'ativa'; },
     ler: function () {
       var s = T.sessao(), t = ler(TEMPO);
-      if (!s || !t || t.dono !== s.email || typeof t.dias !== 'object' || !t.dias) return { dono: s ? s.email : null, dias: {}, limite: null, avisado: null };
+      if (!s || !t || t.dono !== s.email || typeof t.dias !== 'object' || !t.dias) t = { dono: s ? s.email : null, dias: {}, limite: null, avisado: null };
+      // Um código aleatório deste aparelho, só para o servidor somar os aparelhos do mesmo dia (DEC-145).
+      if (t.dono && !/^[a-z0-9]{8,32}$/.test(t.aparelho || '')) {
+        var b = new Uint8Array(8); crypto.getRandomValues(b);
+        t.aparelho = Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+        gravar(TEMPO, t);
+      }
       return t;
     },
     somar: function (segundos) {
@@ -457,16 +464,21 @@
     // A conta saiu do aparelho (pediu a exclusão): o tempo dela sai junto.
     esquecer: function () { gravar(TEMPO, null); },
     guardarLimite: function (n) { var t = T.tempo.ler(); if (!t.dono) return; t.limite = n; gravar(TEMPO, t); },
-    minutosHoje: function () { return Math.floor((Number(T.tempo.ler().dias[hojeSP()]) || 0) / 60); },
+    // Os minutos de hoje: os deste aparelho mais os dos outros, que o servidor contou na última subida (DEC-145).
+    minutosHoje: function () {
+      var t = T.tempo.ler(), hoje = hojeSP();
+      return Math.floor((Number(t.dias[hoje]) || 0) / 60) + (t.outrosDia === hoje ? Number(t.outros) || 0 : 0);
+    },
     subir: function () {
       if (!T.tempo.ativo()) return Promise.resolve();
       var t = T.tempo.ler(), dias = Object.keys(t.dias).sort().slice(-7).map(function (d) { return { dia: d, minutos: Math.min(1440, Math.floor(t.dias[d] / 60)) }; });
       if (!dias.length) return Promise.resolve();
-      return T.chamar('responsavel/tempo', { dias: dias }).then(function (r) {
+      return T.chamar('responsavel/tempo', { aparelho: t.aparelho, dias: dias }).then(function (r) {
         // Sem vínculo confirmado, o servidor não grava: a conta volta a esperar um responsável e o app para de contar.
         if (r.ok && r.vinculo === false) { T.tempo.esquecer(); T.contaEspera(); return; }
         if (!r.ok || !Object.prototype.hasOwnProperty.call(r, 'limite_minutos_dia')) return;
-        var t2 = T.tempo.ler(); t2.limite = Number(r.limite_minutos_dia) || null; gravar(TEMPO, t2); T.tempo.conferir();
+        var t2 = T.tempo.ler(); t2.limite = Number(r.limite_minutos_dia) || null;
+        t2.outros = Number(r.outros_hoje) || 0; t2.outrosDia = hojeSP(); gravar(TEMPO, t2); T.tempo.conferir();
       });
     },
     // Passou do limite: o recado, uma vez por dia, em qualquer tela. "Entendi" só fecha o recado.

@@ -39,7 +39,6 @@
     // R3 a R5 (DEC-140): o vínculo deixou de valer (outro aparelho encerrou, a conta está sendo excluída ou fez 18).
     vinculo_acabou: 'O vínculo não vale mais para esta conta. Volte ao início da área.',
     adolescente_retirou: 'Essa permissão foi desligada pelo adolescente e não liga por aqui.',
-    outro_responsavel_retirou: 'Essa permissão foi desligada por outro responsável e não liga por aqui.',
     email_falhou: 'Não deu para mandar o e-mail com o Desfazer agora, e nada foi excluído. Tente de novo em alguns minutos.',
     erro: 'Não deu para fazer isso agora. Tente de novo.',
   };
@@ -256,12 +255,12 @@
       TIPOS.forEach(function (t) {
         var c = consent(a, t), cx = $(t), sub = $(t + '-sub');
         cx.checked = !!(c && c.dado);
-        // Dá de novo só o que ele mesmo retirou, ou as fotos em aberto na confirmação (DEC-140, DEC-143): o servidor diz.
+        // Dá de novo o que um responsável retirou (ele ou um de antes) e as fotos em aberto; nunca o que o adolescente
+        // retirou (DEC-140, DEC-145): o servidor diz.
         var podeDar = Array.isArray(a.pode_dar) ? a.pode_dar.indexOf(t) >= 0 : (!c && t === 'fotos');
         cx.disabled = !cx.checked && !podeDar;
         sub.hidden = !cx.disabled;
-        sub.textContent = c && !c.dado && c.por === 'responsavel' ? 'Desligada por outro responsável.'
-          : c && !c.dado ? 'Desligada por ' + nome + '.' : 'Só ' + nome + ' liga, no aparelho.';
+        sub.textContent = c && !c.dado ? 'Desligada por ' + nome + '.' : 'Só ' + nome + ' liga, no aparelho.';
       });
       $('conversa').checked = ajustes(a).conversa !== false;
     };
