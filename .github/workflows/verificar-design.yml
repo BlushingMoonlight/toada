@@ -16,8 +16,10 @@ permissions:
   contents: read
 
 # O PR que recebe um commit novo cancela a conferência velha.
+# Editar só o título ou a descrição fica num grupo à parte ("-edicao"): não roda nada e não cancela a conferência
+# que está rodando no mesmo commit (sem isso, ela ficava cancelada; marialuisa-sistema#138).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}${{ github.event.action == 'edited' && !github.event.changes.base && '-edicao' || '' }}
   cancel-in-progress: true
 
 jobs:
