@@ -4,7 +4,7 @@ name: Verificar design
 # alvo de 44 px; texto de 12 px ou mais; sem rolar para o lado; um botão principal por tela; data gerada;
 # palavras proibidas; nenhum endereço de servidor. Ver scripts/verificar_design.mjs.
 # Econômico (ADR 0016): a parte estática (leve) roda em todo PR; a das páginas (Playwright, pesada) só depois dela,
-# só quando o PR mexe em tela, estilo ou script de tela, e só no PR que vai para a main fora de rascunho (item 13). Os testes completos na main rodam uma vez por dia pela
+# só quando o PR mexe em tela (o protótipo ou o site), estilo ou script de tela, e só no PR que vai para a main fora de rascunho (item 13). Os testes completos na main rodam uma vez por dia pela
 # "Conferir a Fase 2" do toada-sistema, que roda este verificador inteiro na main do toada.
 on:
   pull_request:
@@ -46,7 +46,7 @@ jobs:
           git diff --name-only "origin/${{ github.base_ref }}...HEAD" > /tmp/mudou.txt
           cat /tmp/mudou.txt
           # prototipo/direcoes/ fica de fora do verificador (o registro da etapa 1): não conta.
-          if grep -vE '^prototipo/direcoes/' /tmp/mudou.txt | grep -qE '^(prototipo/|assets/|scripts/verificar_design\.mjs$|package\.json$|\.github/workflows/verificar-design\.yml$)'; then
+          if grep -vE '^prototipo/direcoes/' /tmp/mudou.txt | grep -qE '^(prototipo/|assets/|index\.html$|pedir/|guias/|privacidade/|scripts/verificar_design\.mjs$|package\.json$|\.github/workflows/verificar-design\.yml$)'; then
             echo "telas=true" >> "$GITHUB_OUTPUT"
           else
             echo "telas=false" >> "$GITHUB_OUTPUT"

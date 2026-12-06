@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- O site do Toada (DEC-151, DEC-154). Só as páginas que pedem para ser indexadas, cada uma com o lastmod da última
+     mudança (o verificar_design.mjs confere). O app (app/), o protótipo (prototipo/) e a página do link do e-mail
+     (pedir/confirmar/) ficam de fora, com noindex. Entregue pelo Search Console (propriedade de prefixo). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://blushingmoonlight.github.io/toada/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://blushingmoonlight.github.io/toada/pedir/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://blushingmoonlight.github.io/toada/guias/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://blushingmoonlight.github.io/toada/privacidade/</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+</urlset>
