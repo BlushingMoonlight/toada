@@ -1,0 +1,68 @@
+<!doctype html>
+<html data-tela="SI4" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Confirmar o pedido · Toada</title>
+<meta name="description" content="A página do link do e-mail: confirma o pedido para entrar no Toada.">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+<link rel="stylesheet" href="../../assets/design/site.css">
+</head>
+<body>
+<main class="tela site">
+  <div class="tela__conteudo site__conteudo">
+    <header class="site-topo"><a class="site-topo__inicio" href="../../" aria-label="Toada, início"><svg class="marca site-topo__marca" viewBox="0 0 214 64" role="img" aria-label="Toada">
+      <g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round">
+        <path d="M14 8V46A12 12 0 0 0 26 58"/><path d="M5 24H26"/><circle class="marca__destaque" cx="52" cy="40" r="18"/>
+        <circle cx="96" cy="40" r="18"/><path d="M114 22V58"/><circle cx="140" cy="40" r="18"/><path d="M158 6V58"/>
+        <circle cx="184" cy="40" r="18"/><path d="M202 22V58"/>
+      </g>
+    </svg></a><a class="botao botao--texto" href="../../app/">Entrar no app</a></header>
+    <noscript><div class="aviso aviso--atencao"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><div class="aviso__corpo"><p>O pedido precisa do JavaScript ligado no navegador.</p></div></div></noscript>
+    <section class="site-parte" id="abrindo" aria-labelledby="t-abrindo">
+      <h1 id="t-abrindo">Confirmar o pedido</h1>
+      <p class="texto-2" role="status">Abrindo o pedido.</p>
+    </section>
+    <section class="site-parte" id="confirmar" aria-labelledby="t-confirmar" hidden>
+      <h1 id="t-confirmar">Confirmar o pedido</h1>
+      <div class="aviso aviso--risco" id="confirmar-aviso" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+      <p id="confirmar-email" hidden>O pedido é do e-mail <strong data-email></strong>.</p>
+      <p class="texto-2">Só o toque no botão confirma: abrir o link não confirma nada.</p>
+      <button class="botao botao--principal" id="confirmar-botao" type="button"><svg class="icone" aria-hidden="true" data-girando hidden><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Confirmar o pedido</span></button>
+    </section>
+    <section class="site-parte" id="incompleto" aria-labelledby="t-incompleto" hidden>
+      <h1 id="t-incompleto">Este link não está completo. Peça para entrar de novo.</h1>
+      <p class="texto-2">O link do e-mail vale 24 horas. Um pedido novo leva menos de um minuto.</p>
+      <a class="botao botao--principal" href="../">Pedir para entrar</a>
+    </section>
+    <section class="site-parte" id="vencido" aria-labelledby="t-vencido" hidden>
+      <h1 id="t-vencido">Este link venceu. Peça para entrar de novo.</h1>
+      <p class="texto-2">O link do e-mail vale 24 horas. Um pedido novo leva menos de um minuto.</p>
+      <a class="botao botao--principal" href="../">Pedir para entrar</a>
+    </section>
+    <section class="site-parte" id="confirmado" aria-labelledby="t-confirmado" hidden>
+      <h1 class="so-leitor" id="t-confirmado" tabindex="-1">Pedido confirmado</h1>
+      <div class="aviso aviso--bom"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-check-circle"/></svg><div class="aviso__corpo"><p class="aviso__titulo">Pedido confirmado.</p><p>Você recebe um e-mail quando ele for aceito.</p></div></div>
+      <p class="texto-2">Não há prazo fixo: o Toada aceita os pedidos aos poucos.</p>
+      <nav class="lista" aria-label="Enquanto isso"><a class="linha" href="../../guias/"><span class="linha__texto"><span class="linha__titulo">Ler os guias</span></span><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a></nav>
+    </section>
+    <footer class="site-rodape">
+      <nav class="lista" aria-label="Mais do Toada">
+        <a class="linha" href="../../guias/"><span class="linha__texto"><span class="linha__titulo">Guias</span></span><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a>
+        <a class="linha" href="../../privacidade/"><span class="linha__texto"><span class="linha__titulo">Política de Privacidade</span></span><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a>
+      </nav>
+      <p class="texto-2">O Toada não substitui médico, nutricionista nem profissional de educação física. Dúvidas sobre os seus dados: privacidade@duartecavalheiro.com.</p>
+      <p class="texto-2">Toada, 2026.</p>
+    </footer>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../../assets/site/pedido.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+# Toada (DEC-151, DEC-154, DEC-155).
+# Sem domínio próprio, este arquivo não vale: os robôs só leem o robots.txt da raiz do endereço, e o site fica em
+# blushingmoonlight.github.io/toada/. Até o domínio, valem a meta robots de cada página e o sitemap.xml entregue pelo
+# Search Console. Ele fica pronto para o dia do domínio, com os caminhos já na raiz dele.
+# Os buscadores, as buscas dos assistentes de IA, os pedidos da pessoa e os robôs de treino: liberados (DEC-155).
+
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: Applebot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: CCBot
+User-agent: Meta-ExternalAgent
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /prototipo/
+Disallow: /pedir/confirmar/
+
+# Só o Bytespider fica barrado (DEC-155).
+User-agent: Bytespider
+Disallow: /
+
+Sitemap: https://blushingmoonlight.github.io/toada/sitemap.xml

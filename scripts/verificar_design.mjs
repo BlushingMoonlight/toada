@@ -21,6 +21,10 @@
 //  11. endereço de servidor escrito no repositório (público): nenhum endereço do sslip ou do nip, IPv4 nem caminho de webhook, em
 //      nenhum arquivo de texto, e o assets/config.js com a API
 //      vazia; a Action "Publicar o site" grava o endereço do segredo N8N_URL só no que vai para o Pages (DEC-128).
+//  12. o site (DEC-151, DEC-154): toda página de app/ e prototipo/ com noindex; toda página do site com a meta robots;
+//      o sitemap.xml com todas as páginas do site que pedem índice, e só elas, cada uma com um lastmod que não é do
+//      futuro nem anterior à última mudança da página; o FAQPage da página inicial igual às perguntas visíveis; o
+//      robots.txt com o sitemap; sem llms.txt.
 //   Telas do Modo profissional (<html data-modo="profissional">) podem usar "plano alimentar", "cardápio" e "dieta" (DEC-052).
 //
 // A fonte da regra fica aqui, no toada. O toada-sistema guarda uma cópia em scripts/ (DEC-039).
@@ -160,8 +164,10 @@ function textoVisivel(html) {
   return html.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<template[\s\S]*?<\/template>/gi, (t) => t.replace(/<[^>]+>/g, ' '))
     .replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ');
 }
-// As telas: o protótipo e o app real (app/, entrega 1, DEC-132 no toada-sistema).
-const TELAS = () => [...listar('prototipo', ['.html']), ...listar('app', ['.html'])];
+// As páginas do site de apresentação (DEC-151): a raiz, o pedido, os guias e a Política.
+const SITE = () => ['index.html', ...['pedir', 'guias', 'privacidade'].flatMap((d) => listar(d, ['.html']))].filter((f) => fs.existsSync(path.join(RAIZ, f)));
+// As telas: o protótipo, o app real (app/, entrega 1, DEC-132 no toada-sistema) e o site.
+const TELAS = () => [...listar('prototipo', ['.html']), ...listar('app', ['.html']), ...SITE()];
 for (const arq of TELAS()) {
   const html = fs.readFileSync(path.join(RAIZ, arq), 'utf8');
   const txt = textoVisivel(html);
@@ -274,6 +280,61 @@ async function conferirPaginas() {
   else if (!/api:\s*''/.test(fs.readFileSync(cfg, 'utf8'))) erro('assets/config.js', "a API fica vazia no repositório (api: ''); o endereço entra só na publicação");
 }
 
+// ---------- 12. O site: noindex, sitemap, FAQPage e robots.txt ----------
+{
+  const BASE = 'https://blushingmoonlight.github.io/toada/';
+  const robotsDa = (html) => ((html.match(/<meta name="robots" content="([^"]*)"/) || [])[1] || '');
+  for (const arq of [...listar('prototipo', ['.html']), ...listar('app', ['.html'])]) {
+    if (!/noindex/.test(robotsDa(fs.readFileSync(path.join(RAIZ, arq), 'utf8')))) erro(arq, 'o app e o protótipo ficam fora dos buscadores: falta <meta name="robots" content="noindex, nofollow">');
+  }
+  const { execFileSync } = await import('node:child_process');
+  const git = (...a) => { try { return execFileSync('git', a, { cwd: RAIZ, encoding: 'utf8', env: { ...process.env, TZ: 'America/Sao_Paulo' } }).trim(); } catch (e) { return ''; } };
+  const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+  const mapa = fs.existsSync(path.join(RAIZ, 'sitemap.xml')) ? fs.readFileSync(path.join(RAIZ, 'sitemap.xml'), 'utf8') : '';
+  if (!mapa) erro('sitemap.xml', 'falta o sitemap do site');
+  const noMapa = new Map([...mapa.matchAll(/<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/g)].map((m) => [m[1], m[2]]));
+  if ([...mapa.matchAll(/<loc>/g)].length !== noMapa.size) erro('sitemap.xml', 'toda <url> leva <loc> e <lastmod>, nessa ordem');
+  const enderecoDe = (arq) => BASE + arq.replace(/(^|\/)index\.html$/, '$1');
+  const vistos = new Set();
+  for (const arq of SITE()) {
+    const html = fs.readFileSync(path.join(RAIZ, arq), 'utf8');
+    const robots = robotsDa(html);
+    const end = enderecoDe(arq);
+    if (!robots) { erro(arq, 'página do site sem <meta name="robots">'); continue; }
+    if (/noindex/.test(robots)) { if (noMapa.has(end)) erro('sitemap.xml', `${end} tem noindex e não entra no sitemap`); continue; }
+    vistos.add(end);
+    if (!html.includes(`<link rel="canonical" href="${end}">`)) erro(arq, `falta o canônico ${end}`);
+    const lastmod = noMapa.get(end);
+    if (!lastmod) { erro('sitemap.xml', `falta ${end} (a página pede índice)`); continue; }
+    if (lastmod > hoje) erro('sitemap.xml', `${end}: lastmod ${lastmod} no futuro`);
+    // A última mudança: a mudança não gravada é de hoje; senão, a data do último commit da página (horário de Brasília).
+    const mudou = git('status', '--porcelain', '--', arq) ? hoje : git('log', '-1', '--format=%cd', '--date=format-local:%Y-%m-%d', '--', arq);
+    if (mudou && mudou > lastmod) erro('sitemap.xml', `${end} mudou em ${mudou}, depois do lastmod ${lastmod}`);
+  }
+  for (const end of noMapa.keys()) if (!vistos.has(end)) erro('sitemap.xml', `${end} não é uma página do site que pede índice`);
+
+  // O FAQPage é o que está visível (a mesma ordem e o mesmo texto).
+  const inicio = fs.existsSync(path.join(RAIZ, 'index.html')) ? fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8') : '';
+  if (inicio) {
+    const limpo = (t) => t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+    const visiveis = [...inicio.matchAll(/<details class="pergunta"><summary class="pergunta__titulo">([\s\S]*?)<\/summary><p[^>]*>([\s\S]*?)<\/p><\/details>/g)].map((m) => [limpo(m[1]), limpo(m[2])]);
+    let faq = [];
+    try {
+      const ld = JSON.parse((inicio.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1] || '{}');
+      const no = (ld['@graph'] || [ld]).find((n) => n['@type'] === 'FAQPage');
+      faq = no ? no.mainEntity.map((q) => [q.name, q.acceptedAnswer && q.acceptedAnswer.text]) : [];
+      if (!no) erro('index.html', 'falta o FAQPage no JSON-LD');
+      for (const tipo of ['Organization', 'WebSite', 'SoftwareApplication']) if (!(ld['@graph'] || []).some((n) => n['@type'] === tipo)) erro('index.html', `falta o ${tipo} no JSON-LD`);
+      const app = (ld['@graph'] || []).find((n) => n['@type'] === 'SoftwareApplication') || {};
+      if (app.offers || app.aggregateRating || app.review) erro('index.html', 'o SoftwareApplication vai sem preço e sem nota (DEC-150: nada de oferta nem avaliação inventada)');
+    } catch (e) { erro('index.html', `o JSON-LD não se lê: ${e.message}`); }
+    if (JSON.stringify(faq) !== JSON.stringify(visiveis)) erro('index.html', `o FAQPage (${faq.length}) difere das perguntas visíveis (${visiveis.length}): o mesmo texto, na mesma ordem`);
+  }
+  const robotsTxt = fs.existsSync(path.join(RAIZ, 'robots.txt')) ? fs.readFileSync(path.join(RAIZ, 'robots.txt'), 'utf8') : '';
+  if (!/^Sitemap: https:\/\/\S+\/sitemap\.xml$/m.test(robotsTxt)) erro('robots.txt', 'falta o robots.txt com a linha "Sitemap:" no fim (DEC-155)');
+  if (fs.existsSync(path.join(RAIZ, 'llms.txt'))) erro('llms.txt', 'sem llms.txt (como no RXSync): nenhum assistente o usa');
+}
+
 if (!SO_ESTATICO) await conferirPaginas();
 
 const unicos = [...new Set(erros)];
@@ -283,4 +344,4 @@ if (unicos.length) {
   for (const e of unicos) console.log(`   - ${e}`);
   process.exit(1);
 }
-console.log('✅ Design conferido: tokens, contraste, alvos, texto, rolagem, botão principal, datas e palavras.');
+console.log('✅ Design conferido: tokens, contraste, alvos, texto, rolagem, botão principal, datas, palavras e o site (índice, sitemap e FAQPage).');
