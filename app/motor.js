@@ -180,6 +180,8 @@
     var teto = r.adolescente ? 3 : ((exp.musculacao || {}).experiencia === 'ja_treina' ? 5 : 3);
     // Com cardio na semana, cada modalidade de cardio fica com ao menos um dia, sem tirar a musculação toda.
     var nMusc = !temMusc ? 0 : cardio.length && dias > 1 ? Math.min(teto, Math.max(1, dias - cardio.length)) : Math.min(teto, dias);
+    // Com a corrida ou a bike como objetivo, o cardio é o centro da semana: a musculação fica com 1 dia (DEC-161).
+    if (c.objetivo === 'corrida_bike' && temMusc && cardio.length && dias > 1) nMusc = 1;
     var nCardio = cardio.length ? dias - nMusc : 0;
 
     // Os dias de cardio, um de cada por vez. Do zero aos 5 km é 3 vezes por semana, no máximo (corrida.md, seção 5).
