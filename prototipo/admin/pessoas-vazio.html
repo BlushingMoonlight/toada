@@ -16,7 +16,8 @@
   <div class="tela__conteudo">
     <header class="cabecalho"><a class="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Hoje</a><span class="cabecalho__titulo">Pessoas</span></header>
     <div class="campo"><label class="campo__rotulo" for="busca">Buscar pelo e-mail</label><input class="campo__entrada" id="busca" type="email" inputmode="email" value="anna@exemplo.com"></div>
-    <div class="vazio"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-magnifying-glass"/></svg><p class="vazio__titulo">Nenhuma conta com este e-mail</p><p>Confira a grafia. A busca é pelo e-mail inteiro, para não abrir conta de ninguém por engano.</p></div>
+    <fieldset class="opcoes opcoes--grade-2"><legend class="campo__rotulo">Filtrar</legend><label class="opcao"><input type="radio" name="filtro" value="" checked> Todas</label><label class="opcao"><input type="radio" name="filtro" value="ativas"> Ativas</label><label class="opcao"><input type="radio" name="filtro" value="pausadas"> Pausadas</label><label class="opcao"><input type="radio" name="filtro" value="excluindo"> Sendo excluídas</label><label class="opcao"><input type="radio" name="filtro" value="14_17"> De 14 a 17 anos</label></fieldset>
+    <div class="vazio"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-magnifying-glass"/></svg><p class="vazio__titulo">Nenhuma conta com este e-mail</p><p>Confira a grafia. A busca acha o e-mail inteiro ou um pedaço dele.</p></div>
   </div>
   <div class="acao-fixa acao-fixa--sozinha">
     <a class="botao botao--principal" href="pessoa.html">Buscar</a>

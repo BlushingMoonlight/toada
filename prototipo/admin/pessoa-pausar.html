@@ -5,24 +5,28 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="light dark">
-<title>Mais ações · Administrador · Toada</title>
+<title>Ficha da pessoa · Administrador · Toada</title>
 <link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
 <link rel="stylesheet" href="../../assets/design/tokens.css">
 <link rel="stylesheet" href="../../assets/design/componentes.css">
 </head>
 <body>
-<main class="tela tela--passo">
+<main class="tela tela--passo tela--admin">
   <div class="tela__conteudo">
-    <header class="cabecalho"><a class="voltar" href="pessoa.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Ficha</a><span class="cabecalho__titulo">Mais ações</span></header>
-    <div class="lista"><div class="linha"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-lock"/></svg><span class="linha__texto"><span class="linha__titulo">Pausar o acesso</span><span class="linha__sub"></span></span></div></div>
+    <header class="cabecalho"><a class="voltar" href="pessoas.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Pessoas</a><span class="cabecalho__titulo">Ficha</span></header>
+    <section class="bloco" aria-labelledby="t-conta"><h2 class="bloco__titulo" id="t-conta">Conta</h2><div class="lista"><div class="linha"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><span class="linha__texto"><span class="linha__titulo">ana@exemplo.com</span><span class="linha__sub">Ana · 18 anos ou mais</span></span></div><div class="linha"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-calendar"/></svg><span class="linha__texto"><span class="linha__titulo">Conta desde 12/10/2026</span><span class="linha__sub">Último uso: hoje · app instalado · avisos ligados</span></span></div></div></section>
+    <section class="bloco" aria-labelledby="t-acesso"><h2 class="bloco__titulo" id="t-acesso">Acesso</h2><p>Pedido de acesso aceito em 10/10/2026.</p></section>
+    <section class="bloco" aria-labelledby="t-uso"><h2 class="bloco__titulo" id="t-uso">Uso</h2><div class="lista"><div class="linha"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-calendar"/></svg><span class="linha__texto"><span class="linha__titulo">Dias com uso</span><span class="linha__sub"><span class="num">6</span> na semana · <span class="num">27</span> no mês</span></span></div><div class="linha"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-tray"/></svg><span class="linha__texto"><span class="linha__titulo">Registros no mês</span><span class="linha__sub"><span class="num">88</span> refeições · <span class="num">140</span> água · <span class="num">16</span> treinos · <span class="num">19</span> pesagens</span></span></div><div class="linha"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chat-circle"/></svg><span class="linha__texto"><span class="linha__titulo">Mensagens com a Dani</span><span class="linha__sub"><span class="num">212</span> no mês</span></span></div></div><p class="texto-2">Só a contagem: nunca o que foi registrado nem a conversa.</p></section>
+    <section class="bloco" aria-labelledby="t-custo"><h2 class="bloco__titulo" id="t-custo">Custo de IA</h2><p><span class="num">US$ 1,94</span> no mês · <span class="num">96</span> fotos</p></section>
+    <div class="acoes"><a class="botao botao--contorno" href="pessoa-pausar.html">Pausar o acesso</a><a class="botao botao--contorno" href="pessoa-mais.html">Mais</a></div>
   </div>
   <div class="veu">
     <div class="folha" role="dialog" aria-modal="true" aria-labelledby="f-pausa">
       <h2 id="f-pausa">Pausar o acesso de ana@exemplo.com?</h2>
-      <p>A conta fica pausada: a pessoa vê tudo, baixa os dados e pode excluir a conta, mas não registra, não conversa e não recebe avisos. A cobrança no Asaas fica suspensa. Os 90 dias não contam: os dados ficam até você reativar. Ela recebe um e-mail.</p>
-      <div class="campo"><label class="campo__rotulo" for="motivo-pausa">Motivo (fica no registro)</label><input class="campo__entrada" id="motivo-pausa" type="text" value="Pedido da pessoa por e-mail"></div>
-      <div class="acoes"><a class="botao botao--texto" href="pessoa-mais.html">Voltar</a><a class="botao botao--perigo" href="pessoa-pausada.html">Pausar o acesso</a></div>
+      <p>Nada é apagado: a pessoa continua vendo tudo, baixando os dados e podendo excluir a conta. Ela recebe um e-mail que diz que o acesso foi pausado.</p>
+      <div class="campo"><label class="campo__rotulo" for="motivo-pausa">Motivo (só você vê, na ficha)</label><input class="campo__entrada" id="motivo-pausa" type="text" maxlength="200" value="Pedido da pessoa por e-mail"></div>
+      <div class="acoes"><a class="botao botao--texto" href="pessoa.html">Voltar</a><a class="botao botao--perigo" href="pessoa-pausada.html" data-precisa="motivo-pausa">Pausar o acesso</a></div>
     </div>
   </div>
 </main>
