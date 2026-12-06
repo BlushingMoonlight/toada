@@ -25,6 +25,9 @@
 //      o sitemap.xml com todas as páginas do site que pedem índice, e só elas, cada uma com um lastmod que não é do
 //      futuro nem anterior à última mudança da página; o FAQPage da página inicial igual às perguntas visíveis; o
 //      robots.txt com o sitemap; sem llms.txt.
+//  13. link ou redirecionamento para arquivo que não está publicado: os href e src das páginas (app/, prototipo/ e o
+//      site), o manifesto e os caminhos escritos nos scripts (location.replace, return 'x.html', o service worker),
+//      a partir da pasta de cada página que carrega o script; e nenhum caminho a partir da raiz do domínio (DEC-164).
 //   Telas do Modo profissional (<html data-modo="profissional">) podem usar "plano alimentar", "cardápio" e "dieta" (DEC-052).
 //
 // A fonte da regra fica aqui, no toada. O toada-sistema guarda uma cópia em scripts/ (DEC-039).
@@ -335,6 +338,69 @@ async function conferirPaginas() {
   if (fs.existsSync(path.join(RAIZ, 'llms.txt'))) erro('llms.txt', 'sem llms.txt (como no RXSync): nenhum assistente o usa');
 }
 
+// ---------- 13. Nenhum link nem redirecionamento para arquivo que não está publicado ----------
+// Toda página do app/, do protótipo e do site; todo href e src do HTML, o manifesto e todo caminho escrito nos scripts
+// (location.replace, return 'x.html', a lista do service worker) tem de levar a um arquivo do repositório que o Pages
+// publica (o Jekyll deixa de fora o que começa com "_" ou "."). O caminho de um script vale a partir da pasta de cada
+// página que o carrega: basta uma. Foi o "hoje.html" depois de criar a conta, um 404 (DEC-164 do toada-sistema).
+{
+  const publicado = (rel) => {
+    const limpo = path.posix.normalize(rel);
+    if (limpo.startsWith('..') || limpo.split('/').some((p) => /^[._]/.test(p) && p !== '.')) return false;
+    const f = path.join(RAIZ, limpo);
+    if (!fs.existsSync(f)) return false;
+    return fs.statSync(f).isDirectory() ? fs.existsSync(path.join(f, 'index.html')) : true;
+  };
+  const EXTERNO = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#|\{)/i;
+  const alvo = (v) => v.replace(/[?#].*$/, '');
+  const paginas = [...listar('app', ['.html']), ...listar('prototipo', ['.html']), ...SITE(), ...['404.html'].filter((f) => fs.existsSync(path.join(RAIZ, f)))];
+  const quemCarrega = new Map(); // script → pastas das páginas que o carregam
+  for (const arq of paginas) {
+    const dir = path.posix.dirname(arq);
+    const html = fs.readFileSync(path.join(RAIZ, arq), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+    for (const m of html.matchAll(/\s(?:href|src|action|poster)\s*=\s*"([^"]*)"/g)) {
+      const v = m[1].trim();
+      if (!v || EXTERNO.test(v)) continue;
+      if (v.startsWith('/')) { erro(arq, `caminho a partir da raiz do domínio ("${v}"): no Pages o site fica em /toada/, use caminho relativo (DEC-103)`); continue; }
+      const rel = path.posix.join(dir, alvo(v));
+      if (!publicado(rel)) erro(arq, `leva a "${v}", que não está publicado`);
+    }
+    for (const m of html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g)) {
+      if (EXTERNO.test(m[1])) continue;
+      const js = path.posix.join(dir, alvo(m[1]));
+      if (!quemCarrega.has(js)) quemCarrega.set(js, new Set());
+      quemCarrega.get(js).add(dir);
+    }
+  }
+  // O service worker é registrado pelo app.js, a partir da pasta dele.
+  for (const sw of listar('app', ['sw.js'])) quemCarrega.set(sw, new Set([path.posix.dirname(sw)]));
+  const CAMINHO = /(['"])((?:\.\.?\/)*[A-Za-z0-9_\-/.]*\.(?:html|js|css|svg|png|webmanifest|woff2))(?:[?#][^'"]*)?\1/g;
+  for (const [js, dirs] of quemCarrega) {
+    if (!fs.existsSync(path.join(RAIZ, js))) continue;
+    const fonte = fs.readFileSync(path.join(RAIZ, js), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    for (const m of fonte.matchAll(CAMINHO)) {
+      const v = m[2];
+      // Um pedaço de caminho montado ('comeco/' + (x || 'proposta.html'), passo + '.html'): o literal depois de um "+"
+      // não é um caminho inteiro; o que vem antes de um "+" só é quando já traz o "?" ('confirmar.html?v=' + id).
+      const linha = fonte.slice(Math.max(0, m.index - 60), m.index).split('\n').pop();
+      const depois = fonte.slice(m.index + m[0].length).match(/^\s*\+/);
+      if (/\+\s*\(?[\w.$()\s|&]*$/.test(linha) || (depois && !/[?#]/.test(m[0]))) continue;
+      if (v.startsWith('/')) { erro(js, `caminho a partir da raiz do domínio ("${v}"): use caminho relativo (DEC-103)`); continue; }
+      if (![...dirs].some((d) => publicado(path.posix.join(d, v)))) erro(js, `leva a "${v}", que não está publicado (a partir de ${[...dirs].join(', ')})`);
+    }
+  }
+  // O manifesto do app: start_url, scope e os ícones.
+  for (const man of listar('app', ['.webmanifest'])) {
+    const dir = path.posix.dirname(man);
+    try {
+      const j = JSON.parse(fs.readFileSync(path.join(RAIZ, man), 'utf8'));
+      for (const v of [j.start_url, j.scope, ...(j.icons || []).map((i) => i.src)].filter(Boolean)) {
+        if (!EXTERNO.test(v) && !publicado(path.posix.join(dir, alvo(v)))) erro(man, `leva a "${v}", que não está publicado`);
+      }
+    } catch (e) { erro(man, `o manifesto não se lê: ${e.message}`); }
+  }
+}
+
 if (!SO_ESTATICO) await conferirPaginas();
 
 const unicos = [...new Set(erros)];
@@ -344,4 +410,4 @@ if (unicos.length) {
   for (const e of unicos) console.log(`   - ${e}`);
   process.exit(1);
 }
-console.log('✅ Design conferido: tokens, contraste, alvos, texto, rolagem, botão principal, datas, palavras e o site (índice, sitemap e FAQPage).');
+console.log('✅ Design conferido: tokens, contraste, alvos, texto, rolagem, botão principal, datas, palavras, o site (índice, sitemap e FAQPage) e os links (nada leva a arquivo que não está publicado).');
