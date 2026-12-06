@@ -15,7 +15,7 @@
   var SESSAO = 'toada-sessao-resp', EMAIL = 'toada-resp-email';
   // A versão do texto que o responsável aceita ao confirmar (as duas autorizações; o texto completo vem com a revisão
   // jurídica, e aí a versão muda aqui).
-  var VERSAO = 'responsavel-v1-rascunho';
+  var VERSAO = 'responsavel-v2-rascunho';   // v2: a Dani é uma IA da OpenAI (DEC-168 do toada-sistema)
   function ler(chave, onde) { try { var v = onde.getItem(chave); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function gravar(chave, valor, onde) { try { if (valor === null) onde.removeItem(chave); else onde.setItem(chave, JSON.stringify(valor)); } catch (e) { /* sem armazenamento: vale só agora */ } }
   var sessao = function () { var s = ler(SESSAO, localStorage); return s && typeof s.token === 'string' ? s : null; };
