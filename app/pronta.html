@@ -1,0 +1,40 @@
+<!doctype html>
+<html data-tela="pronta" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Conta criada · Toada</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../assets/design/tokens.css">
+<link rel="stylesheet" href="../assets/design/componentes.css">
+</head>
+<body>
+<!-- Onde o app leva quem entrou, enquanto o Hoje não existe (DEC-164 do toada-sistema; o Hoje entra no PR 20). -->
+<main class="tela tela--passo">
+  <div class="tela__conteudo">
+    <h1>Sua conta foi criada.</h1>
+    <p class="texto-2">O Hoje, com o seu treino, a sua comida e a sua água, ainda está sendo feito. Quando ele ficar pronto, o app abre direto nele.</p>
+    <section class="bloco" aria-labelledby="t-espera" id="bloco-espera" hidden>
+      <h2 class="bloco__titulo" id="t-espera">Falta o seu responsável</h2>
+      <p>O convite foi para o e-mail do seu responsável. A conta abre quando ele confirmar com o código.</p>
+    </section>
+    <section class="bloco" aria-labelledby="t-agora">
+      <h2 class="bloco__titulo" id="t-agora">O que já dá para fazer</h2>
+      <p>Em Você, ver o que o Toada guarda, mudar as permissões, baixar os seus dados ou sair da conta.</p>
+    </section>
+  </div>
+  <div class="acao-fixa acao-fixa--sozinha">
+    <a class="botao botao--principal" href="voce/index.html">Abrir Você</a>
+  </div>
+</main>
+<script src="../assets/config.js"></script>
+<script src="app.js"></script>
+<script src="../assets/design/toada.js"></script>
+</body>
+</html>

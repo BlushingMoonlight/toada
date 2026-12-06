@@ -7,8 +7,8 @@
   var T = window.Toada;
   var s = T.sessao();
   if (!s) { T.sessaoAcabou(); return; }
-  // Só de 14 a 17: os outros seguem para o Hoje.
-  if (s.faixa_etaria && s.faixa_etaria !== '14-17') { location.replace('hoje.html'); return; }
+  // Só de 14 a 17: os outros seguem para o Início.
+  if (s.faixa_etaria && s.faixa_etaria !== '14-17') { location.replace(T.INICIO); return; }
   var campo = document.getElementById('email-resp'), botao = document.getElementById('mandar');
   var TEXTOS = {
     sem_internet: 'Sem internet agora. Confira a conexão e tente de novo.',
@@ -43,12 +43,12 @@
     T.tela.ocupado(botao, true, 'Mandando o convite');
     var c = T.comeco();
     T.chamar('responsavel/convite', { email: email, nome: (c && typeof c.nome === 'string') ? c.nome : '' }).then(function (r) {
-      // Mandado, ou o responsável já confirmou (outro aparelho): segue para o Hoje.
-      if (r.ok) { location.replace('hoje.html'); return; }
-      // O responsável já confirmou (de outro aparelho): a conta abre, o começo sobe, e segue para o Hoje.
-      if (r.motivo === 'ja_confirmado') { T.contaAbriu(); T.subirComeco().then(function () { location.replace('hoje.html'); }); return; }
-      // Fez 18 com a sessão de antes: a conta não espera mais responsável; a sessão passa a ser de 18+ e segue para o Hoje.
-      if (r.motivo === 'so_14_a_17') { T.fezDezoito(); location.replace('hoje.html'); return; }
+      // Mandado, ou o responsável já confirmou (outro aparelho): segue para o Início.
+      if (r.ok) { location.replace(T.INICIO); return; }
+      // O responsável já confirmou (de outro aparelho): a conta abre, o começo sobe, e segue para o Início.
+      if (r.motivo === 'ja_confirmado') { T.contaAbriu(); T.subirComeco().then(function () { location.replace(T.INICIO); }); return; }
+      // Fez 18 com a sessão de antes: a conta não espera mais responsável; a sessão passa a ser de 18+ e segue para o Início.
+      if (r.motivo === 'so_14_a_17') { T.fezDezoito(); location.replace(T.INICIO); return; }
       T.tela.ocupado(botao, false); conferir();
       T.tela.mostrarErro(campo, texto(r)); campo.focus();
     });
