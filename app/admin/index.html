@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-tela="AH" lang="pt-BR">
+<html data-tela="AH" data-hoje="" lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,21 +12,19 @@
 <link rel="stylesheet" href="../../assets/design/componentes.css">
 </head>
 <body>
-<main class="tela tela--passo">
+<main class="tela tela--passo tela--admin">
   <div class="tela__conteudo">
-    <header class="cabecalho"><span class="cabecalho__titulo">Administrador</span></header>
-    <h1>Hoje</h1>
-    <p class="texto-2">Você entrou. As rotinas, o que espera por você e as áreas chegam com as próximas telas do administrador.</p>
-    <p class="texto-2" id="erro-sair" role="alert" hidden></p>
-    <button class="botao botao--texto" type="button" id="sair-todos"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Sair de todos os aparelhos</span></button>
+    <header class="cabecalho"><div><span class="dia" id="hoje"></span><span class="saudacao">Administrador</span></div><a class="botao botao--texto" href="sistema.html" aria-label="Sistema"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-gear"/></svg></a></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="conteudo" id="corpo" hidden></div>
+    <button class="botao botao--texto" type="button" id="sair"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Sair</span></button>
   </div>
-  <div class="acao-fixa acao-fixa--sozinha">
-    <button class="botao botao--principal" type="button" id="sair"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Sair</span></button>
-  </div>
+  <div class="acao-fixa acao-fixa--sozinha" id="acao" hidden></div>
 </main>
 <script src="../../assets/config.js"></script>
 <script src="../app.js"></script>
 <script src="admin.js"></script>
+<script src="telas.js"></script>
 <script src="../../assets/design/toada.js"></script>
 </body>
 </html>

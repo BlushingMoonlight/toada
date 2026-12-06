@@ -1,5 +1,6 @@
 /*
-  A entrada do administrador (AE) e a sessão dele (DEC-146, DEC-147), sobre o workflow 75.
+  A entrada do administrador (AE) e a sessão dele (DEC-146, DEC-147), sobre o workflow 75. As outras telas da área
+  (o Hoje e o resto, DEC-157) ficam no telas.js, que usa daqui a sessão e os textos de erro (T.admin).
   - A sessão do administrador é outra, guardada à parte neste aparelho (toada-sessao-admin); o token vai só no
     cabeçalho. A lembrança do aparelho (toada-admin-lembrado) guarda o token dela e o e-mail, para pedir só a senha.
   - Nenhuma resposta diz se um e-mail é o do administrador: o erro da entrada é um só, e o "Mandar o código" da senha
@@ -53,26 +54,8 @@
     location.replace('index.html');
   }
 
-  // ---------- AH: o Hoje do administrador (por enquanto, só sair) ----------
-  if (tela === 'AH') {
-    var s = sessao();
-    if (!s) { location.replace('entrar.html'); return; }
-    var sair = function (botao, todos) {
-      T.tela.ocupado(botao, true, 'Saindo');
-      var l = lembrado();
-      T.chamar('admin/sair', { todos: todos, lembranca: '' }, { token: s.token }).then(function (r) {
-        T.tela.ocupado(botao, false);
-        if (todos && !r.ok && r.motivo !== 'sem_sessao') { $('erro-sair').textContent = erroDe(r); $('erro-sair').hidden = false; return; }
-        // "Sair de todos" esquece também este aparelho no servidor; aqui, a lembrança sai junto.
-        T.gravar(SESSAO, null);
-        if (todos && l) T.gravar(LEMBRADO, null);
-        location.replace('entrar.html');
-      });
-    };
-    $('sair').addEventListener('click', function () { sair($('sair'), false); });
-    $('sair-todos').addEventListener('click', function () { sair($('sair-todos'), true); });
-    return;
-  }
+  // As outras telas da área (telas.js) usam a mesma sessão, a mesma lembrança e os mesmos textos de erro.
+  T.admin = { SESSAO: SESSAO, LEMBRADO: LEMBRADO, sessao: sessao, lembrado: lembrado, erroDe: erroDe };
   if (tela !== 'AE') return;
 
   // ---------- AE: a entrada ----------

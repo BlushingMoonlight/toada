@@ -209,6 +209,9 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 .linha__titulo { font-weight: var(--peso-forte); }
 .linha__sub { font-size: var(--texto-pequeno); color: var(--cor-texto-2); }
 .linha__fim { color: var(--cor-texto-2); }
+/* Um e-mail ou um nome comprido quebra dentro da linha, em vez de empurrar a tela para o lado (área do administrador) */
+.linha__texto { min-width: 0; }
+.linha__titulo, .linha__sub, .bloco__titulo { overflow-wrap: anywhere; }
 /* O bloco principal da tela (o treino de hoje): o título é rótulo, o item é o destaque */
 .linha--destaque .linha__titulo { font-family: var(--fonte-titulo); font-size: var(--titulo-3); font-weight: var(--peso-titulo); }
 .linha[aria-disabled="true"] { color: var(--cor-texto-2); cursor: not-allowed; }

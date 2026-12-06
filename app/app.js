@@ -11,7 +11,8 @@
      sessão desse dono; leva um id próprio (id_local), para o servidor não gravar duas vezes. Só sai da fila quando
      subiu ou quando o servidor recusou o dado (400 ou 409); o resto (sem rede, servidor fora, 403, 404) tenta depois.
   4. O service worker (sw.js): instalar na Tela de Início e abrir sem internet. Caminhos sempre relativos (DEC-103).
-  5. As telas da entrada: o e-mail (passo 15) e o código (passo 16), pelos webhooks do workflow 10 (DEC-126).
+  5. As telas da entrada: a abertura (passo 1, com ou sem o aceite, DEC-150), o e-mail (passo 15) e o código (passo 16),
+     pelos webhooks do workflow 10 (DEC-126); o e-mail sem o pedido de acesso aceito ouve "Pedir para entrar".
   6. O Começo (PR 7, DEC-133): as respostas dos passos 2 a 14 ficam aqui até entrar; logo depois, de 18 anos em
      diante, vão uma vez ao workflow 11 (POST /comeco) e saem do aparelho. De 14 a 17, ficam até o responsável confirmar.
   Nenhum dado de saúde vai para log, console ou endereço da página.
@@ -193,6 +194,8 @@
     conta_excluindo: "Esta conta está sendo excluída. Para desfazer, use o 'Desfazer' do e-mail que confirmou o pedido (vale 7 dias).",
     nao_saiu: 'Não deu para mandar o código agora.',
     nao_entrou: 'Não deu para carregar agora.',
+    // O código de conta nova só vai a um e-mail com o pedido de acesso aceito (DEC-150, acesso.md).
+    sem_acesso: 'Este e-mail ainda não tem acesso ao Toada. Peça para entrar pelo site.',
   };
   function textoDoMotivo(r, padrao) {
     if (r.motivo === 'muitos_pedidos_rede') {
@@ -295,7 +298,8 @@
     var antes = ler(EMAIL, sessionStorage);
     if (antes) campo.value = antes;
     var conferir = function () { if (!botao.hasAttribute('aria-busy')) botao.disabled = campo.value.trim() === ''; };
-    campo.addEventListener('input', function () { limparErro(campo); conferir(); });
+    var pedirEntrar = document.getElementById('pedir-entrar');
+    campo.addEventListener('input', function () { limparErro(campo); pedirEntrar.hidden = true; conferir(); });
     conferir();
     document.getElementById('form-email').addEventListener('submit', function (e) {
       e.preventDefault();
@@ -307,8 +311,21 @@
         if (r.ok) { gravar(EMAIL, email, sessionStorage); location.href = 'codigo.html'; return; }
         ocupado(botao, false);
         mostrarErro(campo, textoDoMotivo(r, 'nao_saiu'));
+        pedirEntrar.hidden = r.motivo !== 'sem_acesso';
       });
     });
+  }
+
+  // ---------- 5c. Passo 1: a abertura (DEC-150, DEC-151) ----------
+  // Pelo e-mail de aceite (o link termina em #aceito), a ação principal é "Começar"; quem abre o app direto vê "Pedir
+  // para entrar" (o pedido no site), com "Já fui aceito" e "Já tenho conta". A marca vale só nesta aba (sessionStorage):
+  // voltar ao passo 1 depois de começar continua mostrando "Começar". Quem decide é o servidor, no passo 15.
+  function telaAbertura() {
+    var ACEITO = 'toada-aceito';
+    if (location.hash === '#aceito') { gravar(ACEITO, true, sessionStorage); history.replaceState(null, '', location.pathname + location.search); }
+    var aceito = ler(ACEITO, sessionStorage) === true;
+    document.getElementById('acoes-pedir').hidden = aceito;
+    document.getElementById('acoes-aceito').hidden = !aceito;
   }
 
   // ---------- 5b. Passo 16: o código ----------
@@ -514,6 +531,7 @@
   }
 
   var tela = document.documentElement.dataset.tela;
+  if (tela === 'passo-1') telaAbertura();
   if (tela === 'passo-15') telaEmail();
   if (tela === 'passo-16') telaCodigo();
   if (!NA_AREA) {

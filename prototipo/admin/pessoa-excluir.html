@@ -15,11 +15,12 @@
 <main class="tela tela--passo">
   <div class="tela__conteudo">
     <header class="cabecalho"><a class="voltar" href="pessoa-mais.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Mais ações</a><span class="cabecalho__titulo">Excluir a conta</span></header>
-    <p>Só a pedido da pessoa. Apaga a conta e todos os dados dela, sem volta, e cancela a cobrança no Asaas.</p>
-    <div class="campo"><label class="campo__rotulo" for="confirma">Para confirmar, digite o e-mail: ana@exemplo.com</label><input class="campo__entrada" id="confirma" type="email" inputmode="email" value=""></div>
+    <p>Só a pedido da pessoa. A conta entra em exclusão: ela recebe um e-mail com o "Desfazer", que vale 7 dias, e sai de todos os aparelhos. Depois disso, a conta e todos os dados são apagados, sem volta.</p>
+    <p class="texto-2">Conta: ana@exemplo.com</p>
+    <div class="campo"><label class="campo__rotulo" for="confirma">Para confirmar, digite EXCLUIR</label><input class="campo__entrada" id="confirma" type="text" autocapitalize="characters" autocomplete="off" maxlength="20" value=""></div>
   </div>
   <div class="acao-fixa acao-fixa--sozinha">
-    <a class="botao botao--perigo" href="pessoas.html" aria-disabled="true" data-precisa="confirma" data-igual="ana@exemplo.com"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-trash"/></svg>Excluir a conta</a>
+    <a class="botao botao--perigo" href="pessoa-excluindo.html" aria-disabled="true" data-precisa="confirma" data-igual="EXCLUIR"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-trash"/></svg>Excluir a conta</a>
   </div>
 </main>
 <script src="../../assets/design/toada.js"></script>
