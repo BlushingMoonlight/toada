@@ -6,7 +6,8 @@
     O servidor recusou a sessão (401): ela sai do aparelho e a tela volta para a entrada.
   - Nada do que vem do servidor vira código: tudo entra na página como texto (textContent), nunca como HTML.
   - Os níveis de confirmação (como na RXSync): 0 com "Desfazer"; 1, o botão diz o que faz; 2, uma janela que diz o que
-    acontece; 3, digitar o nome da coisa. O nível 3 é conferido também no banco.
+    acontece; 3, digitar o nome da coisa. A palavra é conferida aqui; o banco recusa a ação sem a confirmação certa
+    (a palavra fixa, mandada só depois que a digitada bate), uma segunda trava contra um botão liberado por engano.
   - O Hoje guarda neste aparelho só a hora da última resposta do servidor, para dizer desde quando ele não responde.
   - Protocolos (o workflow 78) e Relógios (entrega 3) ainda não têm tela: aparecem no Hoje como "Chega em breve".
 */
@@ -740,7 +741,7 @@
   TELAS.AS = function () {
     abrir(function () { return lerTela('seguranca'); }, function () {
       // Até o workflow 21 existir, o servidor devolve disponivel:false; depois, esta tela ganha os números por tipo.
-      mostrar([vazio('i-shield-check', 'Nenhum alerta nesta semana', 'Os alertas aparecem aqui somados por tipo, nunca ligados a uma pessoa.')]);
+      mostrar([vazio('i-shield-check', 'Ainda não há alertas para contar', 'Os alertas aparecem aqui somados por tipo, nunca ligados a uma pessoa.')]);
     });
   };
 
