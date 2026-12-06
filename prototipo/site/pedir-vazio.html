@@ -1,0 +1,37 @@
+<!doctype html>
+<html data-tela="SI2" data-estado="variante" lang="pt-BR" data-hoje="2026-12-06">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Pedir para entrar (vazio) · Site · Toada</title>
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+<link rel="stylesheet" href="../../assets/design/site.css">
+</head>
+<body>
+<main class="tela site">
+  <div class="tela__conteudo site__conteudo">
+    <header class="cabecalho"><a class="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Início</a></header>
+    <h1>Pedir para entrar</h1>
+    <p class="texto-2">O Toada é gratuito e só por convite. Deixe o seu e-mail: quando o pedido for aceito, você recebe um e-mail para começar.</p>
+    <div class="site-form">
+      <div class="campo">
+        <label class="campo__rotulo" for="email">E-mail</label><span class="campo__ajuda" id="email-ajuda">Só para responder o pedido e, se ele for aceito, para você entrar.</span>
+        <input class="campo__entrada" id="email" type="email" inputmode="email" value="" aria-describedby="email-ajuda" autocomplete="email">
+      </div>
+      <label class="opcao opcao--texto"><input type="checkbox" id="idade"> Tenho 14 anos ou mais</label>
+      <p class="texto-2">De 14 a 17, o Toada tem um modo próprio e pede um responsável.</p>
+      <p class="texto-2">O pedido não confirmado é apagado em 24 horas; o recusado, em 30 dias. O resto está na Política de Privacidade.</p>
+      <a class="botao botao--principal" href="pedir-enviado.html" data-precisa="idade">Pedir para entrar</a>
+    </div>
+    <nav class="lista" aria-label="Mais"><a class="linha" href="privacidade.html"><span class="linha__texto"><span class="linha__titulo">Política de Privacidade</span></span><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a></nav>
+  </div>
+</main>
+<script src="../../assets/design/toada.js"></script>
+<script src="../prototipo.js"></script>
+</body>
+</html>

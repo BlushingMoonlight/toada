@@ -1,0 +1,17 @@
+/* Toada — o site de apresentação (DEC-151). Só var(--...): os valores ficam em tokens.css.
+   Uma coluna de leitura, a mesma largura do app; as partes da página separadas por espaço, sem cartão. */
+.site { padding-bottom: max(var(--esp-8), var(--seguro-baixo)); }
+.site__conteudo { gap: var(--esp-6); }
+.site-topo { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2); min-height: var(--alvo-min); }
+.site-topo__inicio { display: inline-flex; align-items: center; min-height: var(--alvo-min); min-width: var(--alvo-min); color: inherit; }
+.site-topo__marca { width: calc(var(--alvo-principal) * 2); }
+.site-promessa, .site-parte, .site-guia, .site-form { display: flex; flex-direction: column; gap: var(--esp-3); }
+.site-promessa { gap: var(--esp-4); }
+.site-promessa .botao, .site-chamada .botao, .site-form .botao { width: 100%; }
+.site-passos { margin: 0; padding-left: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-3); }
+.site-acoes { justify-content: flex-start; }
+.perguntas { display: flex; flex-direction: column; background: var(--cor-superficie); border-radius: var(--raio); overflow: hidden; }
+.pergunta + .pergunta { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
+.pergunta > p { padding: 0 var(--esp-4) var(--esp-4); }
+.pergunta__titulo { display: flex; align-items: center; min-height: calc(var(--alvo-min) + var(--esp-3)); padding: var(--esp-2) var(--esp-4); font-weight: var(--peso-forte); cursor: pointer; }
+.site-rodape { display: flex; flex-direction: column; gap: var(--esp-3); padding-top: var(--esp-6); box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
