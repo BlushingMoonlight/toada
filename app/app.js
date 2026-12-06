@@ -135,7 +135,8 @@
     },
   };
   // A área do responsável (app/responsavel/) é outra conta: lá, nada do adolescente sobe (DEC-138).
-  var NA_AREA = /\/responsavel\//.test(location.pathname);
+  // Na área do responsável e na do administrador, nada da conta do app neste aparelho (a fila, o tempo de uso) roda.
+  var NA_AREA = /\/(responsavel|admin)\//.test(location.pathname);
   window.addEventListener('online', function () { if (!NA_AREA) T.fila.subir(); });
 
   function novoId() {
