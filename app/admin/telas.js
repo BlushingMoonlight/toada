@@ -1,7 +1,9 @@
 /*
   As telas da área do administrador depois da entrada (administrador.md; DEC-150, DEC-157), sobre o workflow 76:
   POST admin/tela { tela, ...param } lê o que a tela mostra (toada.admin_tela) e POST admin/acao { acao, ...param } faz
-  a ação (toada.admin_acao). "Sair" e "Sair de todos os aparelhos" são do workflow 75.
+  a ação (toada.admin_acao). "Sair" e "Sair de todos os aparelhos" são do workflow 75. Protocolos e Protocolo (DEC-158)
+  são lidos pelo workflow 78: POST admin/protocolos { tela: 'protocolos' } ou { tela: 'protocolo', id }
+  (toada.admin_protocolos), com a mesma sessão; só mostram, porque aprovar é um PR no GitHub (DEC-051).
   - A sessão é a do administrador (toada-sessao-admin, do admin.js); o token vai só no cabeçalho Authorization.
     O servidor recusou a sessão (401): ela sai do aparelho e a tela volta para a entrada.
   - Nada do que vem do servidor vira código: tudo entra na página como texto (textContent), nunca como HTML.
@@ -9,7 +11,7 @@
     acontece; 3, digitar o nome da coisa. A palavra é conferida aqui; o banco recusa a ação sem a confirmação certa
     (a palavra fixa, mandada só depois que a digitada bate), uma segunda trava contra um botão liberado por engano.
   - O Hoje guarda neste aparelho só a hora da última resposta do servidor, para dizer desde quando ele não responde.
-  - Protocolos (o workflow 78) e Relógios (entrega 3) ainda não têm tela: aparecem no Hoje como "Chega em breve".
+  - Relógios (entrega 3) ainda não tem tela: aparece no Hoje como "Chega em breve".
 */
 (function () {
   'use strict';
@@ -34,6 +36,9 @@
     var hh = Number(p.filter(function (x) { return x.type === 'hour'; })[0].value), mm = p.filter(function (x) { return x.type === 'minute'; })[0].value;
     return hh + 'h' + (mm === '00' ? '' : mm);
   };
+  // Uma data sem hora ("2026-12-05", como aprovado_em e a próxima revisão): lida como está, sem passar pelo fuso.
+  var dataDia = function (d) { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ''); return m ? m[3] + '/' + m[2] + '/' + m[1] : ''; };
+  var diasAte = function (d) { var m = /^\d{4}-\d{2}-\d{2}/.exec(d || ''); return m ? Math.round((Date.parse(m[0] + 'T12:00:00Z') - Date.parse(hojeIso() + 'T12:00:00Z')) / 86400000) : null; };
   var data = function (iso) { var d = valida(iso); return d ? new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit', year: 'numeric' }).format(d) : ''; };
   var diaMes = function (d) { return new Intl.DateTimeFormat('pt-BR', { timeZone: TZ, day: '2-digit', month: '2-digit' }).format(d); };
   // "hoje às 7h", "ontem às 18h30", "05/12 às 9h" (com "em" quando a frase pede: "foi em 05/12 às 9h").
@@ -114,8 +119,11 @@
       return r;
     });
   }
-  var lerTela = function (nome, p) { var c = { tela: nome }; for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) c[k] = p[k]; return pedir('tela', c); };
-  var fazer = function (nome, p) { var c = { acao: nome }; for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) c[k] = p[k]; return pedir('acao', c); };
+  var pedido = function (chave, nome, p) { var c = {}; c[chave] = nome; for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) c[k] = p[k]; return c; };
+  var lerTela = function (nome, p) { return pedir('tela', pedido('tela', nome, p)); };
+  var fazer = function (nome, p) { return pedir('acao', pedido('acao', nome, p)); };
+  // As telas dos protocolos são do workflow 78, num caminho só delas.
+  var lerProtocolos = function (nome, p) { return pedir('protocolos', pedido('tela', nome, p)); };
 
   // ---------- Montar a página (só texto, nunca HTML vindo do servidor) ----------
   function h(tag, p, filhos) {
@@ -128,10 +136,13 @@
       else if (k.slice(0, 2) === 'on') e.addEventListener(k.slice(2), v);
       else e.setAttribute(k, v === true ? '' : v);
     });
-    [].concat(filhos === undefined ? [] : filhos).forEach(function (f) {
-      if (f === null || f === undefined || f === false) return;
-      e.appendChild(typeof f === 'object' ? f : document.createTextNode(String(f)));
-    });
+    (function por(lista) {
+      [].concat(lista === undefined ? [] : lista).forEach(function (f) {
+        if (f === null || f === undefined || f === false) return;
+        if (Array.isArray(f)) por(f);
+        else e.appendChild(typeof f === 'object' ? f : document.createTextNode(String(f)));
+      });
+    })(filhos);
     return e;
   }
   var SVG = 'http://www.w3.org/2000/svg';
@@ -327,7 +338,7 @@
       if (falhas) { espera.push(linha({ href: 'falhas.html', icone: 'i-warning-circle', titulo: pl(falhas, 'falha sem resolver', 'falhas sem resolver'), sub: 'O workflow, o tipo do erro e quando' })); primeira = primeira || ['Abrir as falhas', 'falhas.html']; }
       if (pedidos) { espera.push(linha({ href: 'pedidos.html', icone: 'i-user-circle', titulo: pl(pedidos, 'pedido de acesso', 'pedidos de acesso'), sub: 'Aceitar ou recusar cada um' })); primeira = primeira || ['Abrir os pedidos de acesso', 'pedidos.html']; }
       if (rascunhos) { espera.push(linha({ href: 'textos.html', icone: 'i-text-aa', titulo: pl(rascunhos, 'texto fixo em rascunho', 'textos fixos em rascunho'), sub: 'Esperando publicação' })); primeira = primeira || ['Abrir os textos fixos', 'textos.html']; }
-      if (revisoes) espera.push(linha({ icone: 'i-first-aid-kit', titulo: pl(revisoes, 'protocolo com a revisão anual vencendo', 'protocolos com a revisão anual vencendo'), sub: 'Nos próximos 30 dias · a área dos Protocolos chega em breve' }));
+      if (revisoes) { espera.push(linha({ href: 'protocolos.html', icone: 'i-first-aid-kit', titulo: pl(revisoes, 'protocolo com a revisão anual vencendo', 'protocolos com a revisão anual vencendo'), sub: 'Nos próximos 30 dias · a revisão é um PR no GitHub' })); primeira = primeira || ['Abrir os protocolos', 'protocolos.html']; }
       nos.push(bloco('Espera por você', espera.length ? [lista(espera)] : [h('p', null, 'Nada esperando: nenhuma falha, nenhum pedido de acesso, nenhum texto para publicar.')]));
       // 3. Os números do dia e o mês.
       nos.push(bloco('Os números de hoje', [h('div', { class: 'metas' }, [
@@ -344,7 +355,7 @@
         : linha({ href: 'seguranca.html', icone: 'i-shield-check', titulo: 'Alertas somados', sub: 'Sem pessoa, só o número por tipo' })])]));
       // 5. O Modo profissional.
       nos.push(bloco('Modo profissional', [lista([linha({ href: 'profissional.html', icone: 'i-lock', titulo: r.modo_profissional ? 'Ligado' : 'Desligado', sub: 'Ligar e desligar pede o nome digitado' })])]));
-      // 6. As áreas. Protocolos e Relógios ainda não têm tela.
+      // 6. As áreas. Relógios ainda não tem tela.
       nos.push(bloco('As áreas', [lista([
         linha({ href: 'pessoas.html', icone: 'i-user-circle', titulo: 'Pessoas', sub: 'Buscar pelo e-mail · filtros' }),
         linha({ href: 'pedidos.html', icone: 'i-user-circle', titulo: 'Pedidos de acesso', sub: pedidos ? pl(pedidos, 'esperando', 'esperando') : 'Nenhum esperando' }),
@@ -352,7 +363,7 @@
         linha({ href: 'falhas.html', icone: 'i-warning-circle', titulo: 'Falhas', sub: falhas ? pl(falhas, 'sem resolver', 'sem resolver') : 'Nenhuma sem resolver' }),
         linha({ href: 'seguranca.html', icone: 'i-shield-check', titulo: 'Segurança das pessoas', sub: 'Só números, sem ninguém' }),
         linha({ href: 'textos.html', icone: 'i-text-aa', titulo: 'Textos fixos', sub: rascunhos ? pl(rascunhos, 'rascunho esperando publicação', 'rascunhos esperando publicação') : 'Mensagens de segurança e palavras de risco' }),
-        linha({ icone: 'i-first-aid-kit', titulo: 'Protocolos', sub: 'Chega em breve', desligada: true }),
+        linha({ href: 'protocolos.html', icone: 'i-first-aid-kit', titulo: 'Protocolos', sub: 'O que vale hoje e as Amostras · aprovar é no GitHub' }),
         linha({ icone: 'i-heartbeat', titulo: 'Relógios', sub: 'Chega em breve, com a Polar e a Zepp', desligada: true }),
         linha({ href: 'sistema.html', icone: 'i-gear', titulo: 'Sistema', sub: 'Rotinas, entrada e aparelhos, chaves' })])]));
       mostrar(nos);
@@ -858,6 +869,218 @@
     carregar();
   };
 
+  // ---------- AR e AR2: Protocolos (workflow 78; DEC-051, DEC-058, DEC-067, DEC-158) ----------
+  // Só mostram. Aprovar é no GitHub, num PR que muda o estado do protocolo e assina o cabeçalho: nenhum botão aprova.
+  var AREA = { nutricao: 'Nutrição', treino: 'Treino', micronutrientes: 'Micronutrientes', medidas: 'Medidas', exames: 'Exames' };
+  var ORDEM_AREA = ['nutricao', 'treino', 'micronutrientes', 'medidas', 'exames'];
+  var ESTADO_PROT = { aprovado: 'Aprovado', 'em revisão': 'Em revisão', rascunho: 'Rascunho' };
+  var estadoProt = function (e) { return ESTADO_PROT[e] || maiuscula(String(e || '')); };
+  var FAIXA_PROT = { '18+': '18 anos ou mais', '14-17': 'de 14 a 17 anos' };
+  // A revisão anual (DEC-058): vencida, vencendo nos próximos 30 dias, ou longe.
+  var revisao = function (d) { var n = diasAte(d); return n === null ? null : n < 0 ? 'vencida' : n <= 30 ? 'vencendo' : 'longe'; };
+  var quandoRevisao = function (d) {
+    var n = diasAte(d);
+    if (n === null) return '';
+    if (n < 0) return 'Venceu em ' + dataDia(d) + ', há ' + pl(-n, 'dia', 'dias');
+    if (n === 0) return 'Vence hoje, ' + dataDia(d);
+    return 'Vence em ' + dataDia(d) + ': daqui a ' + pl(n, 'dia', 'dias');
+  };
+
+  TELAS.AR = function () {
+    abrir(function () { return lerProtocolos('protocolos'); }, function (r) {
+      var ps = r.protocolos || [], am = r.amostras;
+      if (!ps.length) {
+        mostrar([vazio('i-first-aid-kit', 'Nenhum protocolo publicado ainda', 'Os protocolos chegam aqui pelo workflow 04, no Merge de um PR que mexe em conhecimento/.')]);
+        return;
+      }
+      var conta = function (e) { return ps.filter(function (p) { return p.estado === e; }).length; };
+      var nos = [h('p', { class: 'texto-2' }, 'A base técnica de conhecimento/. Aqui só se lê: aprovar é no GitHub, num PR que assina o protocolo.')];
+      // O que pede atenção vem antes: a revisão anual vencida ou vencendo (da versão que vale).
+      var atencao = ps.filter(function (p) { var x = revisao(p.proxima_revisao); return x === 'vencida' || x === 'vencendo'; });
+      if (atencao.length) nos.push(aviso('atencao', 'i-clock', pl(atencao.length, 'protocolo com a revisão anual vencendo', 'protocolos com a revisão anual vencendo'),
+        'A revisão é um PR no GitHub, assinado de novo por quem aprova (DEC-058).'));
+      nos.push(bloco('Somados', [
+        h('p', null, [num(numero(ps.length)), ps.length === 1 ? ' protocolo · ' : ' protocolos · ', num(numero(conta('aprovado'))), conta('aprovado') === 1 ? ' aprovado · ' : ' aprovados · ',
+          num(numero(conta('em revisão'))), ' em revisão · ', num(numero(conta('rascunho'))), ' em rascunho']),
+        h('p', { class: 'texto-2' }, 'Um rascunho fica guardado, mas não vale para o motor nem para a Dani.')]));
+      nos.push(bloco('Amostras', am ? [
+        h('p', null, [num(numero(am.cenarios)), Number(am.cenarios) === 1 ? ' cenário' : ' cenários', Number(am.falharam) ? [' · ', num(numero(am.falharam)), Number(am.falharam) === 1 ? ' não passou' : ' não passaram'] : ' · todos passaram']),
+        h('p', { class: 'texto-2' }, 'Do último Merge, ' + quando(am.gerada_em, true) + '. Os planos do motor para as personas inventadas dos cenários, nunca de pessoas reais. Cada protocolo mostra as dele.')]
+        : [h('p', null, 'Ainda sem Amostras.'), h('p', { class: 'texto-2' }, 'Chegam com o próximo Merge que publicar os protocolos: os planos do motor para as personas inventadas dos cenários.')]));
+      // A lista por área; em cada uma, o que pede atenção, em revisão e aprovado antes; os rascunhos depois, recolhidos.
+      var peso = function (p) { var x = revisao(p.proxima_revisao); return x === 'vencida' ? 0 : x === 'vencendo' ? 1 : p.estado === 'em revisão' ? 2 : p.estado === 'aprovado' ? 3 : 4; };
+      var areas = ORDEM_AREA.concat(ps.map(function (p) { return p.area; }).filter(function (a, i, l) { return ORDEM_AREA.indexOf(a) < 0 && l.indexOf(a) === i; }));
+      areas.forEach(function (a) {
+        var lp = ps.filter(function (p) { return p.area === a; }).sort(function (x, y) { return peso(x) - peso(y) || String(x.titulo).localeCompare(String(y.titulo), 'pt-BR'); });
+        if (!lp.length) return;
+        var ativos = lp.filter(function (p) { return peso(p) < 4; }), rascunhos = lp.filter(function (p) { return peso(p) === 4; });
+        var filhos = [];
+        if (ativos.length) filhos.push(lista(ativos.map(linhaProt)));
+        if (rascunhos.length > 3 || (rascunhos.length && ativos.length)) {
+          filhos.push(h('details', { class: 'detalhe' }, [h('summary', null, (ativos.length ? 'Mais ' : '') + pl(rascunhos.length, 'em rascunho', 'em rascunho')), lista(rascunhos.map(linhaProt))]));
+        } else if (rascunhos.length) filhos.push(lista(rascunhos.map(linhaProt)));
+        nos.push(bloco(AREA[a] || maiuscula(a), filhos));
+      });
+      mostrar(nos);
+      // A ação principal: abrir o primeiro que pede atenção (a revisão anual, depois o que está com o profissional).
+      var emRevisao = ps.filter(function (p) { return p.estado === 'em revisão'; });
+      if (atencao.length) principal('Abrir a revisão que vence', 'protocolo.html?id=' + encodeURIComponent(atencao.sort(function (x, y) { return String(x.proxima_revisao).localeCompare(String(y.proxima_revisao)); })[0].id));
+      else if (emRevisao.length) principal('Abrir o protocolo em revisão', 'protocolo.html?id=' + encodeURIComponent(emRevisao[0].id));
+    });
+    function linhaProt(p) {
+      var partes = [estadoProt(p.estado) + ' · versão ' + p.versao];
+      var vale = p.versao_vigente && p.versao_vigente !== p.versao;
+      if (vale) partes.push('vale a ' + p.versao_vigente + ', aprovada');
+      if (p.versao_vigente) {
+        if (p.aprovado_por) partes.push(p.aprovado_por + (p.aprovado_em ? ', ' + dataDia(p.aprovado_em) : ''));
+        var rv = revisao(p.proxima_revisao);
+        if (rv === 'vencida') partes.push('revisão vencida em ' + dataDia(p.proxima_revisao));
+        else if (rv) partes.push('revisão até ' + dataDia(p.proxima_revisao));
+      }
+      if (p.modo_profissional) partes.push(p.versao_vigente ? 'libera o item do Modo profissional' : 'item do Modo profissional');
+      var rvx = revisao(p.proxima_revisao);
+      return linha({ href: 'protocolo.html?id=' + encodeURIComponent(p.id), icone: rvx === 'vencida' || rvx === 'vencendo' ? 'i-clock' : p.tipo === 'catalogo' ? 'i-barbell' : 'i-first-aid-kit',
+        titulo: p.titulo, sub: partes.join(' · ') });
+    }
+  };
+
+  // O texto do protocolo é Markdown: vira títulos, parágrafos, itens e tabelas, sempre como texto (nunca HTML).
+  function semMarcas(t) {
+    return String(t).replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1')
+      .replace(/(^|[^*\w])\*([^*\n]+)\*(?!\w)/g, '$1$2').replace(/`([^`]*)`/g, '$1').replace(/<br\s*\/?>/gi, ' ').trim();
+  }
+  function markdown(texto, titulo) {
+    var nos = [], par = [], itens = null, tabela = null, cerca = false;
+    var fecharPar = function () { if (par.length) nos.push(h('p', null, semMarcas(par.join(' ')))); par = []; };
+    var fecharItens = function () { if (itens) itens.forEach(function (t) { nos.push(h('p', null, '• ' + semMarcas(t))); }); itens = null; };
+    var celulas = function (l) { return l.trim().replace(/^\||\|$/g, '').split('|').map(function (c) { return semMarcas(c); }); };
+    var fecharTabela = function () {
+      if (tabela && tabela.length) {
+        var cab = tabela[0], corpoT = tabela.slice(1);
+        if (!corpoT.length) nos.push(h('p', null, cab.join(' · ')));
+        else nos.push(lista(corpoT.map(function (c) {
+          return linha({ titulo: c[0] || '', sub: c.slice(1).map(function (v, i) { return (cab[i + 1] ? cab[i + 1] + ': ' : '') + v; }).filter(function (v) { return v.trim(); }).join(' · ') || null });
+        })));
+      }
+      tabela = null;
+    };
+    var fechar = function () { fecharPar(); fecharItens(); fecharTabela(); };
+    String(texto || '').split(/\r?\n/).forEach(function (l) {
+      if (/^\s*(```|~~~)/.test(l)) { fechar(); cerca = !cerca; return; }
+      if (cerca) { if (l.trim()) nos.push(h('p', { class: 'texto-2' }, l.trim())); return; }
+      var m;
+      if (!l.trim()) { fechar(); return; }
+      if ((m = /^\s*(#{1,6})\s+(.*)$/.exec(l))) {
+        fechar();
+        var t = semMarcas(m[2]);
+        if (!(m[1].length === 1 && t === titulo)) nos.push(h('h3', null, t));
+        return;
+      }
+      if (/^\s*\|/.test(l)) {
+        fecharPar(); fecharItens();
+        if (/^\s*\|?[\s:|-]+\|?\s*$/.test(l) && l.indexOf('-') >= 0) return;
+        (tabela = tabela || []).push(celulas(l));
+        return;
+      }
+      fecharTabela();
+      if ((m = /^\s*(?:[-*+]|\d+[.)])\s+(.*)$/.exec(l))) { fecharPar(); (itens = itens || []).push(m[1]); return; }
+      if ((m = /^\s*>\s?(.*)$/.exec(l))) { fecharItens(); par.push(m[1]); return; }
+      if (itens && /^\s{2,}\S/.test(l)) { itens[itens.length - 1] += ' ' + l.trim(); return; }
+      fecharItens(); par.push(l.trim());
+    });
+    fechar();
+    return nos;
+  }
+
+  // O resultado do motor numa amostra (scripts/rodar_cenarios.mjs do toada-sistema): { metas, semana }.
+  var RESTRICAO = { adolescente: 'de 14 a 17 anos', sem_deficit: 'sem déficit', sem_calorias_a_vista: 'sem calorias à vista',
+    sem_meta_proteina_agua: 'sem meta de proteína e de água', sem_proteina_alta: 'sem proteína alta', gestacao: 'gestação', renal: 'doença renal',
+    insulina: 'diabetes com insulina', ta: 'transtorno alimentar', remedio: 'remédio para emagrecer', prefere_nao_dizer: 'preferiu não dizer algo da saúde',
+    modo_cuidado: 'modo cuidado (triagem pedindo liberação)' };
+  var TIPO_TREINO = { musculacao: 'i-barbell', corrida: 'i-person-simple-run', bike: 'i-bicycle', caminhada: 'i-person-simple-run' };
+  var temValor = function (v) { return v !== null && v !== undefined && v !== ''; };
+  function resumoMetas(m) {
+    var p = [];
+    if (temValor(m.calorias)) p.push('Meta ' + numero(m.calorias) + ' kcal');
+    else if (temValor(m.gasto)) p.push('Gasto ' + numero(m.gasto) + ' kcal, sem meta à vista');
+    else p.push('Sem calorias à vista');
+    if (temValor(m.proteina)) p.push(numero(m.proteina) + ' g de proteína');
+    if (temValor(m.agua)) p.push(decimal(m.agua) + ' L de água');
+    return p.join(' · ');
+  }
+  function amostra(a) {
+    var res = a.resultado && typeof a.resultado === 'object' ? a.resultado : {}, m = res.metas && typeof res.metas === 'object' ? res.metas : {};
+    var semana = Array.isArray(res.semana) ? res.semana : [], falhas = a.falhas || [], fora = a.fora || [];
+    var pendente = function (f) { return / \(pendente, Q-\d+\)$/.test(f); };
+    var soPendentes = !a.passou && falhas.length && falhas.every(pendente);
+    var filhos = [lista([linha({ icone: a.passou ? 'i-check-circle' : soPendentes ? 'i-clock' : 'i-warning-circle',
+      titulo: a.passou ? 'Passou em todos os testes' : soPendentes ? pl(falhas.length, 'teste pendente de decisão', 'testes pendentes de decisão') : pl(falhas.length, 'teste não passou', 'testes não passaram'),
+      sub: resumoMetas(m) + (a.versao_protocolo ? ' · com a versão ' + a.versao_protocolo : '') })])];
+    if (falhas.length) filhos.push(lista(falhas.map(function (f) { return linha({ icone: pendente(f) ? 'i-clock' : 'i-warning-circle', titulo: f }); })));
+    // O plano inteiro fica recolhido: as metas, o que o motor evitou e a primeira semana.
+    var valor = function (v, un) { return temValor(v) ? [num(un === 'L' ? decimal(v) + ' L' : numero(v) + (un ? ' ' + un : ''))] : 'Não aparece para esta pessoa'; };
+    var metas = [linha({ titulo: 'Gasto do dia', sub: valor(m.gasto, 'kcal') }), linha({ titulo: 'Calorias', sub: valor(m.calorias, 'kcal') }),
+      linha({ titulo: 'Proteína', sub: valor(m.proteina, 'g') }), linha({ titulo: 'Água', sub: valor(m.agua, 'L') })];
+    if (temValor(m.refeicoes)) metas.push(linha({ titulo: 'Refeições', sub: valor(m.refeicoes, '') }));
+    var r = m.restricoes || {}, evitou = Object.keys(RESTRICAO).filter(function (k) { return r[k] === true; }).map(function (k) { return RESTRICAO[k]; });
+    var plano = [h('h3', null, 'As metas'), lista(metas)];
+    (m.textos || []).forEach(function (t) { plano.push(h('p', null, 'O que a pessoa lê: "' + t + '"')); });
+    plano.push(h('p', { class: 'texto-2' }, (r.faixa_etaria ? 'Faixa: ' + (FAIXA_PROT[r.faixa_etaria] || r.faixa_etaria) + '. ' : '') + (evitou.length ? 'O motor levou em conta: ' + evitou.join(', ') + '.' : 'Nenhuma restrição do motor.')));
+    plano.push(h('h3', null, 'A primeira semana'));
+    plano.push(semana.length ? lista(semana.map(function (s, i) { return linha({ icone: TIPO_TREINO[s.tipo] || 'i-barbell', titulo: (i + 1) + '. ' + (s.titulo || s.tipo || 'Treino'), sub: s.sub || null }); }))
+      : h('p', null, 'Nenhum treino proposto.'));
+    filhos.push(h('details', { class: 'detalhe' }, [h('summary', null, 'Ver o plano')].concat(plano)));
+    if (fora.length) filhos.push(h('details', { class: 'detalhe' }, [h('summary', null, 'O que o motor ainda não faz (' + numero(fora.length) + ')'), lista(fora.map(function (f) { return linha({ titulo: f }); }))]));
+    return bloco('Cenário ' + a.cenario + ' · ' + a.titulo, filhos);
+  }
+
+  TELAS.AR2 = function () {
+    var id = param('id');
+    if (!/^[a-z]+\.[a-z0-9-]+$/.test(id)) { location.replace('protocolos.html'); return; }
+    abrir(function () { return lerProtocolos('protocolo', { id: id }).then(function (r) { return !r.ok && (r.motivo === 'sem_protocolo' || r.motivo === 'pedido_invalido') ? { ok: true, nao: true } : r; }); }, desenhar);
+    function desenhar(p) {
+      if (p.nao) { mostrar([vazio('i-first-aid-kit', 'Este protocolo não foi encontrado', 'Ele pode ter saído de conhecimento/. Volte para os protocolos e escolha outro.')]); return; }
+      document.title = p.titulo + ' · Administrador · Toada';
+      var nos = [h('h1', null, p.titulo)], vigente = p.versao_vigente;
+      if (!vigente) nos.push(aviso('atencao', 'i-info', 'Nenhuma versão aprovada', 'Até uma versão ser aprovada no GitHub, este protocolo não vale para o motor nem para a Dani.'));
+      else if (vigente !== p.versao) nos.push(aviso('atencao', 'i-info', 'A versão ' + p.versao + ' ainda não vale', 'Ela está em ' + estadoProt(p.estado).toLowerCase() + '. Para o motor e para a Dani, vale a ' + vigente + ', a aprovada mais nova.'));
+      var rv = revisao(p.proxima_revisao);
+      if (rv === 'vencida') nos.push(aviso('risco', 'i-clock', 'A revisão anual venceu', quandoRevisao(p.proxima_revisao) + '. A revisão é um PR no GitHub, assinado de novo.', 'alert'));
+      var faixas = (p.faixas || []).map(function (f) { return FAIXA_PROT[f] || f; });
+      var info = [linha({ icone: 'i-first-aid-kit', titulo: 'Estado', sub: estadoProt(p.estado) + ' · versão ' + p.versao + ' em uso' })];
+      if (vigente) info.push(linha({ icone: 'i-check-circle', titulo: 'Quem aprovou', sub: (p.aprovado_por || 'Sem o nome') + (p.aprovado_em ? ' · ' + dataDia(p.aprovado_em) : '') + (vigente !== p.versao ? ' · versão ' + vigente : '') }));
+      if (vigente && p.proxima_revisao) info.push(linha({ icone: 'i-calendar', titulo: 'Revisão anual', sub: quandoRevisao(p.proxima_revisao) }));
+      info.push(linha({ icone: 'i-info', titulo: 'Para quem', sub: [AREA[p.area] || p.area, (p.assina || []).length ? 'assina ' + p.assina.join(' e ') : '', faixas.length ? faixas.join(' e ') : ''].filter(Boolean).join(' · ') }));
+      if (p.modo_profissional) info.push(linha({ icone: 'i-lock', titulo: 'Modo profissional', sub: 'O item só aparece com a chave ligada e uma versão aprovada' }));
+      nos.push(lista(info));
+      // O texto em uso, com os números que o motor usa e as fontes.
+      var texto = [h('p', { class: 'texto-2' }, 'Versão ' + p.versao + ', como está em conhecimento/.')];
+      if (p.tipo === 'catalogo') texto.push(h('p', null, [num(numero(p.exercicios)), Number(p.exercicios) === 1 ? ' exercício no catálogo desta versão.' : ' exercícios no catálogo desta versão.']));
+      else if (p.texto) texto.push(h('details', { class: 'detalhe' }, [h('summary', null, 'Ler o texto completo')].concat(markdown(p.texto, p.titulo))));
+      var par = p.parametros && typeof p.parametros === 'object' ? p.parametros : {}, chaves = Object.keys(par);
+      if (chaves.length) texto.push(h('details', { class: 'detalhe' }, [h('summary', null, 'Os números que o motor usa (' + numero(chaves.length) + ')'),
+        lista(chaves.map(function (k) { var v = par[k]; return linha({ titulo: k, sub: typeof v === 'object' && v !== null ? JSON.stringify(v) : decimal(v) }); }))]));
+      if ((p.fontes || []).length) texto.push(h('details', { class: 'detalhe' }, [h('summary', null, 'Fontes (' + numero(p.fontes.length) + ')'), lista(p.fontes.map(function (f) { return linha({ titulo: f }); }))]));
+      if ((p.decisoes || []).length) texto.push(h('p', { class: 'texto-2' }, 'Decisões: ' + p.decisoes.join(', ') + '.'));
+      nos.push(bloco('O texto em uso', texto));
+      // Versões: um rascunho aparece aqui, mas não vale (DEC-053).
+      nos.push(bloco('Versões', [lista((p.versoes || []).map(function (v) {
+        var marca = v.versao === vigente ? ' · vale' : v.versao === p.versao ? ' · em uso' : '';
+        var sub = v.retirado_em ? 'Retirada em ' + data(v.retirado_em)
+          : v.estado === 'aprovado' ? (v.aprovado_por || 'Sem o nome') + (v.aprovado_em ? ' · ' + dataDia(v.aprovado_em) : '')
+          : 'Publicada em ' + data(v.publicado_em);
+        return linha({ titulo: v.versao + ' · ' + estadoProt(v.estado).toLowerCase() + marca, sub: sub });
+      })), h('p', { class: 'texto-2' }, 'Aprovar é no GitHub: um PR muda o estado e assina o cabeçalho (quem aprovou e quando). Daqui não se aprova.')]));
+      // As Amostras do último Merge que usam este protocolo: o que falhou primeiro.
+      var am = (p.amostras || []).slice().sort(function (x, y) { return (x.passou === y.passou ? 0 : x.passou ? 1 : -1) || String(x.cenario).localeCompare(String(y.cenario)); });
+      var falharam = am.filter(function (a) { return !a.passou; }).length;
+      nos.push(bloco('Amostras', [h('p', null, am.length ? [num(numero(am.length)), am.length === 1 ? ' cenário usa' : ' cenários usam', ' este protocolo', falharam ? [' · ', num(numero(falharam)), falharam === 1 ? ' não passou' : ' não passaram'] : ' · todos passaram'] : 'Nenhum cenário usa este protocolo no último Merge.'),
+        h('p', { class: 'texto-2' }, 'Os planos que o motor gerou para as personas inventadas dos cenários, para o profissional auditar antes de assinar. Nunca de pessoas reais.' + (am.length && am[0].gerada_em ? ' Do Merge de ' + data(am[0].gerada_em) + '.' : ''))]));
+      am.forEach(function (a) { nos.push(amostra(a)); });
+      mostrar(nos);
+    }
+  };
+
   // ---------- AY: Sistema (as rotinas, e o índice de Entrada e aparelhos e de Chaves) ----------
   TELAS.AY = function () {
     abrir(function () {
@@ -960,6 +1183,7 @@
         ? [lista(aprov.map(function (t) { return linha({ icone: 'i-check-circle', titulo: t, sub: 'Protocolo aprovado' }); }))] : [h('p', { class: 'texto-2' }, 'Nenhum ainda.')]));
       nos.push(bloco('Ficam escondidos: ' + pl(faltam.length, 'protocolo', 'protocolos'), faltam.length
         ? [lista(faltam.map(function (t) { return linha({ icone: 'i-eye-slash', titulo: t, sub: 'Falta a aprovação do protocolo' }); }))] : [h('p', { class: 'texto-2' }, 'Nenhum.')]));
+      nos.push(lista([linha({ href: 'protocolos.html', icone: 'i-first-aid-kit', titulo: 'Protocolos', sub: 'O estado de cada um e as Amostras; aprovar é no GitHub' })]));
       var caixa = campo({ id: 'confirma', rotulo: 'Para confirmar, digite: ' + NOME, max: 40, maiuscula: true });
       nos.push(caixa);
       mostrar(nos);
