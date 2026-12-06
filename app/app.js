@@ -274,7 +274,7 @@
     });
   };
 
-  // O Início. Enquanto o Hoje não existe (PR 20), é a tela "Sua conta está pronta" (DEC-164 do toada-sistema):
+  // O Início. Enquanto o Hoje não existe (PR 20), é a tela "Sua conta foi criada" (DEC-164 do toada-sistema):
   // nenhum caminho do app leva a uma página que não está publicada.
   T.INICIO = RAIZ + 'pronta.html';
   // Para onde vai quem acabou de entrar. Conta nova de 14 a 17: o convite ao responsável (passo 17). O resto: o Início.

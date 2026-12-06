@@ -380,13 +380,22 @@ async function conferirPaginas() {
     const fonte = fs.readFileSync(path.join(RAIZ, js), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
     for (const m of fonte.matchAll(CAMINHO)) {
       const v = m[2];
-      // Um pedaço de caminho montado ('comeco/' + (x || 'proposta.html'), passo + '.html'): o literal depois de um "+"
-      // não é um caminho inteiro; o que vem antes de um "+" só é quando já traz o "?" ('confirmar.html?v=' + id).
-      const linha = fonte.slice(Math.max(0, m.index - 60), m.index).split('\n').pop();
+      // Caminho montado: RAIZ + 'x.html' vale a partir da pasta do próprio script (o RAIZ do app.js é a pasta dele);
+      // 'comeco/' + (x || 'y.html') vale como 'comeco/y.html'. Outro literal depois de um "+" é um pedaço (passo +
+      // '.html') e fica de fora; o que vem antes de um "+" só conta quando já traz o "?" ('confirmar.html?v=' + id).
+      // Limite: um caminho de script passa se existir a partir de uma das pastas que carregam o script.
+      const linha = fonte.slice(Math.max(0, m.index - 80), m.index).split('\n').pop();
       const depois = fonte.slice(m.index + m[0].length).match(/^\s*\+/);
-      if (/\+\s*\(?[\w.$()\s|&]*$/.test(linha) || (depois && !/[?#]/.test(m[0]))) continue;
+      let pastas = [...dirs], caminho = v;
+      if (/\bRAIZ\s*\+\s*$/.test(linha)) pastas = [path.posix.dirname(js)];
+      else {
+        const prefixo = linha.match(/(['"])([A-Za-z0-9_\-/.]+\/)\1\s*\+\s*\([^;'"]*\|\|\s*$/);
+        if (prefixo) caminho = prefixo[2] + v;
+        else if (/\+\s*\(?[\w.$()\s|&]*$/.test(linha)) continue;
+      }
+      if (depois && !/[?#]/.test(m[0])) continue;
       if (v.startsWith('/')) { erro(js, `caminho a partir da raiz do domínio ("${v}"): use caminho relativo (DEC-103)`); continue; }
-      if (![...dirs].some((d) => publicado(path.posix.join(d, v)))) erro(js, `leva a "${v}", que não está publicado (a partir de ${[...dirs].join(', ')})`);
+      if (!pastas.some((d) => publicado(path.posix.join(d, caminho)))) erro(js, `leva a "${caminho}", que não está publicado (a partir de ${pastas.join(', ')})`);
     }
   }
   // O manifesto do app: start_url, scope e os ícones.
