@@ -27,7 +27,12 @@
       <ul class="pontos"><li>No máximo 1 aviso por dia</li><li>Silêncio das 21h às 8h</li><li>Nada sobre peso ou corpo, sem fotos do corpo e sem meta de perder peso</li></ul>
       <p class="texto-2">Você pode deixar mais protegido depois, na Área do responsável.</p>
     </section>
-    <label class="opcao opcao--texto"><input type="checkbox" id="autorizo"> <span>Autorizo o Toada a usar os dados de saúde de <span data-nome></span> (corpo, comida e treino) para as metas e para a conversa com a Dani, uma IA da OpenAI, fora do Brasil.</span></label>
+    <label class="opcao opcao--texto"><input type="checkbox" id="autorizo"> <span>Autorizo o Toada a usar os dados de saúde de <span data-nome></span> (corpo, comida e treino) para as metas, o treino e os registros.</span></label>
+    <section class="bloco" aria-labelledby="t-ia">
+      <h2 class="bloco__titulo" id="t-ia">A IA fora do Brasil</h2>
+      <ul class="pontos"><li>A Dani é uma IA da OpenAI, que fica nos Estados Unidos.</li><li>Vão para lá as mensagens de <span data-nome></span> à Dani e os dados de saúde que ela usa para responder. Nunca a foto do corpo, o nome, o e-mail nem a data de nascimento.</li><li>Sem esta autorização, a conversa com a Dani, a foto do prato e a leitura de exames ficam fechadas. A Dani só abre com a sua autorização e a de <span data-nome></span>.</li></ul>
+      <label class="opcao opcao--texto"><input type="checkbox" id="ia"> <span>Autorizo mandar esses dados de <span data-nome></span> à OpenAI, fora do Brasil, para a Dani responder. (Pode decidir depois, em Permissões e limites.)</span></label>
+    </section>
     <label class="opcao opcao--texto"><input type="checkbox" id="fotos"> Autorizo mandar as fotos das refeições à IA, que apaga cada foto depois. (Pode decidir depois.)</label>
     <div class="aviso aviso--risco" id="confirmar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
     </div>

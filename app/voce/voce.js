@@ -33,6 +33,9 @@
       sem: 'Sem esta permissão, o Toada para de receber dados de outros apps. O que já chegou continua no Toada.' },
     relogio_polar: { titulo: 'Polar', sub: 'Desconecte em Apps conectados' },
     relogio_zepp: { titulo: 'Zepp', sub: 'Desconecte em Apps conectados' },
+    // A IA fora do Brasil (o passo 3b, DEC-167, DEC-179): a autorização da própria pessoa, que ela dá e retira aqui.
+    ia_fora_do_brasil: { titulo: 'A IA fora do Brasil', sub: 'As mensagens à Dani e os dados que ela usa vão à OpenAI, nos Estados Unidos',
+      sem: 'Sem esta permissão, nada vai à OpenAI: a conversa com a Dani, a foto do prato e a leitura de exames e de bioimpedância ficam fechadas. Metas, treino e registros continuam, e dá para autorizar de novo aqui.' },
   };
   var ERROS = {
     sem_internet: 'Sem internet agora. Confira a conexão e tente de novo.',
@@ -45,6 +48,8 @@
   // Datas sempre no horário de Brasília.
   var diaMes = function (iso) { return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).format(new Date(iso)); };
   var diaPorExtenso = function (iso) { return new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }).format(new Date(iso)); };
+  // A faixa vem da sessão que o servidor devolveu (o app nunca calcula a faixa).
+  var adolescente = function () { return (T.sessao() || {}).faixa_etaria === '14-17'; };
   var hojeIso = function () { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()); };
   document.documentElement.dataset.hoje = hojeIso();
 
@@ -73,8 +78,17 @@
     var ti = document.createElement('span'); ti.className = 'linha__titulo'; ti.textContent = t.titulo;
     var sub = document.createElement('span'); sub.className = 'linha__sub';
     sub.textContent = c.dado ? t.sub + ' · aceito em ' + diaMes(c.registrado_em)
+      : !c.registrado_em ? 'Ainda não autorizada · sem ela, a Dani fica fechada'
       : c.por === 'responsavel' ? 'Retirada pelo responsável em ' + diaMes(c.registrado_em) : 'Retirada em ' + diaMes(c.registrado_em);
-    texto.appendChild(ti); texto.appendChild(sub); el.appendChild(texto);
+    texto.appendChild(ti); texto.appendChild(sub);
+    // De 14 a 17, a IA fora do Brasil tem também a autorização do responsável, separada: a Dani só abre com as duas.
+    if (c.tipo === 'ia_fora_do_brasil' && adolescente()) {
+      var r = c.responsavel || {}, sub2 = document.createElement('span'); sub2.className = 'linha__sub';
+      sub2.textContent = r.dado ? 'Do responsável: autorizada em ' + diaMes(r.registrado_em) + ' · a Dani só abre com as duas'
+        : 'Do responsável: ainda não autorizada · a Dani só abre com as duas';
+      texto.appendChild(sub2);
+    }
+    el.appendChild(texto);
     if (c.dado && t.sem) {
       var a = document.createElement('a'); a.className = 'botao botao--texto'; a.textContent = 'Retirar';
       a.href = 'retirar.html?tipo=' + encodeURIComponent(c.tipo); el.appendChild(a);
@@ -85,6 +99,11 @@
       var d = document.createElement('a'); d.className = 'botao botao--texto'; d.textContent = 'Dar de novo'; d.href = 'dar-saude.html';
       el.appendChild(d);
     }
+    // A IA fora do Brasil não dada (nunca, ou retirada) se dá ali mesmo, depois de ler o texto do passo 3b (+1 toque).
+    if (!c.dado && c.tipo === 'ia_fora_do_brasil') {
+      var ia = document.createElement('a'); ia.className = 'botao botao--texto'; ia.textContent = 'Autorizar'; ia.href = 'dar-ia.html';
+      el.appendChild(ia);
+    }
     return el;
   }
   function carregar() {
@@ -93,9 +112,12 @@
       $('carregando').hidden = true;
       if (!r.ok || !Array.isArray(r.consentimentos)) { $('erro-carregar').hidden = false; return; }
       var lista = $('lista'); lista.textContent = '';
+      // A IA fora do Brasil aparece sempre, mesmo sem registro ("Agora não" no passo 3b): é por aqui que se autoriza.
+      var cons = r.consentimentos.slice();
+      if (!cons.some(function (c) { return c.tipo === 'ia_fora_do_brasil'; })) cons.push({ tipo: 'ia_fora_do_brasil', dado: false, por: 'pessoa', registrado_em: null, responsavel: null });
       // A ordem da tela: o essencial primeiro, depois os dados que valem, depois os retirados.
       var ordem = Object.keys(TIPOS);
-      r.consentimentos.slice().sort(function (a, b) {
+      cons.sort(function (a, b) {
         return (b.tipo === 'saude') - (a.tipo === 'saude') || b.dado - a.dado || ordem.indexOf(a.tipo) - ordem.indexOf(b.tipo);
       }).forEach(function (c) { var el = linha(c); if (el) lista.appendChild(el); });
       $('permissoes').hidden = !lista.children.length;
@@ -144,6 +166,22 @@
       T.chamar('consentimentos/mudar', { tipo: 'saude', dado: true, versao: T.VERSAO_SAUDE }).then(function (r) {
         if (r.ok) { location.replace('privacidade.html'); return; }
         T.tela.ocupado(dar, false); dar.disabled = !concordo.checked; avisar('dar-erro', erroDe(r));
+      });
+    });
+  }
+
+  // ---------- Autorizar a IA fora do Brasil (V10, variante; DEC-167, DEC-179) ----------
+  if (tela === 'V10' && pagina === 'dar-ia.html') {
+    var caixaIa = $('concordo'), darIa = $('dar');
+    $('so-adolescente').hidden = !adolescente();
+    caixaIa.addEventListener('change', function () { if (!darIa.hasAttribute('aria-busy')) darIa.disabled = !caixaIa.checked; });
+    $('form-dar').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!caixaIa.checked || darIa.hasAttribute('aria-busy')) return;
+      T.tela.ocupado(darIa, true, 'Salvando'); avisar('dar-erro', '');
+      T.chamar('consentimentos/mudar', { tipo: 'ia_fora_do_brasil', dado: true, versao: adolescente() ? T.VERSAO_IA_14 : T.VERSAO_IA }).then(function (r) {
+        if (r.ok) { location.replace('privacidade.html'); return; }
+        T.tela.ocupado(darIa, false); darIa.disabled = !caixaIa.checked; avisar('dar-erro', erroDe(r));
       });
     });
   }
