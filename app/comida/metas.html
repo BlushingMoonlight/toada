@@ -1,0 +1,47 @@
+<!doctype html>
+<html data-tela="C8" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Metas do dia · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Comida</a><span class="cabecalho__titulo">Metas do dia</span></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p><button class="botao botao--texto" type="button" id="tentar">Tentar de novo</button></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <section class="bloco" aria-labelledby="t-gasto" id="bloco-gasto" hidden><h2 class="bloco__titulo" id="t-gasto">Seu gasto estimado</h2><div class="lista" id="lista-gasto"></div><p class="texto-2">O treino soma ao gasto do dia.</p></section>
+    <div class="aviso aviso--atencao" id="sem-calorias-gestacao" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><div class="aviso__corpo"><p class="aviso__titulo">Sem meta de calorias</p><p>Na gestação, quem acompanha os números com você é o nutricionista e quem acompanha o pré-natal. Aqui, o Toada mostra a proteína e a água.</p></div></div>
+    <div class="aviso aviso--atencao" id="sem-proteina-agua" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><div class="aviso__corpo"><p class="aviso__titulo">Sem meta de proteína e de água</p><p>Com doença renal, quem define esses números com você é o nefrologista, junto com o nutricionista.</p></div></div>
+    <section class="bloco" aria-labelledby="t-metas" id="bloco-metas" hidden><h2 class="bloco__titulo" id="t-metas">Metas</h2><div class="lista" id="lista-metas"></div></section>
+    <p class="texto-2" id="sem-calorias-idade" hidden>Sem conta de calorias nessa idade: o foco é comer bem e ter energia.</p>
+    <p class="texto-2" id="sem-calorias" hidden>Sem conta de calorias por enquanto: o foco é comer bem e ter energia.</p>
+    <div class="vazio" id="nenhuma" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo">Nenhuma meta hoje</p><p>Quando o Toada tiver o que precisa, as metas aparecem aqui.</p></div>
+    </div>
+  </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <a class="botao botao--principal" href="metas-mudar.html">Mudar meta</a>
+  </div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="../metas.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

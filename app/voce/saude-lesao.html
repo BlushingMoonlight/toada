@@ -1,0 +1,44 @@
+<!doctype html>
+<html data-tela="V6" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Lesão ou dor · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <form class="tela__conteudo" id="form-lesao" novalidate>
+    <header class="cabecalho"><a class="voltar" href="saude.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Saúde</a><span class="cabecalho__titulo">Lesão ou dor</span></header>
+    <p class="texto-2">Com uma lesão ou dor marcada, o Toada tira dos treinos os exercícios que carregam essa região.</p>
+    <fieldset class="opcoes opcoes--grade-2"><legend class="campo__rotulo">Onde</legend><label class="opcao"><input type="radio" name="regiao" value="joelho"> Joelho</label><label class="opcao"><input type="radio" name="regiao" value="quadril"> Quadril</label><label class="opcao"><input type="radio" name="regiao" value="lombar"> Lombar</label><label class="opcao"><input type="radio" name="regiao" value="punho"> Punho</label><label class="opcao"><input type="radio" name="regiao" value="ombro"> Ombro</label><label class="opcao"><input type="radio" name="regiao" value="cotovelo"> Cotovelo</label><label class="opcao"><input type="radio" name="regiao" value="tornozelo"> Tornozelo</label><label class="opcao"><input type="radio" name="regiao" value="outra"> Outra</label></fieldset>
+    <fieldset class="opcoes opcoes--linha" id="lado-campo" hidden><legend class="campo__rotulo">Qual lado</legend><label class="opcao"><input type="radio" name="lado" value="direito"> Direito</label><label class="opcao"><input type="radio" name="lado" value="esquerdo"> Esquerdo</label><label class="opcao"><input type="radio" name="lado" value="os_dois"> Os dois</label></fieldset>
+    <div class="campo"><label class="campo__rotulo" for="desde">Desde quando (opcional)</label><input class="campo__entrada" id="desde" type="date" data-ajuda="desde-ajuda" aria-describedby="desde-ajuda">
+      <span class="campo__ajuda" id="desde-ajuda">O dia aproximado, se souber.</span>
+      <span class="campo__erro" id="desde-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div>
+    <fieldset class="opcoes opcoes--linha"><legend class="campo__rotulo">Piora com algum movimento?</legend><label class="opcao"><input type="radio" name="piora" value="sim"> Sim</label><label class="opcao"><input type="radio" name="piora" value="nao"> Não</label><label class="opcao"><input type="radio" name="piora" value="nao_sei"> Não sei</label></fieldset>
+    <p class="texto-2">Se a dor continuar, inchar ou formigar, procure um médico ou fisioterapeuta.</p>
+    <div class="aviso aviso--risco" id="lesao-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+  </form>
+  <div class="acao-fixa">
+    <button class="botao botao--principal" type="submit" form="form-lesao" id="salvar" disabled><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Salvar</span></button>
+  </div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="../voce/index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="voce.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>
