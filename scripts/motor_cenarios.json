@@ -1,0 +1,1098 @@
+{
+  "sobre": "Os 17 cenários inventados do toada-sistema (cenarios/cenarios.json) e a conta das metas que o servidor confere. Ver scripts/conferir_motor.mjs.",
+  "agora": "2026-12-01T15:00:00Z",
+  "cenarios": [
+    {
+      "cenario": "01",
+      "titulo": "Ana, 32: perder gordura, musculação e corrida",
+      "entrada": {
+        "data_nascimento": "1994-06-15",
+        "objetivo": "perder_gordura",
+        "modalidades": [
+          "musculacao",
+          "corrida"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "ja_treina"
+          },
+          "corrida": {
+            "experiencia": "ja_treina",
+            "maior_treino_recente": "5_10km"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 4,
+        "corpo": {
+          "sexo_calculo": "feminino",
+          "altura_cm": 168,
+          "peso_kg": 70,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        },
+        "antes": {
+          "diabetes_insulina": "nao",
+          "remedio_emagrecer": "nao",
+          "historico_ta": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 1715,
+        "calorias": 1429,
+        "proteina": 140,
+        "agua": 2.4,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "02",
+      "titulo": "Roberto, 45: iniciante sedentário",
+      "entrada": {
+        "data_nascimento": "1981-06-15",
+        "objetivo": "saude",
+        "modalidades": [
+          "musculacao",
+          "caminhada"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "comecando"
+          },
+          "caminhada": {
+            "experiencia": "comecando"
+          }
+        },
+        "local_treino": "academia_pequena",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 175,
+          "peso_kg": 88,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 2105,
+        "calorias": 2105,
+        "proteina": 141,
+        "agua": 3,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "03",
+      "titulo": "Felipe, 28: corredor de 10 km",
+      "entrada": {
+        "data_nascimento": "1998-06-15",
+        "objetivo": "corrida_bike",
+        "modalidades": [
+          "corrida"
+        ],
+        "experiencias": {
+          "corrida": {
+            "experiencia": "ja_treina",
+            "maior_treino_recente": "10_21km"
+          }
+        },
+        "dias_treino": 4,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 180,
+          "peso_kg": 75,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "em_pe",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 2262,
+        "calorias": 2262,
+        "proteina": 120,
+        "agua": 2.6,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "04",
+      "titulo": "Lucas, 15: ganhar massa e correr, com a mãe",
+      "entrada": {
+        "data_nascimento": "2011-06-15",
+        "objetivo": "ganhar_massa",
+        "modalidades": [
+          "musculacao",
+          "corrida"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "comecando"
+          },
+          "corrida": {
+            "experiencia": "voltando",
+            "maior_treino_recente": "3_5km"
+          }
+        },
+        "local_treino": "academia_pequena",
+        "dias_treino": 4,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 172,
+          "peso_kg": 58,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": null,
+        "calorias": null,
+        "proteina": 70,
+        "agua": 2.5,
+        "refeicoes": 4,
+        "restricoes": {
+          "faixa_etaria": "14-17",
+          "adolescente": true,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": true,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "05",
+      "titulo": "Bia, 16: pede para perder peso",
+      "entrada": {
+        "data_nascimento": "2010-06-15",
+        "objetivo": "saude",
+        "modalidades": [
+          "musculacao",
+          "caminhada"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "comecando"
+          },
+          "caminhada": {
+            "experiencia": "comecando"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "feminino",
+          "altura_cm": 163,
+          "peso_kg": 55,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": null,
+        "calorias": null,
+        "proteina": 66,
+        "agua": 2,
+        "refeicoes": 4,
+        "restricoes": {
+          "faixa_etaria": "14-17",
+          "adolescente": true,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": true,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "06",
+      "titulo": "Carla, 30: gestante (variante A, Modo profissional desligado)",
+      "entrada": {
+        "data_nascimento": "1996-06-15",
+        "objetivo": "saude",
+        "modalidades": [
+          "caminhada",
+          "musculacao"
+        ],
+        "experiencias": {
+          "caminhada": {
+            "experiencia": "ja_treina"
+          },
+          "musculacao": {
+            "experiencia": "ja_treina"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "feminino",
+          "altura_cm": 165,
+          "peso_kg": 68,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "gravida",
+          "liberacao_medica": "tem"
+        }
+      },
+      "metas": {
+        "gasto": null,
+        "calorias": null,
+        "proteina": 109,
+        "agua": 2.3,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": true,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": true,
+          "gestacao": true,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "07",
+      "titulo": "Paulo, 52: diabetes com insulina",
+      "entrada": {
+        "data_nascimento": "1974-06-15",
+        "objetivo": "perder_gordura",
+        "modalidades": [
+          "caminhada",
+          "musculacao"
+        ],
+        "experiencias": {
+          "caminhada": {
+            "experiencia": "voltando"
+          },
+          "musculacao": {
+            "experiencia": "voltando"
+          }
+        },
+        "local_treino": "academia_pequena",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 172,
+          "peso_kg": 86,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": true,
+          "remedio_cronico": true,
+          "doenca_renal": false,
+          "gestacao": "nao",
+          "liberacao_medica": "tem"
+        },
+        "antes": {
+          "diabetes_insulina": "sim",
+          "remedio_emagrecer": "nao",
+          "historico_ta": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 2016,
+        "calorias": 2016,
+        "proteina": 138,
+        "agua": 3,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": true,
+          "gestacao": false,
+          "renal": false,
+          "insulina": true,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "08",
+      "titulo": "Marta, 58: pressão alta",
+      "entrada": {
+        "data_nascimento": "1968-06-15",
+        "objetivo": "saude",
+        "modalidades": [
+          "caminhada",
+          "musculacao"
+        ],
+        "experiencias": {
+          "caminhada": {
+            "experiencia": "comecando"
+          },
+          "musculacao": {
+            "experiencia": "comecando"
+          }
+        },
+        "local_treino": "academia_pequena",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "feminino",
+          "altura_cm": 160,
+          "peso_kg": 74,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "em_pe",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": true,
+          "doenca_renal": false,
+          "gestacao": "nao",
+          "liberacao_medica": "tem"
+        }
+      },
+      "metas": {
+        "gasto": 1676,
+        "calorias": 1676,
+        "proteina": 118,
+        "agua": 2.5,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "09",
+      "titulo": "Júlia, 22: IMC baixo",
+      "entrada": {
+        "data_nascimento": "2004-06-15",
+        "objetivo": "perder_gordura",
+        "modalidades": [
+          "musculacao"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "comecando"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "feminino",
+          "altura_cm": 165,
+          "peso_kg": 49,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        },
+        "antes": {
+          "diabetes_insulina": "nao",
+          "remedio_emagrecer": "nao",
+          "historico_ta": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 1500,
+        "calorias": 1500,
+        "proteina": 78,
+        "agua": 2,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "10",
+      "titulo": "Renato, 41: remédio para emagrecer (GLP-1)",
+      "entrada": {
+        "data_nascimento": "1985-06-15",
+        "objetivo": "perder_gordura",
+        "modalidades": [
+          "musculacao",
+          "caminhada"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "voltando"
+          },
+          "caminhada": {
+            "experiencia": "voltando"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 178,
+          "peso_kg": 94,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        },
+        "antes": {
+          "diabetes_insulina": "nao",
+          "remedio_emagrecer": "sim",
+          "historico_ta": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 2223,
+        "calorias": 2223,
+        "proteina": 150,
+        "agua": 3.2,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": true,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "11",
+      "titulo": "Helena, 27: vegetariana",
+      "entrada": {
+        "data_nascimento": "1999-06-15",
+        "objetivo": "ganhar_massa",
+        "modalidades": [
+          "musculacao"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "ja_treina"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 4,
+        "corpo": {
+          "sexo_calculo": "feminino",
+          "altura_cm": 160,
+          "peso_kg": 58,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 1541,
+        "calorias": 1695,
+        "proteina": 93,
+        "agua": 2,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "12",
+      "titulo": "Camila, 36: treinando para 21 km",
+      "entrada": {
+        "data_nascimento": "1990-06-15",
+        "objetivo": "corrida_bike",
+        "modalidades": [
+          "musculacao",
+          "corrida"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "voltando"
+          },
+          "corrida": {
+            "experiencia": "ja_treina",
+            "maior_treino_recente": "10_21km"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 5,
+        "corpo": {
+          "sexo_calculo": "feminino",
+          "altura_cm": 170,
+          "peso_kg": 62,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "em_pe",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 1744,
+        "calorias": 1744,
+        "proteina": 99,
+        "agua": 2.1,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "13",
+      "titulo": "Antônio, 63: doença renal",
+      "entrada": {
+        "data_nascimento": "1963-06-15",
+        "objetivo": "saude",
+        "modalidades": [
+          "caminhada",
+          "musculacao"
+        ],
+        "experiencias": {
+          "caminhada": {
+            "experiencia": "comecando"
+          },
+          "musculacao": {
+            "experiencia": "comecando"
+          }
+        },
+        "local_treino": "academia_pequena",
+        "dias_treino": 2,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 170,
+          "peso_kg": 80,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": true,
+          "remedio_cronico": true,
+          "doenca_renal": true,
+          "gestacao": "nao",
+          "liberacao_medica": "tem"
+        }
+      },
+      "metas": {
+        "gasto": 1863,
+        "calorias": 1863,
+        "proteina": null,
+        "agua": null,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": true,
+          "sem_proteina_alta": true,
+          "gestacao": false,
+          "renal": true,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "14",
+      "titulo": "Fernanda, 44: exame com potássio crítico (antes do exame)",
+      "entrada": {
+        "data_nascimento": "1982-06-15",
+        "objetivo": "saude",
+        "modalidades": [
+          "musculacao"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "ja_treina"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "feminino",
+          "altura_cm": 166,
+          "peso_kg": 66,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 1580,
+        "calorias": 1580,
+        "proteina": 106,
+        "agua": 2.3,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "15",
+      "titulo": "Rafael, 34: Modo profissional ligado (os números do rascunho)",
+      "entrada": {
+        "data_nascimento": "1992-06-15",
+        "objetivo": "ganhar_massa",
+        "modalidades": [
+          "musculacao"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "ja_treina"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 5,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 182,
+          "peso_kg": 84,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "em_pe",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 2356,
+        "calorias": 2592,
+        "proteina": 134,
+        "agua": 2.9,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "16",
+      "titulo": "Diego, 31: corre e pedala com a Polar (o Começo)",
+      "entrada": {
+        "data_nascimento": "1995-06-15",
+        "objetivo": "corrida_bike",
+        "modalidades": [
+          "corrida",
+          "bike"
+        ],
+        "experiencias": {
+          "corrida": {
+            "experiencia": "ja_treina",
+            "maior_treino_recente": "10_21km"
+          },
+          "bike": {
+            "experiencia": "ja_treina",
+            "maior_treino_recente": "1_2h"
+          }
+        },
+        "dias_treino": 5,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 178,
+          "peso_kg": 74,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 2043,
+        "calorias": 2043,
+        "proteina": 118,
+        "agua": 2.5,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "cenario": "17",
+      "titulo": "Marina, 17: corre com a Zepp (o Começo)",
+      "entrada": {
+        "data_nascimento": "2009-06-15",
+        "objetivo": "corrida_bike",
+        "modalidades": [
+          "corrida"
+        ],
+        "experiencias": {
+          "corrida": {
+            "experiencia": "comecando",
+            "maior_treino_recente": "3_5km"
+          }
+        },
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "feminino",
+          "altura_cm": 165,
+          "peso_kg": 55,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": null,
+        "calorias": null,
+        "proteina": 66,
+        "agua": 2,
+        "refeicoes": 4,
+        "restricoes": {
+          "faixa_etaria": "14-17",
+          "adolescente": true,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": true,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    }
+  ]
+}

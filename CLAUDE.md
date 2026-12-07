@@ -27,6 +27,9 @@ Este repositório segue os padrões de `saas-standards` (fonte única da verdade
   site" grava o endereço do segredo `N8N_URL` só no que vai para o Pages (DEC-128 do `toada-sistema`). O
   `verificar_design.mjs` recusa endereço de servidor em qualquer arquivo.
 - Se um PR daqui depende de um PR do `toada-sistema`, a ordem do Merge vai escrita na descrição.
+- A conta das metas do `app/motor.js` é a mesma do servidor (`toada.calcular_metas` no `toada-sistema`, DEC-174). Mudou
+  a conta: o `scripts/conferir_motor.mjs` acusa, e o PR vira par com um SQL novo no `toada-sistema`; depois do par, grave
+  a conta nova com `node scripts/conferir_motor.mjs --gravar`.
 
 ## Sistema de design (Fase 2)
 

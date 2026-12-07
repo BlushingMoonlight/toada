@@ -2,7 +2,8 @@ name: Verificar design
 
 # Roda em todo PR (DEC-039): cores, tamanhos, espaços, raios, sombras e tempos só dos tokens; contraste;
 # alvo de 44 px; texto de 12 px ou mais; sem rolar para o lado; um botão principal por tela; data gerada;
-# palavras proibidas; nenhum endereço de servidor. Ver scripts/verificar_design.mjs.
+# palavras proibidas; nenhum endereço de servidor. Ver scripts/verificar_design.mjs. E a conta das metas do app igual à
+# que o servidor confere (scripts/conferir_motor.mjs).
 # Econômico (ADR 0016): a parte estática (leve) roda em todo PR; a das páginas (Playwright, pesada) só depois dela,
 # só quando o PR mexe em tela (o protótipo ou o site), estilo ou script de tela, e só no PR que vai para a main fora de rascunho (item 13). Os testes completos na main rodam uma vez por dia pela
 # "Conferir a Fase 2" do toada-sistema, que roda este verificador inteiro na main do toada.
@@ -39,6 +40,10 @@ jobs:
           node-version: 22
       - name: Conferir o design (parte estática)
         run: node scripts/verificar_design.mjs --estatico
+      # Leve (só Node, menos de um segundo): a conta das metas do app/motor.js igual à gravada nos 17 cenários, que é a
+      # que o servidor confere no toada-sistema (testar_metas.mjs). Mudou a conta: o par com o SQL novo no toada-sistema.
+      - name: Conferir a conta das metas (app e servidor)
+        run: node scripts/conferir_motor.mjs
       - name: O PR mexe em tela?
         id: mudou
         run: |
@@ -62,7 +67,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # O histórico inteiro: o lastmod do sitemap se confere com a data do último commit de cada página; raso, toda
+      # página teria a data do commit de merge do PR.
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
