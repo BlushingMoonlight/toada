@@ -67,7 +67,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # O histórico inteiro: o lastmod do sitemap se confere com a data do último commit de cada página; raso, toda
+      # página teria a data do commit de merge do PR.
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
           node-version: 22
