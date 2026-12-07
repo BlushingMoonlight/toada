@@ -51,7 +51,7 @@ jobs:
           git diff --name-only "origin/${{ github.base_ref }}...HEAD" > /tmp/mudou.txt
           cat /tmp/mudou.txt
           # prototipo/direcoes/ fica de fora do verificador (o registro da etapa 1): não conta.
-          if grep -vE '^prototipo/direcoes/' /tmp/mudou.txt | grep -qE '^(prototipo/|assets/|index\.html$|pedir/|guias/|privacidade/|scripts/verificar_design\.mjs$|package\.json$|\.github/workflows/verificar-design\.yml$)'; then
+          if grep -vE '^prototipo/direcoes/' /tmp/mudou.txt | grep -qE '^(prototipo/|app/|assets/|index\.html$|pedir/|guias/|privacidade/|scripts/verificar_design\.mjs$|package\.json$|\.github/workflows/verificar-design\.yml$)'; then
             echo "telas=true" >> "$GITHUB_OUTPUT"
           else
             echo "telas=false" >> "$GITHUB_OUTPUT"

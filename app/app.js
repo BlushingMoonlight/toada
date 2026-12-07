@@ -170,11 +170,11 @@
     if (sim) {
       botao.dataset.texto = botao.dataset.texto || botao.querySelector('[data-rotulo]').textContent;
       botao.setAttribute('aria-busy', 'true'); botao.disabled = true;
-      if (botao.querySelector('[data-girando]')) botao.querySelector('[data-girando]').hidden = false;
+      if (botao.querySelector('[data-girando]')) botao.querySelector('[data-girando]').removeAttribute('hidden');  // no SVG, .hidden não existe: o atributo
       botao.querySelector('[data-rotulo]').textContent = texto;
     } else {
       botao.removeAttribute('aria-busy'); botao.disabled = false;
-      if (botao.querySelector('[data-girando]')) botao.querySelector('[data-girando]').hidden = true;
+      if (botao.querySelector('[data-girando]')) botao.querySelector('[data-girando]').setAttribute('hidden', '');
       if (botao.dataset.texto) botao.querySelector('[data-rotulo]').textContent = botao.dataset.texto;
     }
   }
