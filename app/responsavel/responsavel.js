@@ -274,7 +274,7 @@
         var podeDar = Array.isArray(a.pode_dar) ? a.pode_dar.indexOf(t) >= 0 : (!c && (t === 'fotos' || t === 'ia_fora_do_brasil'));
         cx.disabled = !cx.checked && !podeDar;
         sub.hidden = !cx.disabled;
-        sub.textContent = c && !c.dado ? 'Desligada por ' + nome + '.' : 'Só ' + nome + ' liga, no aparelho.';
+        if (t !== 'ia_fora_do_brasil') sub.textContent = c && !c.dado ? 'Desligada por ' + nome + '.' : 'Só ' + nome + ' liga, no aparelho.';
       });
       // A do adolescente, só para ler: sem ela, a Dani segue fechada mesmo com a do responsável.
       var ia = consent(a, 'ia_fora_do_brasil'), iaSub = $('ia-sub');
