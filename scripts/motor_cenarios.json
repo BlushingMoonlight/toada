@@ -54,7 +54,22 @@
         "calorias": 1429,
         "proteina": 140,
         "agua": 2.4,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -103,7 +118,22 @@
         "calorias": 2105,
         "proteina": 141,
         "agua": 3,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -148,7 +178,22 @@
         "calorias": 2262,
         "proteina": 120,
         "agua": 2.6,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -198,7 +243,22 @@
         "calorias": null,
         "proteina": 70,
         "agua": 2.5,
-        "refeicoes": 4
+        "refeicoes": 4,
+        "restricoes": {
+          "faixa_etaria": "14-17",
+          "adolescente": true,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": true,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -247,7 +307,22 @@
         "calorias": null,
         "proteina": 66,
         "agua": 2,
-        "refeicoes": 4
+        "refeicoes": 4,
+        "restricoes": {
+          "faixa_etaria": "14-17",
+          "adolescente": true,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": true,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -297,7 +372,22 @@
         "calorias": null,
         "proteina": 109,
         "agua": 2.3,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": true,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": true,
+          "gestacao": true,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -352,7 +442,22 @@
         "calorias": 2016,
         "proteina": 138,
         "agua": 3,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": true,
+          "gestacao": false,
+          "renal": false,
+          "insulina": true,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -402,7 +507,22 @@
         "calorias": 1676,
         "proteina": 118,
         "agua": 2.5,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -452,7 +572,22 @@
         "calorias": 1500,
         "proteina": 78,
         "agua": 2,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -506,7 +641,22 @@
         "calorias": 2223,
         "proteina": 150,
         "agua": 3.2,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": true,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -551,7 +701,22 @@
         "calorias": 1695,
         "proteina": 93,
         "agua": 2,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -601,7 +766,22 @@
         "calorias": 1744,
         "proteina": 99,
         "agua": 2.1,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -651,7 +831,22 @@
         "calorias": 1863,
         "proteina": null,
         "agua": null,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": true,
+          "sem_proteina_alta": true,
+          "gestacao": false,
+          "renal": true,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -696,7 +891,22 @@
         "calorias": 1580,
         "proteina": 106,
         "agua": 2.3,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -741,7 +951,22 @@
         "calorias": 2592,
         "proteina": 134,
         "agua": 2.9,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -791,7 +1016,22 @@
         "calorias": 2043,
         "proteina": 118,
         "agua": 2.5,
-        "refeicoes": null
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     },
     {
@@ -836,7 +1076,22 @@
         "calorias": null,
         "proteina": 66,
         "agua": 2,
-        "refeicoes": 4
+        "refeicoes": 4,
+        "restricoes": {
+          "faixa_etaria": "14-17",
+          "adolescente": true,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": true,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
       }
     }
   ]
