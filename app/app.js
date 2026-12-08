@@ -9,7 +9,9 @@
   3. A fila sem internet: o que a pessoa registrar sem conexão fica guardado aqui e sobe quando a conexão voltar, na
      ordem, um por vez (voz.md, 6.5, "Sem internet"). Cada registro tem dono (o e-mail de quem entrou) e só sobe na
      sessão desse dono; leva um id próprio (id_local), para o servidor não gravar duas vezes. Só sai da fila quando
-     subiu ou quando o servidor recusou o dado (400 ou 409); o resto (sem rede, servidor fora, 403, 404) tenta depois.
+     subiu ou quando o servidor recusou o dado (400, 409, ou a resposta 200 com ok falso, como a da comida e da água do
+     PR 22); o resto (sem rede, servidor fora, 403, 404) tenta depois. A tela que pôs um registro na fila pode tirá-lo
+     de lá antes de subir (o "Desfazer").
   4. O service worker (sw.js): instalar na Tela de Início e abrir sem internet. Caminhos sempre relativos (DEC-103).
   5. As telas da entrada: a abertura (passo 1, com ou sem o aceite, DEC-150), o e-mail (passo 15) e o código (passo 16),
      pelos webhooks do workflow 10 (DEC-126); o e-mail sem o pedido de acesso aceito ouve "Pedir para entrar".
@@ -101,12 +103,13 @@
   var FILA = 'toada-fila';
   var subindo = false;
   T.fila = {
-    // caminho: o webhook (sem o começo do endereço); corpo: o registro. Devolve o tamanho da fila.
-    adicionar: function (caminho, corpo) {
+    // caminho: o webhook (sem o começo do endereço); corpo: o registro; id: o id_local que a tela já mandou (o mesmo
+    // pedido que não chegou). Devolve o tamanho da fila.
+    adicionar: function (caminho, corpo, id) {
       var s = T.sessao();
       if (!s || !s.email) return -1;   // sem sessão, não há dono: a tela guarda do jeito dela
       var f = ler(FILA) || [];
-      f.push({ id: novoId(), dono: s.email, caminho: caminho, corpo: corpo, quando: new Date().toISOString() });
+      f.push({ id: id || novoId(), dono: s.email, caminho: caminho, corpo: corpo, quando: new Date().toISOString() });
       gravar(FILA, f);
       T.fila.subir();
       return f.length;
@@ -117,6 +120,14 @@
       var f = ler(FILA) || [], resto = f.filter(function (i) { return i.dono !== dono; });
       if (resto.length !== f.length) gravar(FILA, resto.length ? resto : null);
     },
+    // O "Desfazer" de um registro que ainda não subiu: sai da fila. Devolve se ainda estava lá.
+    tirar: function (id) {
+      var f = ler(FILA) || [], resto = f.filter(function (i) { return i.id !== id; });
+      if (resto.length !== f.length) gravar(FILA, resto.length ? resto : null);
+      return resto.length !== f.length;
+    },
+    // Se o registro ainda espera na fila (não subiu nem foi tirado).
+    tem: function (id) { return (ler(FILA) || []).some(function (i) { return i.id === id; }); },
     // Só os registros de quem está na sessão agora.
     tamanho: function () { var s = T.sessao(); return (ler(FILA) || []).filter(function (i) { return s && i.dono === s.email; }).length; },
     subir: function () {
@@ -130,9 +141,10 @@
       corpo.id_local = item.id;
       return T.chamar(item.caminho, corpo).then(function (r) {
         subindo = false;
-        // Subiu, ou o servidor recusou o dado (400 ou 409, já gravado): sai da fila. Sem internet, sessão recusada,
-        // servidor fora ou workflow desligado (404), aguardando o responsável (403): fica, e tenta de novo depois.
-        var deVez = r.ok || r.status === 400 || r.status === 409;
+        // Subiu, ou o servidor recusou o dado (400 ou 409, já gravado; ou 200 com ok falso, a recusa do banco): sai da
+        // fila. Sem internet, sessão recusada, servidor fora ou workflow desligado (404), aguardando o responsável
+        // (403): fica, e tenta de novo depois.
+        var deVez = r.ok || r.status === 400 || r.status === 409 || (r.status === 200 && r.ok === false);
         if (!deVez) return;
         gravar(FILA, (ler(FILA) || []).filter(function (i) { return i.id !== item.id; }));
         return T.fila.subir();
@@ -144,6 +156,7 @@
   var NA_AREA = /\/(responsavel|admin)\//.test(location.pathname);
   window.addEventListener('online', function () { if (!NA_AREA) T.fila.subir(); });
 
+  T.novoId = function () { return novoId(); };
   function novoId() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     var b = new Uint8Array(16); crypto.getRandomValues(b);
