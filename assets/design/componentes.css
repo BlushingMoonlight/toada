@@ -256,6 +256,7 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 .opcoes--lista .opcao:has(input:checked) { background: var(--cor-superficie); box-shadow: none; }
 .opcoes--lista .opcao + .opcao:has(input:checked) { box-shadow: inset 0 var(--borda) 0 0 var(--cor-linha); }
 .opcoes--lista .campo__ajuda { margin-top: var(--esp-2); }
+.opcao .campo__ajuda { display: block; } /* a linha de estado fica embaixo do texto da opção */
 
 /* Interruptor (liga e salva na hora) */
 .interruptor { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); min-height: var(--alvo-principal); cursor: pointer; }

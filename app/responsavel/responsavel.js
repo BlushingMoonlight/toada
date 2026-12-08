@@ -15,7 +15,10 @@
   var SESSAO = 'toada-sessao-resp', EMAIL = 'toada-resp-email';
   // A versão do texto que o responsável aceita ao confirmar (as duas autorizações; o texto completo vem com a revisão
   // jurídica, e aí a versão muda aqui).
-  var VERSAO = 'responsavel-v2-rascunho';   // v2: a Dani é uma IA da OpenAI (DEC-168 do toada-sistema)
+  // v3: a autorização de saúde sem a Dani, que passa a ter a caixa própria (DEC-168 e DEC-179 do toada-sistema).
+  var VERSAO = 'responsavel-v3-rascunho';
+  // A versão do texto da IA fora do Brasil do responsável (a caixa própria de R1 e de R3; DEC-167, DEC-179).
+  var VERSAO_IA = 'ia-fora-resp-v1-rascunho';
   function ler(chave, onde) { try { var v = onde.getItem(chave); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function gravar(chave, valor, onde) { try { if (valor === null) onde.removeItem(chave); else onde.setItem(chave, JSON.stringify(valor)); } catch (e) { /* sem armazenamento: vale só agora */ } }
   var sessao = function () { var s = ler(SESSAO, localStorage); return s && typeof s.token === 'string' ? s : null; };
@@ -196,7 +199,8 @@
       if (!vinculo || !autorizo.checked || confirmar.hasAttribute('aria-busy')) return;
       T.tela.ocupado(confirmar, true, 'Confirmando');
       var a = $('confirmar-erro'); a.hidden = true;
-      chamar('responsavel/confirmar', { vinculo_id: vinculo.vinculo_id, saude: true, fotos: $('fotos').checked, versao: VERSAO }).then(function (r) {
+      chamar('responsavel/confirmar', { vinculo_id: vinculo.vinculo_id, saude: true, fotos: $('fotos').checked, versao: VERSAO,
+        ia: $('ia').checked, versao_ia: VERSAO_IA }).then(function (r) {
         if (r.ok) { location.replace('adolescente.html?v=' + encodeURIComponent(vinculo.vinculo_id)); return; }
         T.tela.ocupado(confirmar, false); ligar();
         a.querySelector('[data-texto]').textContent = (r.motivo === 'pedido_invalido' || r.motivo === 'versao_invalida') ? ERROS.erro : erroDe(r); a.hidden = false;
@@ -207,6 +211,13 @@
   // ---------- O adolescente (R2) e as telas dele (R3 a R5) ----------
   var minutos = function (n) { n = Number(n) || 0; var h = Math.floor(n / 60), m = n % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; };
   var consent = function (a, tipo) { return (a.consentimentos || []).filter(function (c) { return c.tipo === tipo; })[0] || null; };
+  // A IA fora do Brasil do responsável é a trilha dele (DEC-179): o que vale é o "responsavel" da linha, nunca o "dado",
+  // que é a do adolescente. Devolve como as outras: nada (ainda não deu) ou { dado }.
+  var doResponsavel = function (a, tipo) {
+    var c = consent(a, tipo);
+    if (tipo !== 'ia_fora_do_brasil') return c;
+    return c && c.responsavel && c.responsavel.registrado_em ? c.responsavel : null;
+  };
   var ajustes = function (a) { return a.ajustes || { conversa: true, avisos_dia: 1, limite_minutos_dia: null }; };
   // A tela de um adolescente confirmado: sem ele (outro vínculo, encerrado, conta sendo excluída), volta ao início.
   function doAdolescente(pronto) {
@@ -237,8 +248,10 @@
       $('ajustes').hidden = excluindo; $('perigo').hidden = excluindo;
       // Sem registro, ninguém autorizou ainda ("não autorizadas"); com registro desligado, alguém retirou.
       var aj = ajustes(a), estado = function (t, sim, nao, retirado) { var c = consent(a, t); return !c ? nao : c.dado ? sim : retirado; };
+      var ia = doResponsavel(a, 'ia_fora_do_brasil');
       $('permissoes').textContent = 'Conversa ' + (aj.conversa ? 'ligada' : 'desligada') + ' · fotos à IA ' + estado('fotos', 'autorizadas', 'não autorizadas', 'desligadas') +
-        ' · dados de saúde ' + estado('saude', 'autorizados', 'não autorizados', 'retirados');
+        ' · dados de saúde ' + estado('saude', 'autorizados', 'não autorizados', 'retirados') +
+        ' · IA fora do Brasil ' + (!ia ? 'não autorizada' : ia.dado ? 'autorizada' : 'retirada');
       $('avisos').textContent = (aj.avisos_dia ? 'Até 1 aviso por dia' : 'Nenhum aviso') + ' · ' +
         (aj.limite_minutos_dia ? 'limite de ' + minutos(aj.limite_minutos_dia) + ' por dia' : 'sem limite de tempo');
     });
@@ -247,21 +260,25 @@
   // ---------- Permissões e limites (R3) ----------
   if (tela === 'R3') {
     var r3 = null, confirmouSaude = false, salvar3 = $('salvar');
-    var TIPOS = ['fotos', 'avisos', 'saude'];
+    var TIPOS = ['fotos', 'avisos', 'saude', 'ia_fora_do_brasil'];
+    var CAIXA = { fotos: 'fotos', avisos: 'avisos', saude: 'saude', ia_fora_do_brasil: 'ia' };
     var montar3 = function (a) {
       r3 = a; confirmouSaude = false; $('confirma-saude').hidden = true;
       salvar3.querySelector('[data-rotulo]').textContent = 'Salvar';
       var nome = a.nome || 'o adolescente';
       TIPOS.forEach(function (t) {
-        var c = consent(a, t), cx = $(t), sub = $(t + '-sub');
+        var c = doResponsavel(a, t), cx = $(CAIXA[t]), sub = $(CAIXA[t] + '-sub');
         cx.checked = !!(c && c.dado);
         // Dá de novo o que um responsável retirou (ele ou um de antes) e as fotos em aberto; nunca o que o adolescente
-        // retirou (DEC-140, DEC-145): o servidor diz.
-        var podeDar = Array.isArray(a.pode_dar) ? a.pode_dar.indexOf(t) >= 0 : (!c && t === 'fotos');
+        // retirou (DEC-140, DEC-145); a IA fora do Brasil dele, sempre que ela não vale (DEC-179): o servidor diz.
+        var podeDar = Array.isArray(a.pode_dar) ? a.pode_dar.indexOf(t) >= 0 : (!c && (t === 'fotos' || t === 'ia_fora_do_brasil'));
         cx.disabled = !cx.checked && !podeDar;
         sub.hidden = !cx.disabled;
-        sub.textContent = c && !c.dado ? 'Desligada por ' + nome + '.' : 'Só ' + nome + ' liga, no aparelho.';
+        if (t !== 'ia_fora_do_brasil') sub.textContent = c && !c.dado ? 'Desligada por ' + nome + '.' : 'Só ' + nome + ' liga, no aparelho.';
       });
+      // A do adolescente, só para ler: sem ela, a Dani segue fechada mesmo com a do responsável.
+      var ia = consent(a, 'ia_fora_do_brasil'), iaSub = $('ia-sub');
+      if (iaSub.hidden && !(ia && ia.dado)) { iaSub.hidden = false; iaSub.textContent = nome + ' ainda não autorizou no aparelho.'; }
       $('conversa').checked = ajustes(a).conversa !== false;
     };
     $('saude').addEventListener('change', function () {
@@ -271,7 +288,7 @@
     salvar3.addEventListener('click', function () {
       if (!r3 || salvar3.hasAttribute('aria-busy')) return;
       $('salvar-erro').hidden = true; $('salvo').hidden = true;
-      var mudar = TIPOS.filter(function (t) { var c = consent(r3, t); return $(t).checked !== !!(c && c.dado); });
+      var mudar = TIPOS.filter(function (t) { var c = doResponsavel(r3, t); return $(CAIXA[t]).checked !== !!(c && c.dado); });
       var conversa = $('conversa').checked;
       var mudouConversa = conversa !== (ajustes(r3).conversa !== false);
       // Retirar a saúde pede a confirmação de nível 2: o que para, antes de parar (DEC-140).
@@ -283,7 +300,7 @@
       if (!mudar.length && !mudouConversa) { $('salvo').hidden = false; return; }
       T.tela.ocupado(salvar3, true, 'Salvando');
       var vinc = r3.vinculo_id, ultimo = null;
-      var passos = mudar.map(function (t) { return function () { return chamar('responsavel/permissao', { vinculo_id: vinc, tipo: t, dado: $(t).checked, versao: VERSAO }); }; });
+      var passos = mudar.map(function (t) { return function () { return chamar('responsavel/permissao', { vinculo_id: vinc, tipo: t, dado: $(CAIXA[t]).checked, versao: t === 'ia_fora_do_brasil' ? VERSAO_IA : VERSAO }); }; });
       if (mudouConversa) passos.push(function () { return chamar('responsavel/ajustes', { vinculo_id: vinc, ajustes: { conversa: conversa } }); });
       var seguir = function (i) {
         if (i >= passos.length) return Promise.resolve({ ok: true });

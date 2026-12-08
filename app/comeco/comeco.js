@@ -1,5 +1,5 @@
 /*
-  Toada — as telas do Começo (passos 2 a 14; entrega 1, PR 7; DEC-133 no toada-sistema).
+  Toada — as telas do Começo (passos 2 a 14, com o 3b; entrega 1, PR 7; DEC-133 e DEC-179 no toada-sistema).
   O fluxo é o de entrada.md (toada-sistema), sem tirar nem pôr: a ordem, quem vê cada passo e os toques.
   - Tudo fica neste aparelho (localStorage "toada-comeco", pelo app.js) até a conta existir: nada sai daqui antes do
     código (entrada.md, "Nada sai do aparelho antes da conta"). Menos de 14 anos: nada é guardado.
@@ -31,6 +31,8 @@
   var PASSOS = [
     { id: 'nascimento', vale: function () { return true; }, feito: function () { return !!c.data_nascimento && (c.faixa_etaria === '18+' || c.faixa_etaria === '14-17'); } },
     { id: 'consentimento', vale: function () { return true; }, feito: function () { return !!c.consentimento_saude; } },
+    // O passo 3b (DEC-167): respondido com a caixa marcada (a versão do texto lido) ou com "Agora não".
+    { id: 'ia-fora', vale: function () { return true; }, feito: function () { return c.ia_fora === 'agora_nao' || !!(c.ia_fora && c.ia_fora.versao); } },
     { id: 'nome', vale: function () { return true; }, feito: function () { return !!c.nome; } },
     { id: 'objetivo', vale: function () { return true; }, feito: function () { return !!c.objetivo && !(adolescente() && c.objetivo === 'perder_gordura'); } },
     { id: 'modalidades', vale: function () { return true; }, feito: function () { return (c.modalidades || []).length > 0; } },
@@ -164,6 +166,8 @@
           // Trocou de faixa: o que não vale na faixa nova sai (o objetivo de perder gordura e o "Antes do déficit").
           if (faixa === '14-17' && c.objetivo === 'perder_gordura') delete c.objetivo;
           delete c.antes; delete c.ritmo_objetivo;
+          // O texto do passo 3b é outro em cada faixa: a pessoa lê o da faixa nova e responde de novo.
+          delete c.ia_fora;
         }
         c.data_nascimento = iso; c.faixa_etaria = faixa;
         guardar(); seguir(tela);
@@ -180,6 +184,25 @@
         if (!caixa.checked) return;
         c.consentimento_saude = { versao: VERSAO_CONSENTIMENTO };
         guardar(); seguir(tela);
+      });
+    },
+
+    // O passo 3b (DEC-167): a caixa desmarcada; "Continuar" só com ela marcada; "Agora não" segue sem a Dani e não
+    // grava autorização nenhuma. A caixa vai com as outras respostas e sobe com a conta (de 14 a 17, depois de o
+    // responsável confirmar), pelo workflow 11.
+    'ia-fora': function () {
+      var caixa = document.getElementById('autorizo');
+      caixa.checked = !!(c.ia_fora && c.ia_fora.versao);
+      var conferir = function () { principal.disabled = !caixa.checked; };
+      caixa.addEventListener('change', conferir); conferir();
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!caixa.checked) return;
+        c.ia_fora = { versao: adolescente() ? T.VERSAO_IA_14 : T.VERSAO_IA };
+        guardar(); seguir(tela);
+      });
+      document.getElementById('agora-nao').addEventListener('click', function () {
+        c.ia_fora = 'agora_nao'; guardar(); seguir(tela);
       });
     },
 

@@ -10,14 +10,14 @@
   - Os avisos (Web Push) entram no PR 25.
 */
 'use strict';
-var VERSAO = 'toada-app-8';
+var VERSAO = 'toada-app-9';
 var BASE = [
   './', 'index.html', 'entrar.html', 'codigo.html', 'pronta.html', 'app.js', 'motor.js', 'manifest.webmanifest',
-  'comeco/comeco.js', 'comeco/nascimento.html', 'comeco/menos-de-14.html', 'comeco/consentimento.html', 'comeco/nome.html',
+  'comeco/comeco.js', 'comeco/nascimento.html', 'comeco/menos-de-14.html', 'comeco/consentimento.html', 'comeco/ia-fora.html', 'comeco/nome.html',
   'comeco/objetivo.html', 'comeco/modalidades.html', 'comeco/experiencia.html', 'comeco/onde-treina.html',
   'comeco/dias.html', 'comeco/corpo.html', 'comeco/rotina.html', 'comeco/triagem.html', 'comeco/cuidado.html',
   'comeco/antes-do-deficit.html', 'comeco/aviso.html', 'comeco/proposta.html',
-  'desfazer.html', 'desfazer.js', 'voce/voce.js', 'voce/index.html', 'voce/privacidade.html', 'voce/retirar.html', 'voce/dar-saude.html',
+  'desfazer.html', 'desfazer.js', 'voce/voce.js', 'voce/index.html', 'voce/privacidade.html', 'voce/retirar.html', 'voce/dar-saude.html', 'voce/dar-ia.html',
   'voce/excluir.html', 'voce/excluir-pedido.html', 'voce/responsavel.html', 'responsavel.html', 'convite.js',
   'voce/corpo.html', 'voce/saude.html', 'voce/saude-lesao.html', 'voce/saude-historico.html',
   'metas.js', 'pq.html', 'comida/index.html', 'comida/metas.html', 'comida/metas-mudar.html',
