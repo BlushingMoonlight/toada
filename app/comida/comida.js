@@ -5,7 +5,8 @@
   /refeicao/apagar, /comida/preferencias e /comida/preferencias/salvar) e o 33 (POST /agua, /agua/dia, /agua/mudar e
   /agua/apagar), sempre com a sessão.
   - Quem decide o que aparece é o servidor: de 14 a 17, na gestação e com transtorno alimentar, as calorias, o
-    carboidrato e a gordura não chegam, e a tela não mostra o lugar deles. O app nunca calcula a faixa.
+    carboidrato e a gordura não chegam, e a tela não mostra o lugar deles. A faixa da tela é a conta aproximada da porção
+    que a pessoa está ajustando; ao salvar, o servidor calcula de novo, pela base.
   - A foto, o "Escrever" e o "Fotografar a tabela" ficam escondidos enquanto o servidor disser pode_foto falso (Q-230):
     C2 abre em "Buscar alimento". O código de barras (C4), as ideias (C9) e os nutrientes (C10) não estão aqui.
   - Sem internet, só entra na fila do aparelho o que já estava na tela (a busca e as recentes já carregadas), com o
@@ -55,8 +56,10 @@
   }
   var DIA = diaPedido();
   var comDia = function (pagina) { return pagina + (DIA === HOJE ? '' : '?dia=' + DIA); };
-  // Registrar vale até 30 dias para trás (o servidor recusa antes disso).
-  var podeRegistrarNoDia = DIA >= somaDias(HOJE, -30);
+  // Registrar vale até 30 dias para trás (o servidor corta em 30 dias com a hora exata; o dia 30 já cairia fora).
+  var podeRegistrarNoDia = DIA > somaDias(HOJE, -30);
+  // O "Desfazer" do apagar grava de novo com a hora original: só vale dentro do prazo do servidor (com 1 hora de folga).
+  var dentroDoPrazo = function (iso) { var t = Date.parse(iso); return isFinite(t) && t > Date.now() - (30 * 24 - 1) * 3600 * 1000; };
 
   var TIPOS = {
     cafe: ['Café da manhã', 'i-sun', '08:00'], almoco: ['Almoço', 'i-fork-knife', '12:30'], lanche: ['Lanche', 'i-fork-knife', '16:00'],
@@ -339,10 +342,7 @@
     $('folha-trocar').addEventListener('click', function () { var k = aberto; fecharFolha(); opcoes.trocar(k); });
     $('folha-fechar').addEventListener('click', fecharFolha);
     $('folha-item').addEventListener('click', function (e) { if (e.target === this) fecharFolha(); });
-    // A faixa ao tocar no número (o toada.js só liga os ".aprox" que já estavam na página).
-    $('total-kcal').addEventListener('click', function () {
-      var ab = this.getAttribute('aria-expanded') === 'true'; this.setAttribute('aria-expanded', String(!ab)); $('faixa').hidden = ab;
-    });
+    // A faixa ao tocar no número: quem liga o "#total-kcal" (.aprox, já na página) é o toada.js.
     return {
       lista: function () { return lista; },
       por: function (novos) { lista = novos; desenhar(); },
@@ -439,7 +439,11 @@
       });
       if (naFila) {
         var id = naFila; naFila = null;
-        recado('Sem internet agora. A refeição fica guardada aqui e sobe quando a conexão voltar.', function () { T.fila.tirar(id); tirarRecado(); mostrarFila(); });
+        recado('Sem internet agora. A refeição fica guardada aqui e sobe quando a conexão voltar.', function () {
+          if (T.fila.tirar(id)) { tirarRecado(); mostrarFila(); return; }
+          // Já subiu: o "Desfazer" vira abrir a refeição, onde ela se apaga.
+          recado('A refeição já subiu. Para tirar, abra a refeição e toque em "Apagar refeição".', null); carregarC();
+        });
       }
     }
     function desfazerSalva(id) {
@@ -656,7 +660,8 @@
         if (r.ok) {
           apagando = r.desfazer || {};
           $('conteudo').hidden = true; $('apagada').hidden = false; verC6('refeicao');
-          var podeDesfazer = Array.isArray(apagando.itens) && apagando.itens.length > 0;
+          var podeDesfazer = Array.isArray(apagando.itens) && apagando.itens.length > 0 && dentroDoPrazo(apagando.comida_em);
+          idDesfazer = T.novoId();
           recado(feito(refeicao.tipo, 'apagad'), podeDesfazer ? desfazerApagar : null);
           return;
         }
@@ -664,8 +669,9 @@
         avisar('salvar-erro', falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.fazer);
       });
     });
+    var idDesfazer = null;   // um id_local só para todas as tentativas do mesmo "Desfazer"
     function desfazerApagar() {
-      var corpo = { id_local: T.novoId(), tipo: apagando.tipo, comida_em: apagando.comida_em, origem: apagando.origem || 'busca', itens: apagando.itens };
+      var corpo = { id_local: idDesfazer, tipo: apagando.tipo, comida_em: apagando.comida_em, origem: apagando.origem || 'busca', itens: apagando.itens };
       T.chamar('refeicao', corpo).then(function (r) {
         if (r.ok && r.refeicao && r.refeicao.id) { location.replace('refeicao.html?id=' + encodeURIComponent(r.refeicao.id)); return; }
         recado(falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.desfazer, desfazerApagar);
@@ -701,6 +707,7 @@
     function mostrarC7(r) {
       dadosAgua = r;
       var hoje = DIA === HOJE, ml = Number(r.ml) || 0;
+      filaLocal = filaLocal.filter(function (f) { return T.fila.tem(f.idFila); });   // o que subiu já vem do servidor
       filaLocal.forEach(function (f) { ml += f.ml; });
       $('t-agua').textContent = hoje ? 'Água de hoje' : 'Água';
       $('t-reg').textContent = hoje ? 'Registros de hoje' : 'Registros';
@@ -756,7 +763,8 @@
           var f = { ml: ml, bebido_em: corpo.bebido_em, naFila: true, idFila: id };
           filaLocal.push(f); mostrarC7(dadosAgua); if (depois) depois();
           recado('Sem internet agora. A água fica guardada aqui e sobe quando a conexão voltar.', function () {
-            T.fila.tirar(id); filaLocal.splice(filaLocal.indexOf(f), 1); mostrarC7(dadosAgua); tirarRecado();
+            if (T.fila.tirar(id)) { filaLocal.splice(filaLocal.indexOf(f), 1); mostrarC7(dadosAgua); tirarRecado(); return; }
+            recado('A água já subiu. Para tirar, toque no registro e em "Apagar registro".', null); carregarC7();
           });
           return;
         }
@@ -807,9 +815,9 @@
         if (r.ok && Array.isArray(r.registros)) {
           fecharFolha(); mostrarC7(r);
           if (doRecado) { tirarRecado(); return; }
-          var copia = r.desfazer;
+          var copia = r.desfazer && dentroDoPrazo(r.desfazer.bebido_em) ? r.desfazer : null, idCopia = T.novoId();
           recado('Registro apagado.', copia ? function () {
-            var corpo = { id_local: T.novoId(), ml: copia.ml, bebido_em: copia.bebido_em };
+            var corpo = { id_local: idCopia, ml: copia.ml, bebido_em: copia.bebido_em };
             T.chamar('agua', corpo).then(function (x) {
               if (x.ok && Array.isArray(x.registros)) { mostrarC7(x); tirarRecado(); return; }
               recado(falhaDeRede(x) ? ERROS.sem_internet_acao : ERROS.desfazer, null);

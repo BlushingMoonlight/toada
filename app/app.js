@@ -126,6 +126,8 @@
       if (resto.length !== f.length) gravar(FILA, resto.length ? resto : null);
       return resto.length !== f.length;
     },
+    // Se o registro ainda espera na fila (não subiu nem foi tirado).
+    tem: function (id) { return (ler(FILA) || []).some(function (i) { return i.id === id; }); },
     // Só os registros de quem está na sessão agora.
     tamanho: function () { var s = T.sessao(); return (ler(FILA) || []).filter(function (i) { return s && i.dono === s.email; }).length; },
     subir: function () {
