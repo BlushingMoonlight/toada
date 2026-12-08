@@ -23,6 +23,7 @@
     <p class="texto-2" id="para-dia" hidden>Para <span id="para-dia-data"></span></p>
     <form class="campo" id="form-busca" role="search" novalidate><label class="campo__rotulo" for="busca">O que você comeu?</label><input class="campo__entrada" id="busca" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" aria-describedby="busca-erro">
       <span class="campo__erro" id="busca-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></form>
+    <div class="acoes" id="outros-jeitos"><a class="botao botao--contorno" id="ir-codigo" href="codigo.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barcode"/></svg>Ler código de barras</a></div>
     <div class="bloco" id="buscando" aria-busy="true" aria-label="Buscando" hidden><span class="esqueleto"></span><span class="esqueleto"></span></div>
     <div class="lista" id="resultados" hidden></div>
     <div class="vazio" id="busca-vazia" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-magnifying-glass"/></svg><p class="vazio__titulo" id="busca-vazia-titulo"></p><p>Tente uma palavra só, como “arroz”.</p></div>

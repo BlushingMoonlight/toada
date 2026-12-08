@@ -1,0 +1,66 @@
+<!doctype html>
+<html data-tela="C4" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Código de barras · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo" id="ver-ler">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="registrar.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Registrar</a><span class="cabecalho__titulo">Código de barras</span></header>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="conteudo" id="conteudo">
+    <div class="leitor" id="leitor" hidden><video class="leitor__video" id="video" playsinline muted aria-label="A câmera, apontada para o código de barras"></video><span class="leitor__mira" aria-hidden="true"></span></div>
+    <p class="texto-2" id="leitor-dica" role="status" hidden>Aponte para o código de barras. A leitura é sozinha.</p>
+    <div class="aviso aviso--atencao" id="sem-camera" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-camera"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <form class="campo" id="form-codigo" novalidate><label class="campo__rotulo" for="codigo">Digitar o código</label><input class="campo__entrada" id="codigo" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="14" autocomplete="off" enterkeyhint="search" data-ajuda="codigo-ajuda" aria-describedby="codigo-ajuda">
+      <span class="campo__ajuda" id="codigo-ajuda">Os números embaixo das barras, de 8 a 14.</span>
+      <span class="campo__erro" id="codigo-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></form>
+    <div class="bloco" id="procurando" aria-busy="true" aria-label="Procurando o produto" hidden><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="aviso aviso--atencao" id="procurar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <div class="acoes"><a class="botao botao--texto" id="buscar-nome" href="registrar.html">Buscar pelo nome</a></div>
+    </div>
+  </div>
+  <div class="tela__conteudo" id="ver-nao-achou" hidden>
+    <header class="cabecalho"><a class="voltar" id="voltar-nao-achou" href="registrar.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Registrar</a><span class="cabecalho__titulo">Código de barras</span></header>
+    <div class="vazio" role="status"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barcode"/></svg><p class="vazio__titulo">Não achei esse produto</p><p>Busque pelo nome: a base tem os alimentos do dia a dia, e dá para ajustar a porção.</p></div>
+    <div class="acoes"><button class="botao botao--texto" type="button" id="outro-codigo">Ler outro código</button></div>
+  </div>
+  <div class="tela__conteudo" id="ver-produto" hidden>
+    <header class="cabecalho"><a class="voltar" id="voltar-produto" href="registrar.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Registrar</a><span class="cabecalho__titulo" id="produto-nome"></span></header>
+    <p class="texto-2" id="produto-sub"></p>
+    <section class="bloco" aria-labelledby="t-porcao"><h2 class="bloco__titulo" id="t-porcao"></h2><div class="metas" id="tabela"></div>
+      <p class="texto-2" id="produto-lupa" hidden>Alto em sódio: passa do corte da lupa do rótulo.</p>
+      <p class="texto-2" id="produto-incompleto" hidden></p></section>
+    <fieldset class="opcoes opcoes--linha" id="porcoes"><legend class="campo__rotulo">Quanto você comeu</legend></fieldset>
+    <div class="campo" id="outra-campo" hidden><label class="campo__rotulo" for="outra" id="outra-rotulo">Quantos gramas</label><input class="campo__entrada" id="outra" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-describedby="outra-erro">
+      <span class="campo__erro" id="outra-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div>
+    <p class="texto-2" id="produto-credito" hidden></p>
+    <div class="aviso aviso--risco" id="salvar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+  </div>
+  <div class="acao-fixa" id="acao">
+    <button class="botao botao--principal" type="submit" form="form-codigo" id="procurar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Procurar o código</span></button>
+    <a class="botao botao--principal" id="ir-busca" href="registrar.html" hidden>Buscar pelo nome</a>
+    <button class="botao botao--principal" type="button" id="salvar" hidden><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Salvar</span></button>
+  </div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="comida.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>
