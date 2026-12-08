@@ -620,7 +620,9 @@
       else { $('vazio-titulo').textContent = 'Esse dia já passou do prazo'; $('vazio-texto').textContent = 'Dá para registrar até 30 dias para trás.'; $('vazio-privacidade').hidden = true; estado('vazio'); $('acao').hidden = true; }
       return;
     }
-    var campoCodigo = $('codigo'), produto = null, lendo = false, fluxo = null, relogioLeitura = null;
+    // A tentativa: cada abertura da câmera tem um número; o que chega de uma tentativa velha (a pessoa digitou e procurou
+    // enquanto a câmera abria) é desligado e descartado.
+    var campoCodigo = $('codigo'), produto = null, lendo = false, fluxo = null, relogioLeitura = null, tentativa = 0;
 
     // O código pelo dígito verificador (GS1), como o servidor (toada.codigo_valido): uma leitura torta não vira pedido.
     function codigoCerto(c) {
@@ -640,7 +642,7 @@
 
     // ---------- A câmera: a leitura é sozinha (jornadas.md, 3); a imagem nunca sai do aparelho ----------
     function pararCamera() {
-      lendo = false; clearTimeout(relogioLeitura);
+      lendo = false; clearTimeout(relogioLeitura); tentativa++;
       if (fluxo) { fluxo.getTracks().forEach(function (t) { t.stop(); }); fluxo = null; }
       $('video').srcObject = null; $('leitor').hidden = true; $('leitor-dica').hidden = true;
     }
@@ -667,10 +669,14 @@
     }
     function abrirCamera() {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { semCamera('Este navegador não abre a câmera aqui. Digite o código ou busque pelo nome.'); return; }
+      var vez = ++tentativa; $('ler-de-novo').hidden = true;
+      function velha(f) { if (vez === tentativa) return false; if (f) f.getTracks().forEach(function (t) { t.stop(); }); return true; }
       navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (f) {
+        if (velha(f)) return;
         fluxo = f; var v = $('video'); v.srcObject = f;
         $('leitor').hidden = false; $('leitor-dica').hidden = false; avisar('sem-camera', '');
         return v.play().then(function () { return carregarLeitor(); }).then(function (Detector) {
+          if (velha(null)) return;
           var detector = new Detector({ formats: ['ean_13', 'ean_8', 'upc_a'] }), anterior = '';
           lendo = true;
           (function olhar() {
@@ -685,12 +691,18 @@
           })();
         });
       }).catch(function (e) {
+        if (vez !== tentativa) return;
         semCamera(e && e.name === 'NotAllowedError'
-          ? 'A câmera está bloqueada para o Toada. Para liberar: Ajustes › Safari › Câmera, ou o "aA" na barra do endereço. Enquanto isso, digite o código ou busque pelo nome.'
+          ? 'A câmera está bloqueada para o Toada. Para liberar: Ajustes › Safari › Câmera. Enquanto isso, digite o código ou busque pelo nome.'
           : 'Não deu para abrir a câmera. Digite o código ou busque pelo nome.');
       });
     }
-    document.addEventListener('visibilitychange', function () { if (document.hidden) pararCamera(); });
+    // Ao voltar do segundo plano, a câmera abre de novo se a pessoa ainda está lendo.
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { pararCamera(); return; }
+      if (!produto && !$('ver-ler').hidden && $('procurando').hidden && $('sem-camera').hidden) abrirCamera();
+    });
+    $('ler-de-novo').addEventListener('click', function () { avisar('procurar-erro', ''); abrirCamera(); });
     window.addEventListener('pagehide', pararCamera);
 
     // ---------- Procurar o código (workflow 32) ----------
@@ -709,6 +721,7 @@
         if (r.ok && r.achado === false) { ver('nao-achou'); return; }
         if (recusa(r)) return;
         if (r.motivo === 'codigo_invalido') { T.tela.mostrarErro(campoCodigo, MOTIVOS.codigo_invalido); campoCodigo.focus(); return; }
+        $('ler-de-novo').hidden = !!fluxo || !$('sem-camera').hidden;   // a câmera fechou na leitura: dá para abrir de novo
         avisar('procurar-erro', MOTIVOS[r.motivo] || (falhaDeRede(r) ? 'Sem internet agora. O código precisa da conexão; confira e tente de novo.' : 'Não deu para procurar agora. Tente de novo.'));
       });
     }
@@ -770,7 +783,7 @@
     function mostrarProduto(p) {
       produto = p;
       $('produto-nome').textContent = p.nome;
-      $('produto-sub').textContent = (p.marca ? p.marca + '. ' : '') + 'Lido pelo código de barras' + (p.fonte === 'Open Food Facts' ? ', com a tabela do rótulo.' : '.');
+      $('produto-sub').textContent = (p.marca ? p.marca + '. ' : '') + 'Lido pelo código de barras' + (p.fonte === 'Open Food Facts' ? ', com a tabela do Open Food Facts.' : '.');
       $('produto-lupa').hidden = p.lupa_sodio !== true;
       var faltam = [], inc = (p.numeros || {}).incompleto || {};
       [['kcal', 'as calorias'], ['proteina', 'a proteína'], ['carboidrato', 'o carboidrato'], ['gordura', 'a gordura']].forEach(function (x) { if (inc[x[0]]) faltam.push(x[1]); });
