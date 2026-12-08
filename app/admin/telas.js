@@ -78,11 +78,19 @@
     5: 'Sofrimento emocional', 6: 'Gravidez e amamentação', 7: 'Diabetes com insulina', 8: 'Pressão alta, rins ou coração',
     9: 'Remédio para emagrecer', 10: 'Adolescente pedindo perda de peso', 11: 'Perda rápida demais', 12: 'Pergunta sobre remédio',
     13: 'Pedido acima de um limite seguro', 14: 'A frase de limite', 15: 'Dor muscular forte com urina escura' };
+  // Os textos novos da seção 9 de ia.md (a chave é ia.9_N) e as listas de palavras de risco, uma por sinal (DEC-180).
+  var TEXTOS_IA = { 2: 'Valor crítico de exame', 3: 'B12 para quem é vegetariano ou vegano', 4: 'Gestação e micronutrientes',
+    5: 'Suplemento acima do teto', 6: 'Energia baixa', 7: 'Suplemento de 14 a 17', 8: 'IMC por idade baixo, de 14 a 17',
+    9: 'SpO2 baixa repetida', 10: 'FC de repouso alta por vários dias', 11: 'Ritmo irregular indicado pelo relógio' };
+  var LISTAS = { dor_peito: 'dor no peito', dor_articular: 'dor nas articulações', rabdomiolise: 'dor muscular forte com urina escura',
+    transtorno_alimentar: 'transtorno alimentar', sofrimento: 'sofrimento emocional', remedio: 'remédio', gestacao: 'gravidez',
+    perder_peso_14_17: 'perda de peso, de 14 a 17', suplemento_14_17: 'suplemento, de 14 a 17' };
   var nomeTexto = function (chave, tipo) {
-    var m = String(chave || '').match(/^seguranca\.7_(\d+)$/);
+    var c = String(chave || ''), m = c.match(/^seguranca\.7_(\d+)$/), n = c.match(/^ia\.9_(\d+)$/), l = c.match(/^risco\.([a-z0-9_]+)$/);
     if (m && TEXTOS[m[1]]) return TEXTOS[m[1]];
-    if (tipo === 'palavras_risco') return 'Lista de palavras de risco';
-    return chave;
+    if (n && TEXTOS_IA[n[1]]) return TEXTOS_IA[n[1]];
+    if (tipo === 'palavras_risco') return 'Palavras de risco' + (l && LISTAS[l[1]] ? ': ' + LISTAS[l[1]] : '');
+    return c;
   };
   var FAIXA_TEXTO = { todas: 'Todas as idades', adulto: '18 anos ou mais', '14_17': 'De 14 a 17 anos' };
   var EVENTO = {
@@ -105,6 +113,7 @@
     sem_falha: 'Esta falha já mudou. A lista foi carregada de novo.',
     sem_aparelho: 'Este aparelho já foi esquecido.',
     pedido_nao_esta_esperando: 'Este pedido já foi respondido.',
+    publicar_14_17_antes: 'Publique antes a versão de 14 a 17 deste texto. Sem ela, o adolescente receberia o texto de adulto.',
   };
   var erroDe = function (r) { return Object.prototype.hasOwnProperty.call(ERRO, r.motivo) ? ERRO[r.motivo] : ERRO.erro; };
 
@@ -764,7 +773,8 @@
       mostrar([h('p', { class: 'texto-2' }, 'Mensagens de segurança e a lista de palavras de risco. Não são geradas pela IA: cada versão é escrita e publicada aqui.'),
         lista(t.map(function (x) {
           return linha({ href: 'texto.html?chave=' + encodeURIComponent(x.chave), icone: 'i-text-aa', titulo: nomeTexto(x.chave, x.tipo),
-            sub: (x.versao_em_uso ? 'Versão ' + x.versao_em_uso + ' em uso' : 'Nenhuma versão publicada') + (x.rascunho ? ' · rascunho esperando' : '') });
+            sub: (x.versao_em_uso ? 'Versão ' + x.versao_em_uso + ' em uso' : 'Nenhuma versão publicada') + (x.rascunho ? ' · rascunho esperando' : '') +
+              (Array.isArray(x.faixas) && x.faixas.length > 1 ? ' · ' + x.faixas.map(function (f) { return FAIXA_TEXTO[f] || f; }).join(' e ') : '') });
         }))]);
     });
   };
