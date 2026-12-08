@@ -18,9 +18,23 @@
 <main class="tela">
   <div class="tela__conteudo">
     <header class="cabecalho"><div><span class="dia" id="hoje"></span><span class="saudacao">Comida</span></div></header>
-    <div class="lista"><a class="linha" href="metas.html"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chart-line-up"/></svg><span class="linha__texto"><span class="linha__titulo">Metas do dia</span><span class="linha__sub">As metas de hoje e de onde vem cada número</span></span><svg class="icone linha__fim" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a></div>
-    <p class="texto-2">O registro da comida e da água chega numa próxima versão do app. Por enquanto, aqui ficam as metas do dia.</p>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="aviso aviso--atencao" id="fila" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-tray"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <div class="fila-dia"><a class="botao botao--texto" id="dia-antes" href="index.html"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Ontem</a><span class="texto-2" id="dia-nome">Hoje</span><a class="botao botao--texto" id="dia-depois" href="index.html" hidden>Amanhã<svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a><span class="texto-2" id="dia-depois-vazio" aria-hidden="true"></span></div>
+    <section class="bloco" aria-labelledby="t-ref"><h2 class="bloco__titulo" id="t-ref">Refeições de hoje</h2><div class="lista" id="refeicoes"></div>
+      <div class="vazio" id="sem-refeicao" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><p class="vazio__titulo" id="sem-refeicao-titulo">Nenhuma refeição hoje ainda</p><p id="sem-refeicao-texto">Uma busca já resolve.</p></div></section>
+    <section class="bloco" aria-labelledby="t-total" id="bloco-total" hidden><h2 class="bloco__titulo" id="t-total">Total do dia</h2><div class="metas" id="metas"></div><p class="texto-2" id="incompleto" hidden>Algum alimento não tem esse número na tabela: o total pode ser um pouco maior.</p></section>
+    <div class="lista"><a class="linha" id="linha-agua" href="agua.html"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-drop"/></svg><span class="linha__texto"><span class="linha__titulo">Água e sal</span><span class="linha__sub" id="agua-sub"></span></span><svg class="icone linha__fim" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a><a class="linha" href="metas.html"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chart-line-up"/></svg><span class="linha__texto"><span class="linha__titulo">Metas do dia</span><span class="linha__sub" id="metas-sub">As metas de hoje e de onde vem cada número</span></span><svg class="icone linha__fim" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a></div>
+    </div>
   </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <a class="botao botao--principal" id="registrar" href="registrar.html">Registrar refeição</a>
+    <button class="botao botao--principal" type="button" id="tentar" hidden>Tentar de novo</button>
+  </div>
+  <div class="recado recado--fixo" id="recado" role="status" hidden><span data-texto></span><button class="botao botao--texto" type="button" id="desfazer">Desfazer</button></div>
   <nav class="secoes" aria-label="Seções">
     <a href="../comida/index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
     <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
@@ -28,7 +42,7 @@
 </main>
 <script src="../../assets/config.js"></script>
 <script src="../app.js"></script>
-<script src="../metas.js"></script>
+<script src="comida.js"></script>
 <script src="../../assets/design/toada.js"></script>
 </body>
 </html>

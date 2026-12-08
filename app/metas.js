@@ -1,6 +1,6 @@
 /*
-  Comida (C, por enquanto só a linha das metas), Metas do dia (C8), Mudar meta (C8, variante) e "Por que este número"
-  (PQ), as telas reais (PR 18; DEC-174 e DEC-175 no toada-sistema).
+  Metas do dia (C8), Mudar meta (C8, variante) e "Por que este número" (PQ), as telas reais (PR 18; DEC-174 e DEC-175
+  no toada-sistema). A Comida (C) é do comida.js (PR 22), que abre o PQ da proteína, das calorias e da água.
   Falam com o workflow 34 (POST /metas, /metas/mudar e /metas/por-que), sempre com a sessão.
   - Quem decide o que aparece é o servidor: de 14 a 17, na gestação, com transtorno alimentar ou com um alerta que
     esconde as calorias, o 34 não manda o gasto nem as calorias (sem_meta.calorias_a_vista); a tela também não os mostra
@@ -112,9 +112,6 @@
     if (Object.prototype.hasOwnProperty.call(VAZIOS, r.motivo)) { vazio(r.motivo); return; }
     estado('falhou', r.motivo === 'sem_internet' ? ERROS.sem_internet : ERROS.erro);
   }
-
-  // ---------- Comida (C), enquanto o registro da comida não chega (PR 21 e 22) ----------
-  if (tela === 'C') { $('hoje').setAttribute('data-data', hojeIso()); return; }
 
   // ---------- Metas do dia (C8) ----------
   var ORIGEM = {
@@ -265,7 +262,7 @@
     var pedido = new URLSearchParams(location.search);
     var numero = pedido.get('numero');
     // De onde veio: só as telas conhecidas (nada de endereço vindo do link).
-    var ORIGENS = { metas: ['comida/metas.html', 'Metas'] };
+    var ORIGENS = { metas: ['comida/metas.html', 'Metas'], comida: ['comida/index.html', 'Comida'], agua: ['comida/agua.html', 'Água e sal'] };
     var de = ORIGENS[pedido.get('de')] || ORIGENS.metas;
     $('voltar').setAttribute('href', de[0]); $('voltar-nome').textContent = de[1]; $('entendi').setAttribute('href', de[0]);
 

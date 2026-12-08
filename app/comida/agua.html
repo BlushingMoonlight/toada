@@ -1,0 +1,60 @@
+<!doctype html>
+<html data-tela="C7" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Água e sal · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span id="voltar-nome">Comida</span></a><span class="cabecalho__titulo">Água e sal</span></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <section class="bloco" aria-labelledby="t-agua"><h2 class="bloco__titulo" id="t-agua">Água de hoje</h2><div class="metas" id="meta-agua"></div>
+      <div class="aviso aviso--atencao" id="sem-meta" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><div class="aviso__corpo"><p class="aviso__titulo">Sem meta de água</p><p>Com doença renal, quem define esse número com você é o nefrologista, junto com o nutricionista. O registro continua aqui.</p></div></div>
+      <div class="lista" id="lista-porque"><a class="linha" href="../pq.html?numero=agua&amp;de=agua"><span class="linha__texto"><span class="linha__titulo">Por que a meta é essa</span><span class="linha__sub">A base pelo seu peso</span></span><svg class="icone linha__fim" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg></a></div></section>
+    <button class="botao botao--texto" type="button" id="outra" aria-expanded="false" aria-controls="form-outra">Outra quantidade</button>
+    <form class="bloco" id="form-outra" novalidate hidden><div class="campo"><label class="campo__rotulo" for="outra-ml">Quanto (ml)</label><input class="campo__entrada" id="outra-ml" type="text" inputmode="numeric" maxlength="4" autocomplete="off" data-ajuda="outra-ajuda" aria-describedby="outra-ajuda"><span class="campo__ajuda" id="outra-ajuda">De 10 a 2.000 ml.</span>
+      <span class="campo__erro" id="outra-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div>
+      <button class="botao botao--contorno" type="submit" id="outra-registrar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Registrar esta quantidade</span></button></form>
+    <div class="aviso aviso--risco" id="agua-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <section class="bloco" aria-labelledby="t-reg"><h2 class="bloco__titulo" id="t-reg">Registros de hoje</h2><div class="lista" id="registros"></div><p class="texto-2" id="sem-registros" hidden>Nenhum registro neste dia ainda.</p></section>
+    <section class="bloco" aria-labelledby="t-sal"><h2 class="bloco__titulo" id="t-sal">Sal de hoje</h2><div class="lista" id="sal"></div><p id="sal-nenhum" hidden>A lupa no rótulo avisa quando um produto tem muito sódio. Neste dia, nenhum dos seus registros tinha a lupa.</p><p class="texto-2">Só entram os industrializados com a lupa de “alto em sódio”. O sal de casa não entra na conta.</p></section>
+    </div>
+  </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <button class="botao botao--principal" type="button" id="mais-agua"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>+ água</span></button>
+    <button class="botao botao--principal" type="button" id="tentar" hidden>Tentar de novo</button>
+  </div>
+  <div class="recado recado--fixo" id="recado" role="status" hidden><span data-texto></span><button class="botao botao--texto" type="button" id="desfazer">Desfazer</button></div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+  <div class="veu" id="folha-agua" hidden><form class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-agua-titulo" id="form-corrigir" novalidate>
+    <p class="bloco__titulo" id="folha-agua-titulo">Corrigir o registro</p>
+    <div class="campo"><label class="campo__rotulo" for="corrigir-ml">Quanto (ml)</label><input class="campo__entrada" id="corrigir-ml" type="text" inputmode="numeric" maxlength="4" autocomplete="off">
+      <span class="campo__erro" id="corrigir-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div>
+    <button class="botao botao--suave" type="submit" id="corrigir-salvar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Salvar</span></button>
+    <button class="botao botao--contorno" type="button" id="corrigir-apagar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-trash"/></svg><span data-rotulo>Apagar registro</span></button>
+    <button class="botao botao--texto" type="button" id="corrigir-fechar">Fechar</button>
+  </form></div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="comida.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

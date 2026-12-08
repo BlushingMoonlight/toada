@@ -1,0 +1,898 @@
+/*
+  Comida (C), Registrar refeição (C2) com Confira a refeição (C3), Refeição (C6), Água e sal (C7) e Preferências de
+  comida (V4), as telas reais (PR 22; DEC-182 no toada-sistema). Trocam a Comida provisória da DEC-177.
+  Falam com o workflow 30 (POST /comida, /comida/buscar, /comida/recentes, /refeicao, /refeicao/ver, /refeicao/mudar,
+  /refeicao/apagar, /comida/preferencias e /comida/preferencias/salvar) e o 33 (POST /agua, /agua/dia, /agua/mudar e
+  /agua/apagar), sempre com a sessão.
+  - Quem decide o que aparece é o servidor: de 14 a 17, na gestação e com transtorno alimentar, as calorias, o
+    carboidrato e a gordura não chegam, e a tela não mostra o lugar deles. O app nunca calcula a faixa.
+  - A foto, o "Escrever" e o "Fotografar a tabela" ficam escondidos enquanto o servidor disser pode_foto falso (Q-230):
+    C2 abre em "Buscar alimento". O código de barras (C4), as ideias (C9) e os nutrientes (C10) não estão aqui.
+  - Sem internet, só entra na fila do aparelho o que já estava na tela (a busca e as recentes já carregadas), com o
+    id_local, para o servidor nunca gravar duas vezes (Q-234). Mudar e apagar não entram na fila.
+  - De 14 a 17, com a conta à espera do responsável, nada se grava, nem no aparelho (Q-235): a tela explica.
+  - Nada da comida fica guardado no aparelho além da fila: C2 e C3 são a mesma página, e de uma tela para a outra só
+    passa o número da refeição (que não diz o que foi comido).
+  - Nada do que vem do servidor vai para o HTML como código: só textContent.
+*/
+(function () {
+  var T = window.Toada;
+  var tela = document.documentElement.dataset.tela;
+  var $ = function (id) { return document.getElementById(id); };
+  // Os ícones, a partir da pasta deste script (app/comida/), para as telas de app/comida/ e de app/voce/.
+  var ICONES = new URL('../../assets/icones/phosphor.svg', document.currentScript.src).href;
+  var hojeIso = function () { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date()); };
+  var HOJE = hojeIso();
+  document.documentElement.dataset.hoje = HOJE;
+  if ($('hoje')) $('hoje').setAttribute('data-data', HOJE);
+
+  if (!T.sessao()) { T.sessaoAcabou(); return; }
+
+  // ---------- Números, datas e textos (voz.md, "Números, datas e unidades") ----------
+  var fmt = function (min, max) { return function (n) { return new Intl.NumberFormat('pt-BR', { minimumFractionDigits: min, maximumFractionDigits: max }).format(Number(n)); }; };
+  var inteiro = function (n) { return fmt(0, 0)(Math.round(Number(n))); };
+  var tem = function (v) { return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)); };
+  // Água: até 999 em ml; depois, litros com uma casa.
+  var agua = function (ml) { return Number(ml) < 1000 ? inteiro(ml) + ' ml' : fmt(1, 1)(Number(ml) / 1000) + ' L'; };
+  var hora = function (iso) {
+    var p = new Intl.DateTimeFormat('pt-BR', { hour: 'numeric', minute: '2-digit', hour12: false, timeZone: 'America/Sao_Paulo' }).formatToParts(new Date(iso));
+    var h = Number((p.find(function (x) { return x.type === 'hour'; }) || {}).value), m = (p.find(function (x) { return x.type === 'minute'; }) || {}).value;
+    return (h === 24 ? 0 : h) + 'h' + (m === '00' ? '' : m);
+  };
+  // O dia por extenso, como o toada.js (DEC-048): "Quinta, 19 de novembro"; de outro ano, com o ano.
+  function textoDoDia(iso) {
+    var d = new Date(iso + 'T12:00:00');
+    var dia = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' }).format(d).replace('-feira', '');
+    var resto = new Intl.DateTimeFormat('pt-BR', iso.slice(0, 4) !== HOJE.slice(0, 4) ? { day: 'numeric', month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long' }).format(d);
+    return dia.charAt(0).toUpperCase() + dia.slice(1) + ', ' + resto;
+  }
+  function spanDia(iso) { var s = document.createElement('span'); s.setAttribute('data-data', iso); s.textContent = textoDoDia(iso); return s; }
+  var somaDias = function (iso, n) { var d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  // O dia pedido no endereço (só a data, que não é dado de saúde): nunca o futuro, nem mais de 400 dias para trás.
+  function diaPedido() {
+    var d = new URLSearchParams(location.search).get('dia') || '';
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && d <= HOJE && d >= somaDias(HOJE, -400) ? d : HOJE;
+  }
+  var DIA = diaPedido();
+  var comDia = function (pagina) { return pagina + (DIA === HOJE ? '' : '?dia=' + DIA); };
+  // Registrar vale até 30 dias para trás (o servidor recusa antes disso).
+  var podeRegistrarNoDia = DIA >= somaDias(HOJE, -30);
+
+  var TIPOS = {
+    cafe: ['Café da manhã', 'i-sun', '08:00'], almoco: ['Almoço', 'i-fork-knife', '12:30'], lanche: ['Lanche', 'i-fork-knife', '16:00'],
+    jantar: ['Jantar', 'i-moon', '20:00'], outra: ['Outra refeição', 'i-fork-knife', '12:00'],
+  };
+  var nomeTipo = function (t) { return (TIPOS[t] || TIPOS.outra)[0]; };
+  // "Almoço registrado.", "Outra refeição registrada."
+  var feito = function (t, verbo) { return nomeTipo(t) + ' ' + verbo + (TIPOS[t] ? (t === 'outra' ? 'a' : 'o') : 'a') + '.'; };
+  // A refeição pela hora de Brasília, com os mesmos cortes do servidor (toada.tipo_pela_hora): só a sugestão.
+  function tipoPelaHora() {
+    var h = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hour12: false, timeZone: 'America/Sao_Paulo' }).format(new Date())) % 24;
+    return h >= 4 && h < 10 ? 'cafe' : h < 15 && h >= 10 ? 'almoco' : h >= 15 && h < 18 ? 'lanche' : h >= 18 && h < 23 ? 'jantar' : 'outra';
+  }
+  // Quando: hoje é agora; outro dia, a hora típica da refeição (no fuso de Brasília).
+  var quando = function (tipo) { return DIA === HOJE ? new Date().toISOString() : DIA + 'T' + (TIPOS[tipo] || TIPOS.outra)[2] + ':00-03:00'; };
+
+  // A medida no plural ("2 colheres de sopa"), da lista de medidas caseiras do IBGE.
+  function plural(medida) {
+    var corte = medida.search(/ de | \(/), cabeca = corte < 0 ? medida : medida.slice(0, corte), resto = corte < 0 ? '' : medida.slice(corte);
+    return cabeca.split(' ').map(function (p) { return /r$/.test(p) ? p + 'es' : /[aeiouéíóú]$/.test(p) ? p + 's' : p; }).join(' ') + resto;
+  }
+  var quantia = function (q) { return fmt(0, 2)(q); };
+  function porcaoTexto(q, medida) {
+    if (medida === 'g' || medida === 'ml') return quantia(q) + ' ' + medida;
+    return quantia(q) + ' ' + (Number(q) >= 2 ? plural(medida) : medida);
+  }
+  // O nome curto do alimento ("Arroz, integral, cozido" → "arroz"), para o resumo da refeição.
+  var nomeCurto = function (n) { var c = String(n || '').split(',')[0].trim(); return c.charAt(0).toLowerCase() + c.slice(1); };
+  function juntar(lista) { return lista.length < 2 ? lista.join('') : lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1]; }
+
+  function icone(nome, classe) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var s = document.createElementNS(NS, 'svg'); s.setAttribute('class', 'icone' + (classe ? ' ' + classe : '')); s.setAttribute('aria-hidden', 'true');
+    var u = document.createElementNS(NS, 'use'); u.setAttribute('href', ICONES + '#' + nome);
+    s.appendChild(u); return s;
+  }
+  function el(tag, classe, texto) { var e = document.createElement(tag); if (classe) e.className = classe; if (texto !== undefined) e.textContent = texto; return e; }
+  // "1.260 de 1.517 kcal", com o número feito marcado.
+  function valorComMeta(feito, meta, un) {
+    var v = el('span', 'meta__valor'); v.appendChild(el('span', 'num', feito));
+    v.appendChild(document.createTextNode((meta !== null ? ' de ' + meta : '') + (un ? ' ' + un : ''))); return v;
+  }
+  // Uma meta com a barra: o nome, o número feito, a meta e, quando abre o PQ, o "i".
+  function linhaMeta(nome, feito, meta, un, pct, href) {
+    var m = el(href ? 'a' : 'div', 'meta');
+    if (href) { m.href = href; m.setAttribute('aria-label', nome + '. Por que este número'); }
+    var l = el('span', 'meta__linha'); l.appendChild(el('span', 'meta__nome', nome));
+    var v = valorComMeta(feito, meta, un); if (href) v.appendChild(icone('i-info', 'icone--pequeno'));
+    l.appendChild(v); m.appendChild(l);
+    if (pct !== null) {
+      var p = el('span', 'progresso'); p.setAttribute('role', 'img'); p.setAttribute('aria-label', Math.round(pct) + '% da meta');
+      var f = el('span', 'progresso__feito'); f.style.width = Math.max(0, Math.min(100, pct)) + '%'; p.appendChild(f); m.appendChild(p);
+    }
+    return m;
+  }
+  function avisar(id, texto) { var a = $(id); if (!a) return; a.querySelector('[data-texto]').textContent = texto || ''; a.hidden = !texto; }
+
+  // ---------- Os estados da carga: carregando, deu errado, vazio (com o motivo) e o conteúdo ----------
+  var ERROS = {
+    sem_internet: 'Sem internet agora. O que você registrou fica guardado aqui e sobe quando a conexão voltar.',
+    sem_internet_acao: 'Sem internet agora. Confira a conexão e tente de novo.',
+    erro: 'Não deu para carregar agora. Tente de novo em alguns minutos.',
+    fazer: 'Não deu para fazer isso agora. Tente de novo.',
+    desfazer: 'Não deu para desfazer agora. Tente de novo.',
+  };
+  var VAZIOS = {
+    sem_consentimento: ['Sem a permissão dos dados de saúde', 'Sem ela, o Toada não guarda o que você come e bebe. Dá para dar a permissão de novo em Privacidade e dados.', true],
+    aguardando: ['Falta o seu responsável', 'O registro da comida e da água abre quando o seu responsável confirmar o vínculo. Até lá, nada fica guardado, nem neste aparelho.'],
+    refeicao_invalida: ['Esta refeição não está mais aqui', 'Ela pode ter sido apagada. Volte para Comida para ver o seu dia.'],
+  };
+  function estado(qual, texto) {
+    ['carregando', 'falhou', 'vazio', 'conteudo'].forEach(function (id) { if ($(id)) $(id).hidden = id !== qual; });
+    if (qual === 'falhou') $('falhou').querySelector('[data-texto]').textContent = texto || ERROS.erro;
+  }
+  function vazio(motivo) {
+    var v = VAZIOS[motivo];
+    $('vazio-titulo').textContent = v[0]; $('vazio-texto').textContent = v[1];
+    $('vazio-privacidade').hidden = !v[2];
+    estado('vazio');
+    if ($('acao')) $('acao').hidden = true;
+  }
+  var aguardando = function () { return (T.sessao() || {}).estado === 'aguardando_responsavel'; };
+  // Um motivo de recusa do servidor vira o estado da tela; devolve falso quando não é um deles.
+  function recusa(r) {
+    if (r.motivo === 'sem_conta' && aguardando()) { vazio('aguardando'); return true; }
+    if (r.motivo === 'sem_consentimento' || r.motivo === 'refeicao_invalida') { vazio(r.motivo); return true; }
+    return false;
+  }
+  var falhaDeRede = function (r) { return r.motivo === 'sem_internet' || r.status === 0; };
+
+  // ---------- O recado depois de um registro: "Almoço registrado. Desfazer" (por 10 s, voz.md 6.4) ----------
+  var relogioRecado = null;
+  function recado(texto, desfazer) {
+    var r = $('recado'), b = $('desfazer');
+    r.querySelector('[data-texto]').textContent = texto;
+    b.hidden = !desfazer; b.disabled = false;
+    b.onclick = desfazer ? function () { b.disabled = true; clearTimeout(relogioRecado); desfazer(); } : null;
+    r.hidden = false;
+    clearTimeout(relogioRecado);
+    relogioRecado = setTimeout(function () { r.hidden = true; }, 10000);
+  }
+  var tirarRecado = function () { clearTimeout(relogioRecado); if ($('recado')) $('recado').hidden = true; };
+
+  // ---------- A folha (nível 2): abre por cima, fecha com "Fechar" ou com o Esc ----------
+  var folhaAberta = null, antesDaFolha = null;
+  function abrirFolha(id, foco) {
+    antesDaFolha = document.activeElement; folhaAberta = $(id); folhaAberta.hidden = false;
+    (foco || folhaAberta.querySelector('button, select, input')).focus();
+  }
+  function fecharFolha() { if (!folhaAberta) return; folhaAberta.hidden = true; folhaAberta = null; if (antesDaFolha && antesDaFolha.focus) antesDaFolha.focus(); }
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') fecharFolha(); });
+
+  // ---------- A busca na base (C2, e dentro de C6 para acrescentar e trocar) ----------
+  // Só a base do servidor (a TACO e o que já entrou), nunca o Open Food Facts ao vivo (Q-236). escolher(alimento) recebe
+  // o alimento do jeito que a tela mostrou: é o que pode entrar na fila sem internet (Q-234).
+  function Busca(escolher) {
+    var campo = $('busca'), relogio = null, ultima = '', pedido = 0;
+    function limpar() {
+      $('resultados').hidden = true; $('busca-vazia').hidden = true; $('buscando').hidden = true; $('off').hidden = true; avisar('busca-falhou', '');
+    }
+    function linhaAlimento(a) {
+      var b = el('button', 'linha'); b.type = 'button';
+      var tx = el('span', 'linha__texto'); tx.appendChild(el('span', 'linha__titulo', a.nome + (a.marca ? ' · ' + a.marca : '')));
+      var m = a.medida || {}, partes = [porcaoTexto(m.quantidade, m.nome)];
+      if (tem(a.kcal)) partes.push(inteiro(a.kcal) + ' kcal');
+      if (a.fonte) partes.push(a.fonte);
+      tx.appendChild(el('span', 'linha__sub', partes.join(' · ')));
+      b.appendChild(tx); b.appendChild(icone('i-plus', 'linha__fim'));
+      b.setAttribute('aria-label', 'Escolher ' + a.nome);
+      b.addEventListener('click', function () { escolher(a); });
+      return b;
+    }
+    function mostrar(lista, texto) {
+      var l = $('resultados'); l.textContent = '';
+      lista.forEach(function (a) { l.appendChild(linhaAlimento(a)); });
+      l.hidden = !lista.length;
+      $('off').hidden = !lista.some(function (a) { return a.fonte === 'Open Food Facts'; });
+      $('busca-vazia-titulo').textContent = 'Nada com “' + texto + '”';
+      $('busca-vazia').hidden = !!lista.length;
+    }
+    function buscar(texto) {
+      var n = ++pedido; ultima = texto;
+      limpar(); $('buscando').hidden = false;
+      T.chamar('comida/buscar', { texto: texto }).then(function (r) {
+        if (n !== pedido) return;   // chegou depois de outra busca
+        $('buscando').hidden = true;
+        if (r.ok && Array.isArray(r.alimentos)) { mostrar(r.alimentos, texto); return; }
+        if (recusa(r)) return;
+        avisar('busca-falhou', falhaDeRede(r) ? 'Sem internet agora. Sem conexão, dá para registrar só o que já estava na tela.' : 'Não deu para buscar agora. Tente de novo.');
+      });
+    }
+    campo.addEventListener('input', function () {
+      T.tela.limparErro(campo); clearTimeout(relogio);
+      var t = campo.value.trim();
+      if (Busca.aoMudar) Busca.aoMudar(t);
+      if (t.length < 2) { pedido++; limpar(); return; }
+      relogio = setTimeout(function () { if (t !== ultima) buscar(t); }, 400);
+    });
+    $('form-busca').addEventListener('submit', function (e) {
+      e.preventDefault(); clearTimeout(relogio);
+      var t = campo.value.trim();
+      if (t.length < 2) { T.tela.mostrarErro(campo, 'Escreva pelo menos 2 letras do alimento.'); campo.focus(); return; }
+      buscar(t);
+    });
+    return { limpar: function () { campo.value = ''; ultima = ''; pedido++; limpar(); T.tela.limparErro(campo); }, campo: campo };
+  }
+
+  // ---------- Os itens de uma refeição: a porção com o "−" e o "+", trocar e tirar (C3 e C6) ----------
+  // Cada item guarda os números por grama do jeito que o servidor mandou; o total da tela é a conta aproximada, e o
+  // servidor calcula de novo, pela base, ao salvar.
+  function itemDaBusca(a) {
+    var m = a.medida || {}, g = Number(m.gramas) || 100;
+    return { alimento_id: a.alimento_id, nome: a.nome, fonte: a.fonte, liquido: !!a.liquido, medidas: a.medidas || [],
+      medida: m.nome || (a.liquido ? 'ml' : 'g'), quantidade: Number(m.quantidade) || 1, gramasMedida: m.nome === 'g' || m.nome === 'ml' ? 1 : g,
+      kcalG: tem(a.kcal) ? Number(a.kcal) / g : null, protG: tem(a.proteina) ? Number(a.proteina) / g : null, mudou: true };
+  }
+  function itemDoServidor(i) {
+    var g = Number(i.gramas) || 0, unidade = i.medida === 'g' || i.medida === 'ml';
+    return { item_id: i.item_id, alimento_id: i.alimento_id, nome: i.nome, fonte: i.fonte, liquido: !!i.liquido, medidas: i.medidas || [],
+      medida: i.medida, quantidade: Number(i.quantidade), gramasMedida: unidade ? 1 : (g / (Number(i.quantidade) || 1)),
+      kcalG: tem(i.kcal) && g ? Number(i.kcal) / g : null, protG: tem(i.proteina) && g ? Number(i.proteina) / g : null,
+      kcalFixa: tem(i.kcal) ? Number(i.kcal) : null, protFixa: tem(i.proteina) ? Number(i.proteina) : null, mudou: false };
+  }
+  var gramasDe = function (it) { return it.quantidade * it.gramasMedida; };
+  var kcalDe = function (it) { return it.mudou || it.kcalFixa === null ? (it.kcalG === null ? null : it.kcalG * gramasDe(it)) : it.kcalFixa; };
+  var protDe = function (it) { return it.mudou || it.protFixa === null ? (it.protG === null ? null : it.protG * gramasDe(it)) : it.protFixa; };
+  // O passo do "−" e do "+": meia medida caseira (de 0,5 a 20); em gramas ou ml, de 10 em 10 até 100 e de 50 em 50 depois.
+  function passo(it, mais) {
+    var q = it.quantidade;
+    if (it.medida === 'g' || it.medida === 'ml') {
+      q = mais ? (q < 100 ? q + 10 : q + 50) : (q <= 100 ? q - 10 : q - 50);
+      return Math.max(10, Math.min(3000, Math.round(q)));
+    }
+    return Math.max(0.5, Math.min(20, Math.round((q + (mais ? 0.5 : -0.5)) * 2) / 2));
+  }
+  // A faixa da estimativa (DEC-019): pela base com medida caseira ±20%, pelo rótulo ±10% (Q-232).
+  var pctDe = function (it) { return it.fonte === 'TACO' ? 0.2 : 0.1; };
+
+  function Itens(opcoes) {
+    var lista = [], aberto = -1;
+    function mostrarTotal() {
+      var b = $('bloco-total');
+      var kc = lista.map(kcalDe), pr = lista.map(protDe);
+      var comKcal = lista.length && kc.every(function (x) { return x !== null; });
+      var comProt = lista.length && pr.every(function (x) { return x !== null; });
+      b.hidden = !comKcal && !comProt;
+      $('total-kcal').hidden = !comKcal;
+      if (comKcal) {
+        var soma = kc.reduce(function (a, x) { return a + x; }, 0);
+        var min = lista.reduce(function (a, it, k) { return a + kc[k] * (1 - pctDe(it)); }, 0), max = lista.reduce(function (a, it, k) { return a + kc[k] * (1 + pctDe(it)); }, 0);
+        $('total-kcal-num').textContent = '~' + inteiro(soma);
+        $('faixa').textContent = 'Entre ' + inteiro(Math.round(min / 10) * 10) + ' e ' + inteiro(Math.round(max / 10) * 10) + ' kcal: as porções são as médias da tabela.';
+      } else { $('faixa').hidden = true; $('total-kcal').setAttribute('aria-expanded', 'false'); }
+      var p = comProt ? inteiro(pr.reduce(function (a, x) { return a + x; }, 0)) : null;
+      $('total-prot').textContent = p === null ? '' : (comKcal ? ' · ' : '') + p + ' g de proteína';
+      var rotulo = lista.some(function (it) { return it.fonte !== 'TACO'; });
+      $('total-confianca').textContent = comKcal ? 'Confiança da estimativa: ' + (rotulo && lista.every(function (it) { return it.fonte !== 'TACO'; }) ? 'alta (pelo rótulo).' : 'média (pela base de alimentos).') + ' Toque no número para ver a faixa.'
+        : 'Pela base de alimentos, com as porções médias da tabela.';
+    }
+    function botaoPorcao(it, k, mais) {
+      var b = el('button', 'botao botao--contorno porcao__botao'); b.type = 'button';
+      b.setAttribute('aria-label', (mais ? 'Mais ' : 'Menos ') + it.nome);
+      b.appendChild(icone(mais ? 'i-plus' : 'i-minus'));
+      var limite = mais ? (it.medida === 'g' || it.medida === 'ml' ? 3000 : 20) : (it.medida === 'g' || it.medida === 'ml' ? 10 : 0.5);
+      b.disabled = it.quantidade === limite || !it.alimento_id;
+      b.addEventListener('click', function () {
+        it.quantidade = passo(it, mais); it.mudou = true; desenhar();
+        var foco = $('itens').children[k]; if (foco) foco.querySelectorAll('.porcao__botao')[mais ? 1 : 0].focus();
+        if (opcoes.aoMudar) opcoes.aoMudar();
+      });
+      return b;
+    }
+    function desenhar() {
+      var c = $('itens'); c.textContent = '';
+      lista.forEach(function (it, k) {
+        var d = el('div', 'item');
+        var linha = el('span', 'item__linha'); linha.appendChild(el('span', 'item__nome', it.nome));
+        var kc = kcalDe(it);
+        if (kc !== null) linha.appendChild(el('span', 'item__kcal num', inteiro(kc) + ' kcal'));
+        var t = el('button', 'botao botao--texto item__trocar'); t.type = 'button'; t.setAttribute('aria-label', 'Trocar ou tirar: ' + it.nome);
+        t.appendChild(icone('i-pencil-simple'));
+        t.addEventListener('click', function () { abrirItem(k); });
+        linha.appendChild(t); d.appendChild(linha);
+        var p = el('span', 'porcao'); p.appendChild(botaoPorcao(it, k, false));
+        var v = el('span', 'porcao__valor'); var txt = porcaoTexto(it.quantidade, it.medida), sp = txt.indexOf(' ');
+        v.appendChild(el('span', 'num', txt.slice(0, sp))); v.appendChild(document.createTextNode(txt.slice(sp)));
+        p.appendChild(v); p.appendChild(botaoPorcao(it, k, true)); d.appendChild(p);
+        c.appendChild(d);
+      });
+      mostrarTotal();
+    }
+    // A folha do item: a medida (as caseiras do IBGE e o g ou ml), trocar e tirar.
+    function abrirItem(k) {
+      aberto = k; var it = lista[k];
+      $('folha-titulo').textContent = it.nome;
+      var s = $('folha-medida'); s.textContent = '';
+      var un = it.liquido ? 'ml' : 'g';
+      it.medidas.concat([{ nome: un, gramas: 1 }]).forEach(function (m) {
+        var o = el('option', '', m.nome === un ? (un === 'g' ? 'Gramas (g)' : 'Mililitros (ml)') : m.nome + ' (' + inteiro(m.gramas) + ' ' + un + ')');
+        o.value = m.nome; o.dataset.gramas = m.gramas; if (m.nome === it.medida) o.selected = true; s.appendChild(o);
+      });
+      $('folha-medida-campo').hidden = !it.alimento_id || !it.medidas.length;
+      var ultimo = opcoes.manterUm && lista.length === 1;
+      $('folha-tirar').hidden = ultimo; $('folha-ultimo').hidden = !ultimo;
+      $('folha-trocar').hidden = false;
+      abrirFolha('folha-item');
+    }
+    $('folha-medida').addEventListener('change', function () {
+      var it = lista[aberto]; if (!it) return;
+      var o = this.options[this.selectedIndex], g = Number(o.dataset.gramas), antes = gramasDe(it);
+      it.medida = o.value; it.gramasMedida = it.medida === 'g' || it.medida === 'ml' ? 1 : g;
+      // Mantém mais ou menos a mesma quantidade comida ao trocar a medida.
+      it.quantidade = it.gramasMedida === 1 ? Math.max(10, Math.min(3000, Math.round(antes / 10) * 10 || 100)) : Math.max(0.5, Math.min(20, Math.round((antes / it.gramasMedida) * 2) / 2 || 1));
+      it.mudou = true; desenhar(); if (opcoes.aoMudar) opcoes.aoMudar();
+    });
+    $('folha-tirar').addEventListener('click', function () {
+      lista.splice(aberto, 1); fecharFolha(); desenhar(); if (opcoes.aoMudar) opcoes.aoMudar();
+      if (!lista.length && opcoes.aoEsvaziar) opcoes.aoEsvaziar();
+    });
+    $('folha-trocar').addEventListener('click', function () { var k = aberto; fecharFolha(); opcoes.trocar(k); });
+    $('folha-fechar').addEventListener('click', fecharFolha);
+    $('folha-item').addEventListener('click', function (e) { if (e.target === this) fecharFolha(); });
+    // A faixa ao tocar no número (o toada.js só liga os ".aprox" que já estavam na página).
+    $('total-kcal').addEventListener('click', function () {
+      var ab = this.getAttribute('aria-expanded') === 'true'; this.setAttribute('aria-expanded', String(!ab)); $('faixa').hidden = ab;
+    });
+    return {
+      lista: function () { return lista; },
+      por: function (novos) { lista = novos; desenhar(); },
+      acrescentar: function (it) { lista.push(it); desenhar(); },
+      trocarPor: function (k, it) { lista[k] = it; desenhar(); },
+      // O pedido ao servidor: o item que não mudou vai só com o item_id (C6); o resto, com o alimento, a medida e a quantidade.
+      pedido: function () {
+        return lista.map(function (it) { return it.item_id && !it.mudou ? { item_id: it.item_id } : { alimento_id: it.alimento_id, medida: it.medida, quantidade: it.quantidade }; });
+      },
+    };
+  }
+
+  // =====================================================================================================
+  // Comida (C)
+  // =====================================================================================================
+  if (tela === 'C') {
+    var pedidoC = new URLSearchParams(location.search);
+    var salva = pedidoC.get('salva'), naFila = pedidoC.get('fila');
+    // O recado vem uma vez: recarregar a tela não mostra de novo.
+    if ((salva || naFila) && history.replaceState) history.replaceState(null, '', comDia('index.html'));
+
+    function mostrarFila() {
+      var n = T.fila.tamanho();
+      avisar('fila', n ? (n === 1 ? '1 registro espera a conexão. Ele sobe sozinho quando a internet voltar.' : n + ' registros esperam a conexão. Eles sobem sozinhos quando a internet voltar.') : '');
+    }
+    function acao(falhou) {
+      $('acao').hidden = !falhou && !podeRegistrarNoDia;
+      $('registrar').hidden = !!falhou; $('tentar').hidden = !falhou;
+    }
+    function linhaRefeicao(rf) {
+      var a = el('a', 'linha'); a.href = 'refeicao.html?id=' + encodeURIComponent(rf.id);
+      a.appendChild(icone((TIPOS[rf.tipo] || TIPOS.outra)[1], 'linha__icone'));
+      var tx = el('span', 'linha__texto'); tx.appendChild(el('span', 'linha__titulo', nomeTipo(rf.tipo)));
+      tx.appendChild(el('span', 'linha__sub', hora(rf.comida_em) + ' · ' + juntar((rf.itens || []).map(function (i) { return nomeCurto(i.nome); }))));
+      a.appendChild(tx);
+      var t = rf.total || {};
+      if (tem(t.kcal)) a.appendChild(el('span', 'linha__fim num', (t.confianca === 'alta' ? '' : '~') + inteiro(t.kcal) + ' kcal'));
+      else a.appendChild(icone('i-caret-right', 'linha__fim'));
+      return a;
+    }
+    function mostrarC(r) {
+      var hoje = DIA === HOJE, sem = r.sem_calorias_a_vista === true || r.faixa_etaria === '14-17';
+      // Ontem, o dia e Amanhã (voz.md, C).
+      var antes = somaDias(DIA, -1), depois = somaDias(DIA, 1);
+      $('dia-antes').href = 'index.html?dia=' + antes; $('dia-antes').hidden = antes < somaDias(HOJE, -400);
+      $('dia-antes').lastChild.textContent = hoje ? 'Ontem' : 'Dia anterior';
+      var nome = $('dia-nome'); nome.textContent = '';
+      if (hoje) nome.textContent = 'Hoje'; else nome.appendChild(spanDia(DIA));
+      $('dia-depois').hidden = hoje; $('dia-depois-vazio').hidden = !hoje;
+      $('dia-depois').href = depois === HOJE ? 'index.html' : 'index.html?dia=' + depois;
+      $('dia-depois').firstChild.textContent = depois === HOJE ? 'Hoje' : 'Dia seguinte';
+      // As refeições.
+      $('t-ref').textContent = hoje ? 'Refeições de hoje' : 'Refeições';
+      var l = $('refeicoes'); l.textContent = '';
+      (r.refeicoes || []).forEach(function (rf) { l.appendChild(linhaRefeicao(rf)); });
+      l.hidden = !l.children.length;
+      $('sem-refeicao').hidden = !!l.children.length;
+      $('sem-refeicao-titulo').textContent = hoje ? 'Nenhuma refeição hoje ainda' : 'Nada registrado nesse dia';
+      $('sem-refeicao-texto').hidden = !hoje;
+      // O total contra as metas. Sem calorias à vista, nem o lugar delas (DEC-012, DEC-054, DEC-063).
+      var m = r.metas || {}, t = r.total || {}, ms = $('metas'); ms.textContent = '';
+      var pct = function (f, meta) { return tem(meta) && Number(meta) > 0 ? (Number(f) || 0) / Number(meta) * 100 : null; };
+      var de = function (v) { return tem(v) ? inteiro(v) : null; };
+      if (!sem && (tem(m.calorias) || tem(t.kcal))) ms.appendChild(linhaMeta('Calorias', inteiro(t.kcal || 0), de(m.calorias), 'kcal', pct(t.kcal, m.calorias), hoje && tem(m.calorias) ? '../pq.html?numero=calorias&de=comida' : null));
+      if (tem(m.proteina) || tem(t.proteina)) ms.appendChild(linhaMeta('Proteína', inteiro(t.proteina || 0), de(m.proteina), 'g', pct(t.proteina, m.proteina), hoje && tem(m.proteina) ? '../pq.html?numero=proteina&de=comida' : null));
+      if (!sem && tem(m.carboidrato)) ms.appendChild(linhaMeta('Carboidrato', inteiro(t.carboidrato || 0), de(m.carboidrato), 'g', pct(t.carboidrato, m.carboidrato), null));
+      if (!sem && tem(m.gordura)) ms.appendChild(linhaMeta('Gordura', inteiro(t.gordura || 0), de(m.gordura), 'g', pct(t.gordura, m.gordura), null));
+      if (tem(m.refeicoes)) { var rm = linhaMeta('Refeições feitas', inteiro(t.refeicoes || 0), inteiro(m.refeicoes), '', pct(t.refeicoes, m.refeicoes), null); ms.appendChild(rm); }
+      $('bloco-total').hidden = !ms.children.length;
+      var inc = t.incompleto || {};
+      $('incompleto').hidden = !(inc.proteina || (!sem && (inc.kcal || inc.carboidrato || inc.gordura)));
+      // Água e sal; Metas do dia.
+      var ml = (r.agua || {}).ml || 0;
+      $('agua-sub').textContent = tem(m.agua) ? fmt(1, 2)(ml / 1000) + ' de ' + fmt(1, 1)(m.agua) + ' L' : (ml ? agua(ml) + (hoje ? ' hoje' : ' nesse dia') : 'Nenhum registro ' + (hoje ? 'hoje' : 'nesse dia'));
+      $('linha-agua').href = comDia('agua.html');
+      $('metas-sub').textContent = sem ? 'Proteína e água' : 'Calorias, proteína e água';
+      $('registrar').href = comDia('registrar.html');
+      estado('conteudo'); acao(false); mostrarFila();
+    }
+    function carregarC() {
+      estado('carregando'); $('acao').hidden = true; mostrarFila();
+      T.chamar('comida', { dia: DIA === HOJE ? '' : DIA }).then(function (r) {
+        if (r.ok && Array.isArray(r.refeicoes)) {
+          mostrarC(r);
+          if (salva) {
+            var rf = r.refeicoes.filter(function (x) { return x.id === salva; })[0];
+            if (rf) recado(feito(rf.tipo, 'registrad'), function () { desfazerSalva(salva); });
+            salva = null;
+          }
+          return;
+        }
+        if (recusa(r)) return;
+        estado('falhou', falhaDeRede(r) ? ERROS.sem_internet : ERROS.erro); acao(true);
+      });
+      if (naFila) {
+        var id = naFila; naFila = null;
+        recado('Sem internet agora. A refeição fica guardada aqui e sobe quando a conexão voltar.', function () { T.fila.tirar(id); tirarRecado(); mostrarFila(); });
+      }
+    }
+    function desfazerSalva(id) {
+      T.chamar('refeicao/apagar', { id: id }).then(function (r) {
+        if (r.ok) { tirarRecado(); carregarC(); return; }
+        recado(falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.desfazer, function () { desfazerSalva(id); });
+      });
+    }
+    if (aguardando()) { vazio('aguardando'); return; }
+    $('tentar').addEventListener('click', carregarC);
+    window.addEventListener('online', function () { setTimeout(mostrarFila, 3000); });
+    carregarC();
+  }
+
+  // =====================================================================================================
+  // Registrar refeição (C2) e Confira a refeição (C3)
+  // =====================================================================================================
+  if (tela === 'C2') {
+    var itensC3 = null, trocando = -1, acrescentando = false;
+    $('voltar').href = comDia('index.html');
+    if (DIA !== HOJE) { $('para-dia').hidden = false; $('para-dia-data').appendChild(spanDia(DIA)); }
+    if (aguardando() || !podeRegistrarNoDia) {
+      if (aguardando()) vazio('aguardando');
+      else { $('vazio-titulo').textContent = 'Esse dia já passou do prazo'; $('vazio-texto').textContent = 'Dá para registrar até 30 dias para trás.'; $('vazio-privacidade').hidden = true; estado('vazio'); $('acao').hidden = true; }
+      return;
+    }
+    // Qual refeição: sugerida pela hora (hoje) e dá para trocar.
+    var sugerido = DIA === HOJE ? tipoPelaHora() : 'almoco';
+    var radio = document.querySelector('input[name="tipo"][value="' + sugerido + '"]'); if (radio) radio.checked = true;
+    var tipoEscolhido = function () { var x = document.querySelector('input[name="tipo"]:checked'); return x ? x.value : 'outra'; };
+
+    // As duas vistas da mesma página: C2 (buscar e repetir) e C3 (conferir), com o "‹ Voltar" do aparelho.
+    function ver(qual, empilhar) {
+      var c3 = qual === 'C3';
+      $('ver-registrar').hidden = c3; $('ver-confira').hidden = !c3;
+      $('buscar').hidden = c3; $('salvar').hidden = !c3;
+      document.documentElement.dataset.tela = qual;
+      document.title = (c3 ? 'Confira a refeição' : 'Registrar refeição') + ' · Toada';
+      if (empilhar && history.pushState) history.pushState({ vista: qual }, '');
+      window.scrollTo(0, 0);
+      if (c3) { $('t-itens').textContent = nomeTipo(tipoEscolhido()); avisar('salvar-erro', ''); }
+    }
+    // A pilha: nada (C2), C3 (conferir) e, por cima de C3, C2b (a busca do "Acrescentar item" e do "Trocar").
+    window.addEventListener('popstate', function (e) {
+      fecharFolha();
+      var v = e.state && e.state.vista, temItens = !!(itensC3 && itensC3.lista().length);
+      if (v === 'C3' && temItens) { trocando = -1; acrescentando = false; ver('C3'); return; }
+      ver('C2'); trocando = -1; acrescentando = temItens;
+    });
+    $('voltar-confira').addEventListener('click', function (e) { e.preventDefault(); history.back(); });
+
+    var busca = Busca(function (a) {
+      var it = itemDaBusca(a);
+      if (!itensC3) itensC3 = Itens({ trocar: trocarItem, aoEsvaziar: function () { history.back(); } });
+      if (trocando >= 0) itensC3.trocarPor(trocando, it);
+      else if (acrescentando) itensC3.acrescentar(it);
+      else itensC3.por([it]);
+      trocando = -1; acrescentando = false;
+      busca.limpar(); mostrarAtalhos(true);
+      if ($('ver-confira').hidden) {
+        // Voltando da busca do "Acrescentar item": a vista C3 já está na pilha.
+        if (history.state && history.state.vista === 'C2b') history.back(); else ver('C3', true);
+      }
+    });
+    function trocarItem(k) { trocando = k; acrescentando = false; history.pushState({ vista: 'C2b' }, ''); ver('C2'); busca.campo.focus(); }
+    $('acrescentar').addEventListener('click', function () { acrescentando = true; trocando = -1; history.pushState({ vista: 'C2b' }, ''); ver('C2'); busca.campo.focus(); });
+    // Os atalhos do dia (repetir e os mais registrados) somem enquanto a busca mostra resultados.
+    function mostrarAtalhos(sim) { $('atalhos-dia').hidden = !sim; }
+    Busca.aoMudar = function (t) { mostrarAtalhos(t.length < 2); };
+
+    // Salvar (C3): online, grava e volta para Comida com o "Desfazer"; sem internet, entra na fila com o id_local.
+    function gravar(corpo, botao, rotulo) {
+      var id = T.novoId();
+      corpo.id_local = id;
+      T.tela.ocupado(botao, true, rotulo);
+      avisar('salvar-erro', ''); avisar('registrar-erro', '');
+      T.chamar('refeicao', corpo).then(function (r) {
+        if (r.ok && r.refeicao && r.refeicao.id) { location.replace(comDia('index.html') + (DIA === HOJE ? '?' : '&') + 'salva=' + encodeURIComponent(r.refeicao.id)); return; }
+        if (falhaDeRede(r) && r.status !== 401) {
+          if (T.fila.adicionar('refeicao', corpo, id) >= 0) { location.replace(comDia('index.html') + (DIA === HOJE ? '?' : '&') + 'fila=' + encodeURIComponent(id)); return; }
+        }
+        T.tela.ocupado(botao, false);
+        if (recusa(r)) { $('ver-registrar').hidden = false; $('ver-confira').hidden = true; return; }
+        avisar(botao.id === 'salvar' ? 'salvar-erro' : 'registrar-erro', r.motivo === 'hora_invalida' ? 'Esse dia já passou do prazo: dá para registrar até 30 dias para trás.' : 'Não deu para salvar agora. A refeição continua aqui; tente de novo.');
+      });
+    }
+    $('salvar').addEventListener('click', function () {
+      if (this.hasAttribute('aria-busy') || !itensC3 || !itensC3.lista().length) return;
+      var tipo = tipoEscolhido();
+      gravar({ tipo: tipo, comida_em: quando(tipo), origem: 'busca', itens: itensC3.pedido() }, this, 'Salvando');
+    });
+
+    // Repetir uma recente: grava direto, com o "Desfazer" em Comida (arvore.md, C2).
+    function linhaRecente(rf) {
+      var b = el('button', 'linha'); b.type = 'button';
+      b.appendChild(icone('i-arrows-clockwise', 'linha__icone'));
+      var tx = el('span', 'linha__texto'); tx.appendChild(el('span', 'linha__titulo', rf.resumo ? juntar(String(rf.resumo).split(' · ').map(nomeCurto)).replace(/^./, function (c) { return c.toUpperCase(); }) : nomeTipo(rf.tipo)));
+      var sub = [nomeTipo(rf.tipo) + ' de ' + new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' }).format(new Date(rf.comida_em))];
+      if (tem(rf.kcal)) sub.push(inteiro(rf.kcal) + ' kcal');
+      tx.appendChild(el('span', 'linha__sub', sub.join(' · ')));
+      b.appendChild(tx); b.appendChild(icone('i-plus', 'linha__fim'));
+      b.setAttribute('aria-label', 'Repetir: ' + tx.firstChild.textContent);
+      b.addEventListener('click', function () {
+        if (b.getAttribute('aria-busy') === 'true') return;
+        b.setAttribute('aria-busy', 'true');
+        var tipo = tipoEscolhido(), corpo = { tipo: tipo, comida_em: quando(tipo), repetir_de: rf.id }, id = T.novoId();
+        corpo.id_local = id; avisar('registrar-erro', '');
+        T.chamar('refeicao', corpo).then(function (r) {
+          if (r.ok && r.refeicao && r.refeicao.id) { location.replace(comDia('index.html') + (DIA === HOJE ? '?' : '&') + 'salva=' + encodeURIComponent(r.refeicao.id)); return; }
+          if (falhaDeRede(r) && r.status !== 401 && T.fila.adicionar('refeicao', corpo, id) >= 0) { location.replace(comDia('index.html') + (DIA === HOJE ? '?' : '&') + 'fila=' + encodeURIComponent(id)); return; }
+          b.removeAttribute('aria-busy');
+          if (recusa(r)) return;
+          avisar('registrar-erro', 'Não deu para salvar agora. Tente de novo.');
+        });
+      });
+      return b;
+    }
+    function carregarAtalhos() {
+      $('carregando-recentes').hidden = false;
+      Promise.all([T.chamar('comida/recentes', {}), T.chamar('comida/buscar', { texto: '' })]).then(function (rs) {
+        $('carregando-recentes').hidden = true;
+        var rec = rs[0], freq = rs[1];
+        if (recusa(rec) || recusa(freq)) { $('acao').hidden = true; return; }
+        if (rec.ok && Array.isArray(rec.refeicoes)) {
+          var l = $('recentes'); l.textContent = '';
+          rec.refeicoes.forEach(function (rf) { l.appendChild(linhaRecente(rf)); });
+          l.hidden = !l.children.length; $('sem-recentes').hidden = !!l.children.length; $('bloco-recentes').hidden = false;
+        }
+        if (freq.ok && Array.isArray(freq.alimentos) && freq.alimentos.length) {
+          var f = $('frequentes'); f.textContent = '';
+          freq.alimentos.slice(0, 5).forEach(function (a) {
+            var b = el('button', 'linha'); b.type = 'button';
+            var tx = el('span', 'linha__texto'); tx.appendChild(el('span', 'linha__titulo', a.nome));
+            var m = a.medida || {}; tx.appendChild(el('span', 'linha__sub', porcaoTexto(m.quantidade, m.nome) + (tem(a.kcal) ? ' · ' + inteiro(a.kcal) + ' kcal' : '')));
+            b.appendChild(tx); b.appendChild(icone('i-plus', 'linha__fim')); b.setAttribute('aria-label', 'Escolher ' + a.nome);
+            b.addEventListener('click', function () { busca.escolherDireto(a); });
+            f.appendChild(b);
+          });
+          $('bloco-frequentes').hidden = false;
+        }
+        if (!rec.ok && !freq.ok) avisar('registrar-erro', falhaDeRede(rec) ? 'Sem internet agora. A busca e as recentes voltam quando a conexão voltar.' : 'Não deu para carregar as recentes agora.');
+      });
+    }
+    // O mais registrado vai para C3 como um resultado da busca.
+    busca.escolherDireto = function (a) {
+      var it = itemDaBusca(a);
+      if (!itensC3) itensC3 = Itens({ trocar: trocarItem, aoEsvaziar: function () { history.back(); } });
+      itensC3.por([it]); ver('C3', true);
+    };
+    estado('conteudo');
+    carregarAtalhos();
+  }
+
+  // =====================================================================================================
+  // Refeição (C6): ver, mudar e apagar, com o "Desfazer"
+  // =====================================================================================================
+  if (tela === 'C6') {
+    var idRef = new URLSearchParams(location.search).get('id') || '';
+    var itensC6 = null, refeicao = null, trocandoC6 = -1, apagando = null;
+    var COMO = { busca: 'pela busca', repetir: 'repetindo uma refeição', codigo: 'pelo código de barras', foto: 'pela foto', texto: 'pelo que você escreveu', voz: 'pela voz', conversa: 'pela conversa com a Dani' };
+    function verC6(qual) {
+      var busca = qual === 'busca';
+      $('ver-refeicao').hidden = busca; $('ver-busca').hidden = !busca;
+      $('salvar').hidden = busca || !!apagando; $('voltar-comida').hidden = busca || !apagando; $('buscar').hidden = !busca;
+      window.scrollTo(0, 0);
+    }
+    var buscaC6 = Busca(function (a) {
+      var it = itemDaBusca(a);
+      if (trocandoC6 >= 0) itensC6.trocarPor(trocandoC6, it); else itensC6.acrescentar(it);
+      trocandoC6 = -1; buscaC6.limpar(); history.back();
+    });
+    window.addEventListener('popstate', function () { fecharFolha(); if (!$('ver-busca').hidden) verC6('refeicao'); });
+    function abrirBusca(k) { trocandoC6 = k; history.pushState({ vista: 'busca' }, ''); verC6('busca'); buscaC6.campo.focus(); }
+    $('voltar-busca').addEventListener('click', function (e) { e.preventDefault(); history.back(); });
+    $('acrescentar').addEventListener('click', function () { abrirBusca(-1); });
+
+    function mostrarC6(rf) {
+      refeicao = rf;
+      var nome = nomeTipo(rf.tipo);
+      $('titulo').textContent = nome; document.title = nome + ' · Toada'; $('voltar-busca-nome').textContent = nome;
+      $('voltar').href = 'index.html' + (rf.dia && rf.dia !== HOJE ? '?dia=' + rf.dia : '');
+      $('voltar-comida').href = $('voltar').getAttribute('href');
+      $('como').textContent = 'Registrado às ' + hora(rf.comida_em) + ' ' + (COMO[rf.origem] || 'no Toada') + '. Mude a porção de cada item com o “−” e o “+”.';
+      if (!itensC6) itensC6 = Itens({ trocar: abrirBusca, manterUm: true });
+      itensC6.por((rf.itens || []).map(itemDoServidor));
+      estado('conteudo'); $('acao').hidden = false; verC6('refeicao');
+    }
+    function carregarC6() {
+      if (!/^[0-9a-f-]{36}$/i.test(idRef)) { vazio('refeicao_invalida'); return; }
+      estado('carregando'); $('acao').hidden = true;
+      T.chamar('refeicao/ver', { id: idRef }).then(function (r) {
+        if (r.ok && r.refeicao) { mostrarC6(r.refeicao); return; }
+        if (recusa(r)) return;
+        estado('falhou', falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.erro);
+      });
+    }
+    $('salvar').addEventListener('click', function () {
+      var b = this; if (b.hasAttribute('aria-busy') || !refeicao) return;
+      T.tela.ocupado(b, true, 'Salvando'); avisar('salvar-erro', '');
+      T.chamar('refeicao/mudar', { id: refeicao.id, itens: itensC6.pedido() }).then(function (r) {
+        if (r.ok) { location.href = $('voltar').getAttribute('href'); return; }
+        T.tela.ocupado(b, false);
+        if (recusa(r)) return;
+        // Mudar não entra na fila: sem internet, a tela diz e o botão tenta de novo (voz.md, 6.5).
+        avisar('salvar-erro', falhaDeRede(r) ? ERROS.sem_internet_acao : 'Não deu para salvar agora. As mudanças continuam aqui; tente de novo.');
+      });
+    });
+    // Apagar: no fim e separado, sem confirmação, com o "Desfazer" (arvore.md, C6). A cópia fica só na memória da tela.
+    $('apagar').addEventListener('click', function () {
+      var b = this; if (b.hasAttribute('aria-busy') || !refeicao) return;
+      T.tela.ocupado(b, true, 'Apagando'); avisar('salvar-erro', '');
+      T.chamar('refeicao/apagar', { id: refeicao.id }).then(function (r) {
+        T.tela.ocupado(b, false);
+        if (r.ok) {
+          apagando = r.desfazer || {};
+          $('conteudo').hidden = true; $('apagada').hidden = false; verC6('refeicao');
+          var podeDesfazer = Array.isArray(apagando.itens) && apagando.itens.length > 0;
+          recado(feito(refeicao.tipo, 'apagad'), podeDesfazer ? desfazerApagar : null);
+          return;
+        }
+        if (recusa(r)) return;
+        avisar('salvar-erro', falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.fazer);
+      });
+    });
+    function desfazerApagar() {
+      var corpo = { id_local: T.novoId(), tipo: apagando.tipo, comida_em: apagando.comida_em, origem: apagando.origem || 'busca', itens: apagando.itens };
+      T.chamar('refeicao', corpo).then(function (r) {
+        if (r.ok && r.refeicao && r.refeicao.id) { location.replace('refeicao.html?id=' + encodeURIComponent(r.refeicao.id)); return; }
+        recado(falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.desfazer, desfazerApagar);
+      });
+    }
+    if (aguardando()) { vazio('aguardando'); return; }
+    $('falhou').appendChild((function () { var b = el('button', 'botao botao--texto', 'Tentar de novo'); b.type = 'button'; b.addEventListener('click', carregarC6); return b; })());
+    carregarC6();
+  }
+
+  // =====================================================================================================
+  // Água e sal (C7)
+  // =====================================================================================================
+  if (tela === 'C7') {
+    var dadosAgua = null, corrigindo = null;
+    $('voltar').href = comDia('index.html');
+    function linhaRegistro(x) {
+      var b = el('button', 'linha'); b.type = 'button';
+      b.appendChild(icone('i-drop', 'linha__icone'));
+      var tx = el('span', 'linha__texto'), ti = el('span', 'linha__titulo');
+      ti.appendChild(el('span', 'num', inteiro(x.ml))); ti.appendChild(document.createTextNode(' ml'));
+      tx.appendChild(ti); tx.appendChild(el('span', 'linha__sub', hora(x.bebido_em) + (x.naFila ? ' · espera a conexão' : '')));
+      b.appendChild(tx);
+      if (x.naFila) b.setAttribute('aria-disabled', 'true');
+      else {
+        b.appendChild(icone('i-pencil-simple', 'linha__fim'));
+        b.setAttribute('aria-label', 'Corrigir: ' + inteiro(x.ml) + ' ml às ' + hora(x.bebido_em));
+        b.addEventListener('click', function () { abrirCorrigir(x); });
+      }
+      return b;
+    }
+    var filaLocal = [];   // o que entrou na fila nesta tela, para a soma da tela (some quando sobe)
+    function mostrarC7(r) {
+      dadosAgua = r;
+      var hoje = DIA === HOJE, ml = Number(r.ml) || 0;
+      filaLocal.forEach(function (f) { ml += f.ml; });
+      $('t-agua').textContent = hoje ? 'Água de hoje' : 'Água';
+      $('t-reg').textContent = hoje ? 'Registros de hoje' : 'Registros';
+      $('t-sal').textContent = hoje ? 'Sal de hoje' : 'Sal';
+      var mt = $('meta-agua'); mt.textContent = '';
+      if (tem(r.meta_l)) mt.appendChild(linhaMeta('Água', fmt(1, 2)(ml / 1000), fmt(1, 1)(r.meta_l), 'L', ml / 10 / Number(r.meta_l), hoje ? '../pq.html?numero=agua&de=agua' : null));
+      else mt.appendChild(linhaMeta('Água', ml < 1000 ? inteiro(ml) : fmt(1, 1)(ml / 1000), null, ml < 1000 ? 'ml' : 'L', null, null));
+      $('sem-meta').hidden = r.sem_meta !== 'doenca_renal';
+      $('lista-porque').hidden = !hoje || !tem(r.meta_l);
+      var reg = $('registros'); reg.textContent = '';
+      (r.registros || []).concat(filaLocal).forEach(function (x) { reg.appendChild(linhaRegistro(x)); });
+      reg.hidden = !reg.children.length; $('sem-registros').hidden = !!reg.children.length;
+      // O sal pela lupa, pelo nome e quantas vezes; nunca o número de mg fora do Modo profissional (DEC-064).
+      var sal = $('sal'); sal.textContent = '';
+      ((r.sal || {}).lupa || []).forEach(function (s) {
+        var d = el('div', 'linha'); d.appendChild(icone('i-warning', 'linha__icone'));
+        var tx = el('span', 'linha__texto'); tx.appendChild(el('span', 'linha__titulo', s.nome));
+        tx.appendChild(el('span', 'linha__sub', 'Alto em sódio na lupa · ' + (Number(s.vezes) === 1 ? '1 vez' : inteiro(s.vezes) + ' vezes')));
+        d.appendChild(tx); sal.appendChild(d);
+      });
+      sal.hidden = !sal.children.length; $('sal-nenhum').hidden = !!sal.children.length;
+      var rec = Number(r.recipiente_ml) || 250;
+      $('mais-agua').querySelector('[data-rotulo]').textContent = '+ água (' + agua(rec) + ')'; delete $('mais-agua').dataset.texto;
+      estado('conteudo'); $('acao').hidden = !podeRegistrarNoDia; $('mais-agua').hidden = false; $('tentar').hidden = true;
+      $('outra').hidden = !podeRegistrarNoDia;
+    }
+    function carregarC7() {
+      estado('carregando'); $('acao').hidden = true;
+      T.chamar('agua/dia', { dia: DIA === HOJE ? '' : DIA }).then(function (r) {
+        if (r.ok && Array.isArray(r.registros)) { mostrarC7(r); return; }
+        if (recusa(r)) return;
+        estado('falhou', falhaDeRede(r) ? ERROS.sem_internet : ERROS.erro);
+        $('acao').hidden = false; $('mais-agua').hidden = true; $('tentar').hidden = false;
+      });
+    }
+    var bebidoEm = function () { return DIA === HOJE ? new Date().toISOString() : DIA + 'T12:00:00-03:00'; };
+    // "+ água" e "Outra quantidade": grava e mostra o "Desfazer"; sem internet, entra na fila com o id_local.
+    function registrarAgua(ml, botao, depois) {
+      if (botao.hasAttribute('aria-busy') || !dadosAgua) return;
+      var corpo = { ml: ml, bebido_em: bebidoEm() }, id = T.novoId();
+      corpo.id_local = id;
+      T.tela.ocupado(botao, true, 'Registrando'); avisar('agua-erro', '');
+      var antes = (dadosAgua.registros || []).map(function (x) { return x.id; });
+      T.chamar('agua', corpo).then(function (r) {
+        T.tela.ocupado(botao, false);
+        if (r.ok && Array.isArray(r.registros)) {
+          var novo = r.registros.filter(function (x) { return antes.indexOf(x.id) < 0; })[0];
+          mostrarC7(r); if (depois) depois();
+          recado(agua(novo ? novo.ml : ml) + ' de água.', novo ? function () { apagarAgua(novo.id, true); } : null);
+          return;
+        }
+        if (falhaDeRede(r) && r.status !== 401 && T.fila.adicionar('agua', corpo, id) >= 0) {
+          var f = { ml: ml, bebido_em: corpo.bebido_em, naFila: true, idFila: id };
+          filaLocal.push(f); mostrarC7(dadosAgua); if (depois) depois();
+          recado('Sem internet agora. A água fica guardada aqui e sobe quando a conexão voltar.', function () {
+            T.fila.tirar(id); filaLocal.splice(filaLocal.indexOf(f), 1); mostrarC7(dadosAgua); tirarRecado();
+          });
+          return;
+        }
+        if (recusa(r)) return;
+        avisar('agua-erro', r.motivo === 'quantidade_invalida' ? 'Escreva de 10 a 2.000 ml.' : 'Não deu para registrar agora. Tente de novo.');
+      });
+    }
+    $('mais-agua').addEventListener('click', function () { registrarAgua(Number(dadosAgua && dadosAgua.recipiente_ml) || 250, this); });
+    var mlValido = function (campo) {
+      var v = Number(String(campo.value).replace(/\./g, '').trim());
+      if (!campo.value.trim() || !isFinite(v) || v < 10 || v > 2000) { T.tela.mostrarErro(campo, 'Escreva de 10 a 2.000 ml.'); campo.focus(); return null; }
+      return Math.round(v);
+    };
+    $('outra').addEventListener('click', function () {
+      var ab = this.getAttribute('aria-expanded') === 'true';
+      this.setAttribute('aria-expanded', String(!ab)); $('form-outra').hidden = ab; if (!ab) $('outra-ml').focus();
+    });
+    $('outra-ml').addEventListener('input', function () { T.tela.limparErro(this); });
+    $('form-outra').addEventListener('submit', function (e) {
+      e.preventDefault(); var v = mlValido($('outra-ml')); if (v === null) return;
+      registrarAgua(v, $('outra-registrar'), function () { $('outra-ml').value = ''; $('form-outra').hidden = true; $('outra').setAttribute('aria-expanded', 'false'); });
+    });
+    // Corrigir e apagar um registro (a folha). Não entram na fila: sem internet, a folha diz.
+    function abrirCorrigir(x) {
+      corrigindo = x; $('corrigir-ml').value = String(x.ml); T.tela.limparErro($('corrigir-ml'));
+      $('folha-agua-titulo').textContent = 'Corrigir o registro das ' + hora(x.bebido_em);
+      abrirFolha('folha-agua', $('corrigir-ml'));
+    }
+    $('corrigir-ml').addEventListener('input', function () { T.tela.limparErro(this); });
+    $('corrigir-fechar').addEventListener('click', fecharFolha);
+    $('folha-agua').addEventListener('click', function (e) { if (e.target === this) fecharFolha(); });
+    $('form-corrigir').addEventListener('submit', function (e) {
+      e.preventDefault(); var b = $('corrigir-salvar'); if (b.hasAttribute('aria-busy') || !corrigindo) return;
+      var v = mlValido($('corrigir-ml')); if (v === null) return;
+      T.tela.ocupado(b, true, 'Salvando');
+      T.chamar('agua/mudar', { id: corrigindo.id, ml: v }).then(function (r) {
+        T.tela.ocupado(b, false);
+        if (r.ok && Array.isArray(r.registros)) { fecharFolha(); mostrarC7(r); recado('Registro corrigido: ' + agua(v) + '.', null); return; }
+        if (recusa(r)) { fecharFolha(); return; }
+        T.tela.mostrarErro($('corrigir-ml'), falhaDeRede(r) ? ERROS.sem_internet_acao : 'Não deu para salvar agora. Tente de novo.');
+      });
+    });
+    function apagarAgua(id, doRecado) {
+      var b = $('corrigir-apagar');
+      if (!doRecado) T.tela.ocupado(b, true, 'Apagando');
+      T.chamar('agua/apagar', { id: id }).then(function (r) {
+        if (!doRecado) T.tela.ocupado(b, false);
+        if (r.ok && Array.isArray(r.registros)) {
+          fecharFolha(); mostrarC7(r);
+          if (doRecado) { tirarRecado(); return; }
+          var copia = r.desfazer;
+          recado('Registro apagado.', copia ? function () {
+            var corpo = { id_local: T.novoId(), ml: copia.ml, bebido_em: copia.bebido_em };
+            T.chamar('agua', corpo).then(function (x) {
+              if (x.ok && Array.isArray(x.registros)) { mostrarC7(x); tirarRecado(); return; }
+              recado(falhaDeRede(x) ? ERROS.sem_internet_acao : ERROS.desfazer, null);
+            });
+          } : null);
+          return;
+        }
+        if (recusa(r)) { fecharFolha(); return; }
+        if (doRecado) { recado(falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.desfazer, function () { apagarAgua(id, true); }); return; }
+        T.tela.mostrarErro($('corrigir-ml'), falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.fazer);
+      });
+    }
+    $('corrigir-apagar').addEventListener('click', function () { if (corrigindo && !this.hasAttribute('aria-busy')) apagarAgua(corrigindo.id, false); });
+    if (aguardando()) { vazio('aguardando'); return; }
+    $('tentar').addEventListener('click', carregarC7);
+    carregarC7();
+  }
+
+  // =====================================================================================================
+  // Preferências de comida (V4)
+  // =====================================================================================================
+  if (tela === 'V4') {
+    var escolhasGuardadas = [];
+    var ESCOLHAS = ['vegetariano', 'vegano', 'sem_carne_vermelha'];
+    function marcaExtra(valor) {
+      // Uma restrição que veio de outro lugar (a conversa, depois) fica na tela, marcada, para não sumir ao salvar.
+      var l = el('label', 'opcao'), i = el('input'); i.type = 'checkbox'; i.name = 'rest'; i.value = valor;
+      l.appendChild(i); l.appendChild(document.createTextNode(' ' + valor.charAt(0).toUpperCase() + valor.slice(1))); $('restricoes').appendChild(l); return i;
+    }
+    function mostrarV4(r) {
+      var rest = (r.restricoes || []).map(function (x) { return String(x); });
+      rest.forEach(function (x) {
+        var i = document.querySelector('input[name="rest"][value="' + CSS.escape(x.toLowerCase()) + '"]') || marcaExtra(x);
+        i.checked = true;
+      });
+      var esc = r.escolhas_alimentares || [];
+      escolhasGuardadas = esc.filter(function (x) { return ESCOLHAS.indexOf(x) < 0; });
+      var e1 = esc.filter(function (x) { return ESCOLHAS.indexOf(x) >= 0; })[0] || '';
+      document.querySelector('input[name="esc"][value="' + e1 + '"]').checked = true;
+      $('naogosta').value = (r.nao_gosta || []).join(', ');
+      $('copo').value = tem(r.recipiente_ml) ? String(r.recipiente_ml) : '';
+      estado('conteudo'); $('acao').hidden = false;
+    }
+    function carregarV4() {
+      estado('carregando'); $('acao').hidden = true;
+      T.chamar('comida/preferencias', {}).then(function (r) {
+        if (r.ok) { mostrarV4(r); return; }
+        if (recusa(r)) return;
+        estado('falhou', falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.erro);
+      });
+    }
+    ['naogosta', 'copo'].forEach(function (id) { $(id).addEventListener('input', function () { T.tela.limparErro(this); $('salvo').hidden = true; }); });
+    $('form-preferencias').addEventListener('change', function () { $('salvo').hidden = true; });
+    $('form-preferencias').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var b = $('salvar'); if (b.hasAttribute('aria-busy')) return;
+      avisar('salvar-erro', ''); $('salvo').hidden = true;
+      var nao = $('naogosta').value.split(',').map(function (x) { return x.trim().replace(/\s+/g, ' '); }).filter(Boolean);
+      if (nao.length > 30) { T.tela.mostrarErro($('naogosta'), 'Até 30 itens, separados por vírgula.'); $('naogosta').focus(); return; }
+      if (nao.some(function (x) { return x.length > 60; })) { T.tela.mostrarErro($('naogosta'), 'Cada item com até 60 letras.'); $('naogosta').focus(); return; }
+      var copo = $('copo').value.replace(/\./g, '').trim(), ml = null;
+      if (copo) {
+        ml = Number(copo);
+        if (!isFinite(ml) || ml < 50 || ml > 2000) { T.tela.mostrarErro($('copo'), 'Escreva de 50 a 2.000 ml, ou deixe vazio para 250 ml.'); $('copo').focus(); return; }
+        ml = Math.round(ml);
+      }
+      var esc = (document.querySelector('input[name="esc"]:checked') || {}).value || '';
+      var dados = {
+        restricoes: [].map.call(document.querySelectorAll('input[name="rest"]:checked'), function (i) { return i.value; }),
+        escolhas_alimentares: (esc ? [esc] : []).concat(escolhasGuardadas),
+        nao_gosta: nao, recipiente_ml: ml,
+      };
+      T.tela.ocupado(b, true, 'Salvando');
+      T.chamar('comida/preferencias/salvar', dados).then(function (r) {
+        T.tela.ocupado(b, false);
+        if (r.ok) { $('salvo').hidden = false; return; }
+        if (recusa(r)) return;
+        avisar('salvar-erro', falhaDeRede(r) ? ERROS.sem_internet_acao : r.motivo === 'recipiente_invalido' ? 'Escreva de 50 a 2.000 ml, ou deixe vazio para 250 ml.'
+          : r.motivo === 'nao_gosta_invalido' ? 'Até 30 itens em "Não gosta de", com até 60 letras cada.' : 'Não deu para salvar agora. Tente de novo.');
+      });
+    });
+    if (aguardando()) { vazio('aguardando'); return; }
+    $('falhou').appendChild((function () { var b = el('button', 'botao botao--texto', 'Tentar de novo'); b.type = 'button'; b.addEventListener('click', carregarV4); return b; })());
+    carregarV4();
+  }
+})();

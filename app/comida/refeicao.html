@@ -1,0 +1,69 @@
+<!doctype html>
+<html data-tela="C6" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Refeição · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo" id="ver-refeicao">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span id="voltar-nome">Comida</span></a><span class="cabecalho__titulo" id="titulo">Refeição</span></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <p class="texto-2" id="como"></p>
+    <section class="bloco" aria-labelledby="t-itens"><h2 class="bloco__titulo" id="t-itens">Itens</h2><div class="itens" id="itens"></div><div class="acoes"><button class="botao botao--texto" type="button" id="acrescentar"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-plus"/></svg>Acrescentar item</button></div></section>
+    <section class="bloco" aria-labelledby="t-total" id="bloco-total" hidden><h2 class="bloco__titulo" id="t-total">Total</h2><p><button class="aprox" type="button" aria-expanded="false" aria-controls="faixa" id="total-kcal"><span class="num" id="total-kcal-num"></span> kcal <svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg></button><span id="total-prot"></span></p>
+      <span class="aprox__faixa" id="faixa" hidden></span>
+      <p class="texto-2" id="total-confianca"></p></section>
+    <div class="aviso aviso--risco" id="salvar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <div class="perigo"><button class="botao botao--perigo" type="button" id="apagar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-trash"/></svg><span data-rotulo>Apagar refeição</span></button></div>
+    </div>
+    <div class="vazio" id="apagada" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-trash"/></svg><p class="vazio__titulo">Refeição apagada</p><p>Ela saiu do seu dia. Para voltar com ela, toque em “Desfazer”.</p></div>
+  </div>
+  <div class="tela__conteudo" id="ver-busca" hidden>
+    <header class="cabecalho"><a class="voltar" href="#" id="voltar-busca"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span id="voltar-busca-nome">Refeição</span></a><span class="cabecalho__titulo">Buscar alimento</span></header>
+    <form class="campo" id="form-busca" role="search" novalidate><label class="campo__rotulo" for="busca">O que você comeu?</label><input class="campo__entrada" id="busca" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" aria-describedby="busca-erro">
+      <span class="campo__erro" id="busca-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></form>
+    <div class="bloco" id="buscando" aria-busy="true" aria-label="Buscando" hidden><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="lista" id="resultados" hidden></div>
+    <div class="vazio" id="busca-vazia" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-magnifying-glass"/></svg><p class="vazio__titulo" id="busca-vazia-titulo"></p><p>Tente uma palavra só, como “arroz”.</p></div>
+    <p class="texto-2" id="off" hidden>Dados de produtos: © Open Food Facts contributors.</p>
+    <div class="aviso aviso--atencao" id="busca-falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+  </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <button class="botao botao--principal" type="button" id="salvar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Salvar</span></button>
+    <a class="botao botao--principal" id="voltar-comida" href="index.html" hidden>Voltar para Comida</a>
+    <button class="botao botao--principal" type="submit" form="form-busca" id="buscar" hidden>Buscar alimento</button>
+  </div>
+  <div class="recado recado--fixo" id="recado" role="status" hidden><span data-texto></span><button class="botao botao--texto" type="button" id="desfazer">Desfazer</button></div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+  <div class="veu" id="folha-item" hidden><div class="folha" role="dialog" aria-modal="true" aria-labelledby="folha-titulo">
+    <p class="bloco__titulo" id="folha-titulo"></p>
+    <div class="campo" id="folha-medida-campo"><label class="campo__rotulo" for="folha-medida">Medida</label><select class="campo__entrada" id="folha-medida"></select></div>
+    <button class="botao botao--contorno" type="button" id="folha-trocar"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-arrows-clockwise"/></svg>Trocar por outro alimento</button>
+    <button class="botao botao--contorno" type="button" id="folha-tirar"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-x"/></svg>Tirar da refeição</button>
+    <p class="texto-2" id="folha-ultimo" hidden>Para tirar tudo, use “Apagar refeição”.</p>
+    <button class="botao botao--texto" type="button" id="folha-fechar">Fechar</button>
+  </div></div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="comida.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>
