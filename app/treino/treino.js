@@ -722,11 +722,14 @@
       estado('conteudo'); $('acao').hidden = false;
     }
     function responder(aceita) {
-      var b = $('leve-aplicar'); if (aceita) T.tela.ocupado(b, true, 'Aplicando...');
+      var b = $('leve-aplicar'), n = $('leve-agora-nao');
+      if (b.disabled || n.disabled) return;
+      if (aceita) T.tela.ocupado(b, true, 'Aplicando...'); else b.disabled = true; n.disabled = true;
       T.chamar('treino/ciclo/semana-leve', { aceita: aceita }).then(function (r) {
-        if (aceita) T.tela.ocupado(b, false);
+        T.tela.ocupado(b, false); n.disabled = false;
         if (r.ok && r.ciclo) { mostrarT10(r); recado(aceita ? 'A semana que vem fica leve.' : 'Combinado: a semana segue normal.'); return; }
-        recado(falhaDeRede(r) ? ERROS.sem_internet : 'Não deu para responder agora.');
+        if (falhaDeRede(r)) { recado(ERROS.sem_internet); return; }
+        carregarT10(); recado(r.motivo === 'sem_proposta' ? 'A proposta já não vale: a semana mudou.' : 'Não deu para responder agora.');
       });
     }
     $('leve-aplicar').addEventListener('click', function () { responder(true); });
@@ -746,6 +749,7 @@
   var NIVEIS = { comecando: 'começando', voltando: 'voltando', ja_treina: 'já treina' };
   function textoTeste(res) {
     var km = kg(res.distancia_m / 1000) + ' km em 12 minutos. ';
+    if (!res.nivel) return km;
     return km + (res.nivel_antes && res.nivel_antes !== res.nivel ? 'O seu plano de corrida passa para o nível “' + NIVEIS[res.nivel] + '”.' : 'O seu plano de corrida continua no nível “' + NIVEIS[res.nivel] + '”.');
   }
   if (tela === 'T-teste') {
@@ -760,7 +764,9 @@
       });
     }
     $('recusar').addEventListener('click', function () {
+      var bt = $('recusar'); if (bt.disabled) return; bt.disabled = true;
       T.chamar('treino/teste-campo/responder', { aceita: false }).then(function (r) {
+        bt.disabled = false;
         if (r.ok) { carregarTeste(); return; }
         recado(falhaDeRede(r) ? ERROS.sem_internet : 'Não deu para responder agora.');
       });
@@ -769,7 +775,21 @@
     carregarTeste();
   }
   if (tela === 'T-teste-resultado') {
-    estado('conteudo'); $('acao').hidden = false;
+    var mostrarFeito = function (res) {
+      $('form-teste').hidden = true; $('salvar').hidden = true; $('voltar-treino').hidden = false;
+      $('pronto-texto').textContent = textoTeste(res); $('pronto').hidden = false;
+    };
+    var carregarResultado = function () {
+      estado('carregando'); $('acao').hidden = true;
+      T.chamar('treino/teste-campo', {}).then(function (r) {
+        if (!(r.ok && r.estado)) { if (!recusa(r)) falhou(r); return; }
+        if (r.estado === 'recusado') { $('vazio-titulo').textContent = 'Sem teste de campo'; $('vazio-texto').textContent = 'Você preferiu não fazer. O plano segue pelas suas respostas do começo.'; estado('vazio'); return; }
+        if (r.estado === 'feito' && r.resultado) mostrarFeito(r.resultado);
+        estado('conteudo'); $('acao').hidden = false;
+      });
+    };
+    $('tentar').addEventListener('click', carregarResultado);
+    carregarResultado();
     $('form-teste').addEventListener('submit', function (e) {
       e.preventDefault();
       var v = $('dist').value.trim().replace(/\s/g, '').replace(',', '.'), km = Number(v);
@@ -779,12 +799,10 @@
       var b = $('salvar'); T.tela.ocupado(b, true, 'Salvando...');
       T.chamar('treino/teste-campo/resultado', { distancia_km: km, caminhou: document.querySelector('input[name="cam"]:checked').value === 'sim' }).then(function (r) {
         T.tela.ocupado(b, false);
-        if (r.ok) {
-          $('form-teste').hidden = true; $('salvar').hidden = true; $('voltar-treino').hidden = false;
-          $('pronto-texto').textContent = textoTeste(r); $('pronto').hidden = false; $('pronto').focus();
-          return;
-        }
+        if (r.ok) { mostrarFeito(r); $('pronto').focus(); return; }
         if (r.motivo === 'ja_feito') { erro('O teste já foi registrado. Ele é uma vez só.'); return; }
+        if (r.motivo === 'recusado') { erro('Você preferiu não fazer o teste. Ele não volta a ser oferecido.'); return; }
+        if (r.motivo === 'distancia_fora' || r.motivo === 'dado_invalido') { erro('Escreva a distância em km, de 0,2 a 5 (por exemplo, 1,9).'); return; }
         if (r.motivo === 'teste_nao_cabe') { erro(VAZIOS.teste_nao_cabe[1]); return; }
         erro(falhaDeRede(r) ? ERROS.sem_internet : 'Não deu para salvar agora. Tente de novo.');
       });
