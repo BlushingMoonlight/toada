@@ -27,6 +27,7 @@
     polar_fora: 'A Polar não respondeu agora. Tente de novo em alguns minutos.',
     recusou: 'A Polar não foi conectada. Quando quiser, é só conectar de novo.',
     erro: 'Não deu para fazer isso agora. Tente de novo.',
+    aguardando_responsavel: 'A Polar pode ser conectada quando o seu responsável confirmar a sua conta.',
   };
   var erroDe = function (motivo) {
     if (motivo === 'sem_consentimento' && (T.sessao() || {}).faixa_etaria === '14-17') motivo = 'sem_consentimento_14';
@@ -41,7 +42,7 @@
   function recado(texto) {
     var r = $('recado'); if (!r) return;
     r.querySelector('[data-texto]').textContent = texto; r.hidden = false;
-    setTimeout(function () { r.hidden = true; }, 6000);
+    setTimeout(function () { r.hidden = true; }, 10000);
   }
   // Datas sempre no horário de Brasília.
   var data = function (iso) { return iso ? new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(new Date(iso)) : '—'; };
@@ -65,6 +66,7 @@
   if (tela === 'V9') {
     var sub = $('polar-sub'), linha = $('linha-polar'), acao = $('acao'), botao = $('acao-botao');
     var mostrar = function (r) {
+      $('lista').removeAttribute('aria-busy');
       // 404: o workflow 43 ainda não está ligado (a credencial da Polar não existe): "Em breve", sem erro.
       if (!r.ok && r.status !== 404) { sub.textContent = 'Não deu para carregar'; avisar(erroDe(r.motivo)); return; }
       var p = r.ok ? polarDe(r) : null;
@@ -72,6 +74,13 @@
         sub.textContent = 'Em breve';
         linha.removeAttribute('href');
         acao.hidden = true; return;
+      }
+      // O que impede conectar agora (DEC-304 do toada-sistema): o motivo aparece ao abrir, não só depois do "Autorizo".
+      if (p.estado !== 'conectada' && p.impedimento) {
+        sub.textContent = 'Não conectada';
+        linha.removeAttribute('href'); acao.hidden = true;
+        avisar(erroDe(p.impedimento), 'Ainda não dá para conectar');
+        return;
       }
       if (p.estado === 'conectada') {
         sub.textContent = 'Conectada · última vez ' + dataHora(p.ultima_sincronizacao_em);
@@ -111,6 +120,7 @@
   // ---------- Conectar a Polar (V9a) ----------
   if (tela === 'V9a') {
     var autorizo = $('autorizo');
+    if ((T.sessao() || {}).faixa_etaria === '14-17') $('so-14').hidden = false;
     // Voltou da Polar pelo "voltar" do navegador (a página vem da memória): o botão solta.
     window.addEventListener('pageshow', function (e) { if (e.persisted) T.tela.ocupado(autorizo, false); });
     autorizo.addEventListener('click', function () {
