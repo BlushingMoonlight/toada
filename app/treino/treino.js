@@ -466,7 +466,7 @@
           var b = el('button', 'linha'); b.type = 'button'; b.appendChild(el('span', 'linha__texto')).appendChild(el('span', 'linha__titulo', t.nome));
           b.addEventListener('click', function () {
             x.trocado_de = x.trocado_de || x.exercicio_id; x.exercicio_id = t.exercicio_id; x.nome = t.nome; x.ultima = []; x.carga_kg = null;
-            // O servidor manda, com cada troca, se tem carga, se é por halter e a região que carrega (sql/046).
+            // O servidor manda, com cada troca, se tem carga, se é por halter e a região que carrega (sql/038).
             ['tem_carga', 'por_halter', 'regiao_carga'].forEach(function (k) { if (k in t) x[k] = t[k]; });
             guardar(g); fecharFolha(); mostrarT3();
           });
