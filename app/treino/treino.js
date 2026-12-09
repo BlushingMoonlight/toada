@@ -481,10 +481,16 @@
     // "Senti dor" (DEC-234): onde e como; o servidor responde com o texto fixo.
     $('dor').addEventListener('click', function () {
       document.querySelectorAll('#folha-dor input').forEach(function (i) { i.checked = false; });
-      $('dor-erro').hidden = true; abrirFolha('folha-dor');
+      $('dor-erro').hidden = true; $('dor-parte').hidden = true; abrirFolha('folha-dor');
     });
+    // Na articulação, em "Outro lugar", a região vem numa lista curta antes da 7.3 (DEC-238).
+    function precisaParte() {
+      var o = document.querySelector('input[name="onde"]:checked'), c = document.querySelector('input[name="como-dor"]:checked');
+      return !!(o && c && o.value === 'outro' && c.value === 'articulacao');
+    }
+    $('form-dor').addEventListener('change', function () { $('dor-parte').hidden = !precisaParte(); });
     var ALERTA_PEITO = 'Os treinos ficam pausados até você passar por um médico. Comida e água continuam normais. Se tiver dor ou aperto no peito, falta de ar forte ou se desmaiou, ligue agora para o SAMU, 192.';
-    var REGIAO = { ombro: 'ombro', joelho: 'joelho', costas: 'lombar', outro: 'outra' };
+    var REGIAO = { ombro: 'ombro', joelho: 'joelho', costas: 'lombar', punho: 'punho', cotovelo: 'cotovelo', quadril: 'quadril', tornozelo: 'tornozelo', outro: 'outra' };
     function mostrarPeito(texto) {
       $('dor-titulo').textContent = 'Pare o treino agora';
       $('dor-texto').textContent = texto || ALERTA_PEITO;
@@ -496,7 +502,9 @@
       var onde = document.querySelector('input[name="onde"]:checked'), como = document.querySelector('input[name="como-dor"]:checked');
       // No peito, o "Onde?" não é preciso: o alerta não pode esperar por ele.
       if (!como || (!onde && como.value !== 'peito')) { $('dor-erro').hidden = false; $('dor-erro').querySelector('[data-texto]').textContent = 'Escolha onde e como é a dor.'; return; }
-      var corpo = { sessao: s.id_local, exercicio_id: posicao.ex.exercicio_id, onde: onde ? onde.value : 'outro', como: como.value };
+      var parte = document.querySelector('input[name="parte"]:checked');
+      if (como.value !== 'peito' && precisaParte() && !parte) { $('dor-erro').hidden = false; $('dor-erro').querySelector('[data-texto]').textContent = 'Escolha em qual parte é a dor.'; return; }
+      var corpo = { sessao: s.id_local, exercicio_id: posicao.ex.exercicio_id, onde: precisaParte() ? parte.value : (onde ? onde.value : 'outro'), como: como.value };
       if (corpo.como === 'peito') {
         // A dor no peito: o alerta com o 192 aparece na hora, sem esperar o servidor; o treino sai do aparelho e nenhum
         // novo começa aqui até a dor subir. Qualquer falha põe a dor na fila (o alerta abre quando ela subir).
