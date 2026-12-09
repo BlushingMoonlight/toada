@@ -18,7 +18,8 @@
   // v3: a autorização de saúde sem a Dani, que passa a ter a caixa própria (DEC-168 e DEC-179 do toada-sistema).
   var VERSAO = 'responsavel-v3-rascunho';
   // A versão do texto da IA fora do Brasil do responsável (a caixa própria de R1 e de R3; DEC-167, DEC-179).
-  var VERSAO_IA = 'ia-fora-resp-v1-rascunho';
+  // v2: o texto diz Anthropic (DEC-186 do toada-sistema).
+  var VERSAO_IA = 'ia-fora-resp-v2-rascunho';
   function ler(chave, onde) { try { var v = onde.getItem(chave); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function gravar(chave, valor, onde) { try { if (valor === null) onde.removeItem(chave); else onde.setItem(chave, JSON.stringify(valor)); } catch (e) { /* sem armazenamento: vale só agora */ } }
   var sessao = function () { var s = ler(SESSAO, localStorage); return s && typeof s.token === 'string' ? s : null; };

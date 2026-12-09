@@ -19,7 +19,7 @@
   // Os textos (voz.md, 6.5 e 6.11). Um por tipo de consentimento; todos se retiram, inclusive o dos dados de saúde
   // (DEC-135), menos o dos relógios, que sai pelo "Desconectar" de Apps conectados (V9b).
   var TIPOS = {
-    saude: { titulo: 'Dados de saúde (essencial)', sub: 'Corpo, comida e treino para as metas e para a Dani (OpenAI, fora do Brasil)',
+    saude: { titulo: 'Dados de saúde (essencial)', sub: 'Corpo, comida e treino para as metas e para a Dani (Anthropic, fora do Brasil)',
       sem: 'Sem esta permissão, o Toada para de usar o seu corpo, a comida e o treino: sem metas e sem a Dani. O que está guardado continua até você apagar ou excluir a conta, e dá para dar a permissão de novo aqui.' },
     fotos: { titulo: 'Fotos das refeições à IA', sub: 'A foto é apagada depois da estimativa',
       sem: 'Sem esta permissão, as fotos das refeições deixam de ir à IA. Você continua registrando pela busca, pelo código de barras e escrevendo.' },
@@ -34,8 +34,8 @@
     relogio_polar: { titulo: 'Polar', sub: 'Desconecte em Apps conectados' },
     relogio_zepp: { titulo: 'Zepp', sub: 'Desconecte em Apps conectados' },
     // A IA fora do Brasil (o passo 3b, DEC-167, DEC-179): a autorização da própria pessoa, que ela dá e retira aqui.
-    ia_fora_do_brasil: { titulo: 'A IA fora do Brasil', sub: 'As mensagens à Dani e os dados que ela usa vão à OpenAI, nos Estados Unidos',
-      sem: 'Sem esta permissão, nada vai à OpenAI: a conversa com a Dani, a foto do prato e a leitura de exames e de bioimpedância ficam fechadas. Metas, treino e registros continuam, e dá para autorizar de novo aqui.' },
+    ia_fora_do_brasil: { titulo: 'A IA fora do Brasil', sub: 'As mensagens à Dani e os dados que ela usa vão à Anthropic, nos Estados Unidos',
+      sem: 'Sem esta permissão, nada vai à Anthropic: a conversa com a Dani, a foto do prato e a leitura de exames e de bioimpedância ficam fechadas. Metas, treino e registros continuam, e dá para autorizar de novo aqui.' },
   };
   var ERROS = {
     sem_internet: 'Sem internet agora. Confira a conexão e tente de novo.',
