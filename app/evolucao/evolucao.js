@@ -58,6 +58,7 @@
   var VAZIOS = {
     sem_consentimento: ['Sem a permissão dos dados de saúde', 'Sem ela, o Toada não guarda o seu peso nem as suas medidas. Dá para dar a permissão de novo em Privacidade e dados.', true],
     aguardando: ['Falta o seu responsável', 'A evolução abre quando o seu responsável confirmar o vínculo. Até lá, nada fica guardado, nem neste aparelho.'],
+    sem_altura: ['A altura ainda não está no Toada', 'Escreva a sua altura em Você › Corpo. Depois, o Toada lembra de medir de novo a cada 3 meses.'],
     so_18_ou_mais: ['As medidas do corpo são a partir dos 18 anos', 'Até lá, o Toada acompanha a sua altura, a cada 3 meses.'],
     so_18: ['A evolução do corpo é a partir dos 18 anos', 'Até lá, o Toada acompanha a sua altura e os seus treinos, sem peso nem medidas.'],
   };
@@ -106,7 +107,7 @@
     if (!iso) return 'A cada 3 meses';
     var d = String(iso).slice(0, 10).split('-'), h = HOJE.split('-');
     var meses = (Number(d[0]) - Number(h[0])) * 12 + Number(d[1]) - Number(h[1]);
-    if (iso.slice(0, 10) <= HOJE) return 'Já pode medir de novo';
+    if (iso.slice(0, 10) <= HOJE) return 'Já pode medir de novo, em Você › Corpo';
     return meses <= 0 ? 'A próxima medida este mês' : meses === 1 ? 'A próxima medida em 1 mês' : 'A próxima medida em ' + meses + ' meses';
   }
 
@@ -263,20 +264,23 @@
   var MEDIDAS = [['cintura', 'Cintura'], ['abdomen', 'Abdômen'], ['quadril', 'Quadril'], ['pescoco', 'Pescoço'], ['torax', 'Tórax'],
     ['braco_relaxado', 'Braço relaxado'], ['braco_contraido', 'Braço contraído'], ['antebraco', 'Antebraço'],
     ['coxa_proximal', 'Coxa proximal'], ['coxa_medial', 'Coxa medial'], ['panturrilha', 'Panturrilha']];
+  // As medidas a meio centímetro (pontos-e-guia.md; mudou.md): 79,5, 80.
+  var meioCm = function (n) { return umaCasa(Math.round(Number(n) * 2) / 2); };
   var nomeDe = function (t) { for (var i = 0; i < MEDIDAS.length; i++) if (MEDIDAS[i][0] === t) return MEDIDAS[i][1]; return t; };
   function linhaMedida(m) {
     var a = el('a', 'linha'); a.href = 'medidas-guia.html';
     var ic = document.createElementNS(SVG, 'svg'); ic.setAttribute('class', 'icone linha__icone'); ic.setAttribute('aria-hidden', 'true');
     var u = document.createElementNS(SVG, 'use'); u.setAttribute('href', '../../assets/icones/phosphor.svg#i-ruler'); ic.appendChild(u); a.appendChild(ic);
     var tx = el('span', 'linha__texto'), ti = el('span', 'linha__titulo'), sub = el('span', 'linha__sub');
-    var lado = m.lado ? ' (' + m.lado + ')' : '';
+    var lado = m.lado ? ', lado ' + m.lado : '';
     var ult = m.ultima, ultimas = m.ultimas || [];
-    if (ult && tem(ult.cm)) { ti.textContent = nomeDe(m.tipo) + lado + ': '; ti.appendChild(num(umaCasa(ult.cm))); ti.appendChild(document.createTextNode(' cm')); }
+    if (ult && tem(ult.cm)) { ti.textContent = nomeDe(m.tipo) + lado + ': '; ti.appendChild(num(meioCm(ult.cm))); ti.appendChild(document.createTextNode(' cm')); }
     else ti.textContent = nomeDe(m.tipo) + lado;
     var partes = [];
-    if (m.mudou) partes.push(m.mudou.mudou ? (m.mudou.sentido === 'caiu' ? 'caiu ' : 'subiu ') + umaCasa(Math.abs(m.mudou.cm)) + ' cm' : 'ficou igual');
-    if (ultimas.length >= 3) partes.push('as 3 últimas: ' + ultimas.map(function (x) { return umaCasa(x.cm); }).join(', ') + ' cm');
+    if (m.mudou) partes.push(m.mudou.mudou ? (m.mudou.sentido === 'caiu' ? 'caiu ' : 'subiu ') + meioCm(Math.abs(m.mudou.cm)) + ' cm' : 'ficou igual');
+    if (ultimas.length >= 3) partes.push('as 3 últimas: ' + ultimas.map(function (x) { return meioCm(x.cm); }).join(', ') + ' cm');
     else if (ult) partes.push('medida em ' + diaMes(diaLocal(ult.medido_em)));
+    else if (m.fechado) partes.push('Número fechado por agora');
     else partes.push('Ainda sem medida');
     sub.textContent = partes.join(' · ');
     tx.appendChild(ti); tx.appendChild(sub); a.appendChild(tx);
@@ -295,15 +299,20 @@
         $('altura-quando').textContent = r.altura.medida_em ? ' · medida em ' + textoDoDia(diaLocal(r.altura.medida_em)) : '';
         var p = textoProxima(r.altura.proxima);
         $('altura-texto').textContent = 'Na sua idade, o Toada acompanha só a altura, a cada 3 meses. ' + p.replace('A próxima medida', 'A próxima') + '.';
-      } else { vazio('so_18'); return; }
+      } else { vazio('sem_altura'); return; }
       estado('conteudo'); $('acao').hidden = true; return;
     }
     var nenhuma = !Number(r.registradas);
     $('m-vazio').hidden = !nenhuma; $('m-bloco').hidden = nenhuma;
     var lista = $('m-lista'); lista.textContent = '';
-    (r.medidas || []).forEach(function (m) { lista.appendChild(linhaMedida(m)); });
-    // Com o transtorno alimentar, só os números (mudou.md): a regra do "mudou" sai também.
-    $('m-regra').hidden = !!r.fechado_por_alerta;
+    // Com o transtorno alimentar, os números ficam fechados (pontos-e-guia.md; mudou.md): só os nomes, o motivo e o
+    // profissional. O servidor já não manda os números.
+    var fechado = !!r.fechado_por_alerta;
+    (r.medidas || []).forEach(function (m) { m.fechado = fechado; lista.appendChild(linhaMedida(m)); });
+    $('m-regra').hidden = fechado; $('m-fechado').hidden = !fechado;
+    $('m-guia-sub').textContent = 'Onde passar a fita, o lado ' + (r.lado || 'direito');
+    // A primeira vez passa antes pelo "Como medir" (arvore.md, E6).
+    $('registrar').href = nenhuma ? 'medidas-guia.html?depois=registrar' : 'medidas-registrar.html';
     estado('conteudo'); acao('registrar');
   }
   if (tela === 'E6' && pagina === 'medidas.html') carregar('medidas/ver', mostrarMedidas);
@@ -363,6 +372,10 @@
   }
 
   if (tela === 'E6' && pagina === 'medidas-guia.html') {
+    // Vindo de "Registrar medidas" (a primeira vez) ou de "Acompanhar outra medida", o "Entendi" segue para o Registrar.
+    var depois = new URLSearchParams(location.search).get('depois');
+    if (depois === 'registrar') $('entendi').href = 'medidas-registrar.html';
+    if (depois === 'todas') $('entendi').href = 'medidas-registrar.html?todas=1';
     $('carregando').hidden = true; estado('conteudo'); $('acao').hidden = false;
   }
 
