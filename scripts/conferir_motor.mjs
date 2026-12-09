@@ -34,7 +34,12 @@ const conta = (entrada) => { const m = Motor.metas(entrada, agora); return { ...
 // A borda: a data de nascimento sai da data fixa em Brasília (a mesma do motor), menos os anos e os dias do caso
 // (dias negativos: depois), como o testar_metas.mjs faz com a data do dia.
 const hoje = new Date(agora.getTime() - 3 * 3600 * 1000);
-const nascimento = ({ anos, dias }) => new Date(Date.UTC(hoje.getUTCFullYear() - anos, hoje.getUTCMonth(), hoje.getUTCDate() - dias)).toISOString().slice(0, 10);
+// No 29 de fevereiro, o ano do nascimento pode não ter o dia: vale o 28 (o dia não pode passar para março).
+const nascimento = ({ anos, dias }) => {
+  const a = hoje.getUTCFullYear() - anos, m = hoje.getUTCMonth();
+  const d = Math.min(hoje.getUTCDate(), new Date(Date.UTC(a, m + 1, 0)).getUTCDate());
+  return new Date(Date.UTC(a, m, d - dias)).toISOString().slice(0, 10);
+};
 const bordas = (base.bordas || []).map((b) => ({ ref: b, cenario: b.borda, titulo: b.titulo, entrada: { ...b.entrada, data_nascimento: nascimento(b.idade) } }));
 const todos = [...base.cenarios.map((c) => ({ ref: c, cenario: c.cenario, titulo: c.titulo, entrada: c.entrada })), ...bordas];
 
