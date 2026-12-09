@@ -1,7 +1,7 @@
-# Toada (DEC-151, DEC-154, DEC-155).
+# Toada (DEC-151, DEC-154, DEC-155, DEC-203).
 # Sem domínio próprio, este arquivo não vale: os robôs só leem o robots.txt da raiz do endereço, e o site fica em
-# blushingmoonlight.github.io/toada/. Até o domínio, valem a meta robots de cada página e o sitemap.xml entregue pelo
-# Search Console. Ele fica pronto para o dia do domínio, com os caminhos já na raiz dele.
+# blushingmoonlight.github.io/toada/, de vez. Valem a meta robots de cada página e o sitemap.xml entregue pelo
+# Search Console. Ele fica só como registro do que o site libera e barra.
 # Os buscadores, as buscas dos assistentes de IA, os pedidos da pessoa e os robôs de treino: liberados (DEC-155).
 
 User-agent: Googlebot
