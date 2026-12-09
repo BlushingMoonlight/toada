@@ -494,7 +494,14 @@
         if (r.ok) { leitura = null; conferidos = {}; location.href = 'medidas.html'; return; }
         T.tela.ocupado(botao, false);
         if (recusa(r)) return;
-        aviso('salvar-aviso', falhaDeRede(r) ? 'Sem internet agora. Confira a conexão e salve de novo.' : r.motivo === 'dado_invalido' ? 'Confira o aparelho, a data e os números.' : 'Não deu para salvar agora. Tente de novo em alguns minutos.');
+        var SALVAR_ERROS = {
+          aparelho_invalido: 'Escreva a marca e o modelo do aparelho, como aparecem no papel.',
+          data_invalida: 'A data do relatório vai de um ano atrás até hoje.',
+          sem_gordura: 'A % de gordura é o número que não pode faltar. Volte e escreva como está no papel.',
+          fora_da_faixa: 'Um dos números está fora do que o aparelho mede. Confira no papel.',
+          limite_dia: 'Hoje já foram 10 relatórios. Salve de novo amanhã.',
+        };
+        aviso('salvar-aviso', falhaDeRede(r) ? 'Sem internet agora. Confira a conexão e salve de novo.' : SALVAR_ERROS[r.motivo] || 'Não deu para salvar agora. Tente de novo em alguns minutos.');
       });
     };
     function lendoBio(sim) { $('lendo').hidden = !sim; T.tela.ocupado($('fotografar'), sim, 'Lendo o relatório'); }
@@ -541,19 +548,21 @@
         return T.chamar('bio/foto', { imagem: imagem, tipo: 'image/jpeg' }, { espera: 60000 });
       }).then(function (r) {
         lendoBio(false);
+        var txt = r.texto && r.texto.texto;
         if (r.ok && r.resultado === 'leitura' && r.leitura) {
           leitura = r.leitura; sugerido = r.sugerido || null;
           if (!(leitura.marca && leitura.modelo) && sugerido && sugerido.marca) { leitura.marca = sugerido.marca; leitura.modelo = sugerido.modelo; leitura.sugerido = true; }
           $('foto').hidden = true; $('conferir').hidden = false;
           mostrarAparelho(); k = 0; conferidos = {}; passo(); window.scrollTo(0, 0);
+          if (txt) $('numero-texto').textContent = txt;
           return;
         }
-        if (r.ok && r.resultado === 'nao_e_relatorio') { aviso('foto-aviso', FOTO_ERROS_BIO.nao_e_relatorio); return; }
+        if (r.ok && r.resultado === 'nao_e_relatorio') { aviso('foto-aviso', txt || FOTO_ERROS_BIO.nao_e_relatorio); return; }
         if (recusa(r)) return;
-        if (r.motivo === 'limite_foto' || r.motivo === 'limite') { aviso('foto-aviso', FOTO_ERROS_BIO.limite); return; }
+        if (r.motivo === 'limite_foto') { aviso('foto-aviso', txt || FOTO_ERROS_BIO.limite); return; }
         if (falhaDeRede(r)) { aviso('foto-aviso', FOTO_ERROS_BIO.sem_internet); return; }
         if (r.motivo === 'foto_invalida' || r.motivo === 'foto_grande') { aviso('foto-aviso', FOTO_ERROS_BIO.foto_invalida); return; }
-        if (r.ok && r.resultado === 'falha') { aviso('foto-aviso', FOTO_ERROS_BIO.erro); return; }
+        if (r.ok && r.resultado === 'falha') { aviso('foto-aviso', txt || FOTO_ERROS_BIO.erro); return; }
         aviso('foto-aviso', r.motivo === 'erro' ? FOTO_ERROS_BIO.erro : FOTO_ERROS_BIO.fechada);
       }).catch(function (e) {
         lendoBio(false);
