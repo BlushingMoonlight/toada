@@ -2,7 +2,7 @@ name: Publicar o site
 
 # Publica o site no GitHub Pages a cada Merge na main (e pelo "Run workflow"). O endereço da API não fica escrito no
 # repositório, que é público: a Action o lê do segredo N8N_URL e grava em assets/config.js só no que vai para o Pages
-# (DEC-128). O site continua montado pelo Jekyll, como na publicação pela branch que havia antes.
+# (DEC-128); o Client ID da Polar vem do segredo POLAR_CLIENT_ID (DEC-253 do toada-sistema). O site continua montado pelo Jekyll, como na publicação pela branch que havia antes.
 on:
   push:
     branches: [main]
@@ -28,6 +28,7 @@ jobs:
       - name: Gravar o endereço da API
         env:
           N8N_URL: ${{ secrets.N8N_URL }}
+          POLAR_CLIENT_ID: ${{ secrets.POLAR_CLIENT_ID }}
         run: |
           # Só https, sem barra no fim, sem caminho: o app junta /webhook/... (fluxo/arquitetura.md).
           URL="${N8N_URL%/}"
@@ -36,7 +37,14 @@ jobs:
             echo "::error title=Segredo N8N_URL::Falta o segredo N8N_URL, ou ele não é um endereço https:// em minúsculas, sem porta e sem caminho (Settings › Secrets and variables › Actions)."
             exit 1
           fi
-          printf '%s\n' "window.TOADA_CONFIG = Object.freeze({ api: '$URL' });" > assets/config.js
+          # O Client ID da Polar (DEC-253): vai na página de autorização da Polar. Não é segredo, mas não fica no
+          # repositório. Sem ele (o Jean ainda não registrou o cliente), fica vazio e V9a diz que a conexão ainda não abriu.
+          POLAR="${POLAR_CLIENT_ID}"
+          if [[ -n "$POLAR" && ! "$POLAR" =~ ^[A-Za-z0-9-]{8,64}$ ]]; then
+            echo "::error title=Segredo POLAR_CLIENT_ID::O segredo POLAR_CLIENT_ID não parece um Client ID da Polar (letras, números e hífens)."
+            exit 1
+          fi
+          printf '%s\n' "window.TOADA_CONFIG = Object.freeze({ api: '$URL', polar: '$POLAR' });" > assets/config.js
       - uses: actions/configure-pages@v5
       - uses: actions/jekyll-build-pages@v1
         with:

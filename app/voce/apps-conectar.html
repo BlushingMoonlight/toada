@@ -1,0 +1,50 @@
+<!doctype html>
+<html data-tela="V9a" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Conectar a Polar · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="apps.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span id="voltar-nome">Apps conectados</span></a><span class="cabecalho__titulo" id="titulo">Conectar a Polar</span></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <p>Ao conectar, a Polar manda para o Toada tudo o que o seu relógio registra:</p>
+    <ul class="pontos"><li id="li-treinos">os treinos (com o percurso, a frequência cardíaca, o ritmo, a cadência, a potência, as voltas e as calorias)</li><li>a atividade do dia (passos e tempo ativo)</li><li>o sono (as fases e a nota)</li><li>a recuperação da noite (Nightly Recharge, variabilidade da frequência cardíaca, respiração)</li><li>a frequência cardíaca do dia</li><li>os testes de oxigênio no sangue e de ECG</li><li>a temperatura</li><li data-so-adulto>o peso medido</li><li>os seus dados físicos (frequência cardíaca máxima, limiares e VO2 máx)</li></ul>
+    <section class="bloco" aria-labelledby="t-praque"><h2 class="bloco__titulo" id="t-praque">Para quê</h2><p>Registrar seus treinos sem digitar, comparar cada treino com os parecidos e entender o seu sono e a sua recuperação.</p></section>
+    <section class="bloco" aria-labelledby="t-onde"><h2 class="bloco__titulo" id="t-onde">Para onde vão</h2><p>Ficam guardados no Toada, sempre com a fonte “Polar”. Para analisar e responder, a Dani manda esses dados à Anthropic (fora do Brasil), quando a conversa com ela estiver aberta. O percurso e o traçado do ECG não vão.</p><p><strong>Nada vai do Toada para a Polar.</strong></p></section>
+    <p class="texto-2">Você pode desconectar quando quiser em Você › Apps conectados. Ao desconectar, a autorização é apagada na hora, e você escolhe se os dados que já chegaram ficam ou são apagados.</p>
+    <p class="texto-2" id="so-adolescente" hidden>Sem pedir ao seu responsável: você conecta sozinho.</p>
+    <p class="texto-2">Texto em rascunho; o final é tarefa jurídica do Jean (Q-170).</p>
+    <div class="aviso aviso--risco" id="acao-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <div class="acoes"><a class="botao botao--texto" href="apps.html">Agora não</a></div>
+    </div>
+  </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <button class="botao botao--principal" type="button" id="autorizo"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Autorizo e conectar a Polar</span></button>
+  </div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="../treino/corrida.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell-cheio"/></svg>Treino</a>
+    <a href="index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="relogio.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>
