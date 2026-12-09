@@ -29,6 +29,8 @@
   var tem = function (v) { return v !== null && v !== undefined && v !== '' && !isNaN(Number(v)); };
   // O sinal de menos tipográfico (−0,8), e o + só quando sobe.
   var comSinal = function (n) { n = Number(n); return (n > 0 ? '+' : n < 0 ? '−' : '') + kg(Math.abs(n)); };
+  // "em 4 semanas" quando a variação cobre 28 dias ou mais; antes disso, os dias que ela cobre.
+  var emQuanto = function (t) { var d = Number(t.variacao_dias); return !(d < 28) ? ' kg em 4 semanas' : ' kg em ' + d + (d === 1 ? ' dia' : ' dias'); };
   var diaMes = function (iso) { var d = String(iso).slice(0, 10).split('-'); return Number(d[2]) + '/' + Number(d[1]); };
   var diaLocal = function (iso) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(iso)); };
   var periodo = function (iso) {
@@ -104,7 +106,7 @@
       if (t) {
         var ti = $('e-peso-titulo'); ti.textContent = 'Peso pela tendência: '; ti.appendChild(num(kg(t.kg))); ti.appendChild(document.createTextNode(' kg'));
         var sub = $('e-peso-sub'); sub.textContent = ''; sub.appendChild(num(comSinal(t.variacao_4_semanas)));
-        sub.appendChild(document.createTextNode(' kg em 4 semanas · o peso do dia fica em segundo plano'));
+        sub.appendChild(document.createTextNode(emQuanto(t) + ' · o peso do dia fica em segundo plano'));
       }
       // Sem tendência ainda: o texto de quem está começando. De 14 a 17, sem peso: só o resumo, que vem no domingo.
       $('e-vazio').hidden = !!t;
@@ -137,6 +139,9 @@
     var l = document.createElementNS(SVG, 'polyline'); l.setAttribute('class', 'grafico__tendencia'); l.setAttribute('points', pontos.join(' '));
     svg.appendChild(l);
     $('eixo-inicio').textContent = diaMes(serie[0].dia);
+    // A ponta direita é a última pesagem: "Hoje" só quando ela é de hoje.
+    var ult = serie[serie.length - 1].dia, hoje = new Date(), hojeIso = hoje.getFullYear() + '-' + ('0' + (hoje.getMonth() + 1)).slice(-2) + '-' + ('0' + hoje.getDate()).slice(-2);
+    $('eixo-fim').textContent = String(ult).slice(0, 10) === hojeIso ? 'Hoje' : diaMes(ult);
   }
   // A faixa do NICE, com o aviso fixo do protocolo (conhecimento/medidas/cintura-altura.md, em rascunho até o CRN).
   var MENOS_CERTA = ' É menos certa para pessoas baixas.';
@@ -158,7 +163,7 @@
         $('tendencia-link').setAttribute('aria-label', 'Peso pela tendência: ' + kg(t.kg) + ' kg. Por que este número');
         if ((r.serie || []).length) desenharGrafico(r.serie);
         var v = $('variacao'); v.textContent = ''; v.appendChild(num(comSinal(t.variacao_4_semanas)));
-        v.appendChild(document.createTextNode(' kg em 4 semanas. O peso do dia sobe e desce com água e comida; a tendência mostra para onde ele vai.'));
+        v.appendChild(document.createTextNode(emQuanto(t) + '. O peso do dia sobe e desce com água e comida; a tendência mostra para onde ele vai.'));
       }
       var n = Number(r.dias_com_pesagem) || 0;
       $('poucas').hidden = !!t;
@@ -257,7 +262,7 @@
         numero.textContent = ''; numero.appendChild(num(duas(ca.valor))); numero.appendChild(document.createTextNode(' de cintura pela altura'));
         var c = $('conta'); c.textContent = 'A cintura ('; c.appendChild(num(umaCasa(ca.cintura_cm)));
         c.appendChild(document.createTextNode(' cm, a última medida) dividida pela altura (')); c.appendChild(num(inteiro(ca.altura_cm)));
-        c.appendChild(document.createTextNode(' cm). Abaixo de 0,5 é a faixa saudável.'));
+        c.appendChild(document.createTextNode(' cm).' + (ca.faixa ? ' Abaixo de 0,5 é a faixa saudável.' : '')));
         pontos([['Cintura no ponto médio'], ['Altura: ', { n: inteiro(ca.altura_cm) }, ' cm']]);
         $('regra').textContent = 'A faixa do NICE (DEC-063). É menos certa para pessoas baixas.';
       }
