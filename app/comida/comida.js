@@ -670,11 +670,12 @@
       (r.lupa || []).forEach(function (s) {
         var d = el('div', 'linha'); d.appendChild(icone('i-warning', 'linha__icone'));
         var tx = el('span', 'linha__texto'); tx.appendChild(el('span', 'linha__titulo', s.nome));
-        tx.appendChild(el('span', 'linha__sub', 'Alto em sódio na lupa · ' + (Number(s.vezes) === 1 ? '1 vez' : inteiro(s.vezes) + ' vezes')));
+        // De 14 a 17, só a lupa explicada, sem as vezes (sodio-lupa.md).
+        tx.appendChild(el('span', 'linha__sub', 'Alto em sódio na lupa' + (adolescente ? '' : ' · ' + (Number(s.vezes) === 1 ? '1 vez' : inteiro(s.vezes) + ' vezes'))));
         d.appendChild(tx); sal.appendChild(d);
       });
       sal.hidden = !sal.children.length; $('sal-nenhum').hidden = !!sal.children.length; $('bloco-sal').hidden = !lista.length;
-      $('dias-registro').textContent = lista.length ? 'Contam ' + r.dias_com_registro + (Number(r.dias_com_registro) === 1 ? ' dia' : ' dias') + ' com registro dos últimos 7. Dia sem registro fica fora da conta. O tempero não conta.' : '';
+      $('dias-registro').textContent = !lista.length ? '' : adolescente ? 'Contam só os dias com registro. O tempero não conta.' : 'Contam ' + r.dias_com_registro + (Number(r.dias_com_registro) === 1 ? ' dia' : ' dias') + ' com registro dos últimos 7. Dia sem registro fica fora da conta. O tempero não conta.';
       estado('conteudo');
     }
     function carregar() {
