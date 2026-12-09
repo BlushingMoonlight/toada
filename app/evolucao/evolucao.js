@@ -58,6 +58,7 @@
   var VAZIOS = {
     sem_consentimento: ['Sem a permissão dos dados de saúde', 'Sem ela, o Toada não guarda o seu peso nem as suas medidas. Dá para dar a permissão de novo em Privacidade e dados.', true],
     aguardando: ['Falta o seu responsável', 'A evolução abre quando o seu responsável confirmar o vínculo. Até lá, nada fica guardado, nem neste aparelho.'],
+    bio_fechada: ['A leitura do relatório não está disponível agora', 'Volte a Medidas do corpo. Quando ela abrir, o "Importar relatório" aparece lá.'],
     sem_altura: ['A altura ainda não está no Toada', 'Escreva a sua altura em Você › Corpo. Depois, o Toada lembra de medir de novo a cada 3 meses.'],
     so_18_ou_mais: ['As medidas do corpo são a partir dos 18 anos', 'Até lá, o Toada acompanha a sua altura, a cada 3 meses.'],
     so_18: ['A evolução do corpo é a partir dos 18 anos', 'Até lá, o Toada acompanha a sua altura e os seus treinos, sem peso nem medidas.'],
@@ -290,7 +291,7 @@
     if (r.faixa_etaria !== '18+') {
       // De 14 a 17: só a altura (DEC-066), sem ação.
       $('titulo').textContent = 'Altura'; document.title = 'Altura · Toada';
-      ['m-vazio', 'm-bloco', 'm-atalhos'].forEach(function (id) { $(id).hidden = true; });
+      ['m-vazio', 'm-bloco', 'm-atalhos', 'm-bio'].forEach(function (id) { $(id).hidden = true; });
       $('altura').hidden = !r.altura;
       if (r.altura) {
         $('altura-cm').textContent = inteiro(r.altura.cm);
@@ -308,6 +309,7 @@
     var fechado = !!r.fechado_por_alerta;
     (r.medidas || []).forEach(function (m) { m.fechado = fechado; lista.appendChild(linhaMedida(m)); });
     $('m-regra').hidden = fechado; $('m-fechado').hidden = !fechado;
+    mostrarBio(r.bioimpedancia ? Object.assign({ fechado: fechado }, r.bioimpedancia) : null);
     $('m-guia-sub').textContent = 'Onde passar a fita, o lado ' + (r.lado || 'direito');
     // A primeira vez passa antes pelo "Como medir" (arvore.md, E6).
     $('registrar').href = nenhuma ? 'medidas-guia.html?depois=registrar' : 'medidas-registrar.html';
@@ -375,6 +377,197 @@
     if (depois === 'registrar') $('entendi').href = 'medidas-registrar.html';
     if (depois === 'todas') $('entendi').href = 'medidas-registrar.html?todas=1';
     $('carregando').hidden = true; estado('conteudo'); $('acao').hidden = false;
+  }
+
+  // ---------- E6a: a bioimpedância pela foto (DEC-272; workflow 64, POST /bio/foto e /bio/salvar) ----------
+  // A foto é reduzida no aparelho e vai só no pedido; a leitura fica só na memória desta página (nada no aparelho) e
+  // a pessoa confere cada número antes de salvar. Só 18 ou mais; o consentimento das fotos do relatório à IA
+  // (bioimpedancia_ia) vai junto com o primeiro toque em "Tirar foto".
+  var BIO = [['gordura_pct', 'Gordura', '%', 2, 70], ['massa_gordura_kg', 'Massa de gordura', 'kg', 1, 200],
+    ['massa_muscular_kg', 'Massa muscular', 'kg', 5, 150], ['agua_l', 'Água', 'L', 10, 100]];
+  var VERSAO_BIO = 'bioimpedancia-v1-rascunho';
+  function linhaTexto(titulo, sub, n, un) {
+    var d = el('div', 'linha'), tx = el('span', 'linha__texto'), ti = el('span', 'linha__titulo', titulo);
+    if (n !== undefined) { ti.appendChild(num(n)); ti.appendChild(document.createTextNode(un === '%' ? ' %' : ' ' + un)); }
+    tx.appendChild(ti); tx.appendChild(el('span', 'linha__sub', sub)); d.appendChild(tx); return d;
+  }
+  // O bloco de E6: a última, o "mudou" do mesmo aparelho e "Importar relatório".
+  function mostrarBio(b) {
+    var box = $('m-bio'); if (!box) return;
+    box.hidden = !b;
+    if (!b) return;
+    var lista = $('m-bio-lista'); lista.textContent = '';
+    var u = b.ultima;
+    if (b.fechado) lista.appendChild(linhaTexto('Bioimpedância', 'Número fechado por agora'));
+    else if (u) {
+      var sub = (u.marca || '') + ', ' + (u.modelo || '') + ' · ' + diaMes(u.medido_em);
+      if (b.mudou) sub += ' · ' + (b.mudou.mudou ? (b.mudou.sentido === 'caiu' ? 'caiu ' : 'subiu ') + umaCasa(Math.abs(b.mudou.pontos)) + (Math.abs(b.mudou.pontos) === 1 ? ' ponto' : ' pontos') : 'ficou igual');
+      lista.appendChild(linhaTexto('Gordura: ', sub, umaCasa(u.gordura_pct), '%'));
+    }
+    lista.hidden = !lista.firstChild;
+    var pode = b.pode_importar || {};
+    $('m-bio-importar').hidden = !(pode.pode || pode.motivo === 'sem_consentimento_bio');
+  }
+
+  if (tela === 'E6a') {
+    var leitura = null, sugerido = null, k = 0, conferidos = {}, pedirBio = false, autorizandoBio = null, idBio = T.novoId();
+    var FOTO_ERROS_BIO = {
+      sem_internet: 'Sem internet agora: a foto não foi enviada nem guardada.',
+      foto_invalida: 'Não deu para abrir essa foto. Tente outra.',
+      nao_e_relatorio: 'Não achei um relatório de bioimpedância nessa foto. Tente de novo, com o papel inteiro e bem iluminado.',
+      fechada: 'A leitura do relatório não está disponível agora.',
+      limite: 'Hoje já foram 3 fotos. Tente de novo amanhã.',
+      erro: 'Não deu para ler a foto agora. Tente de novo em alguns minutos.',
+    };
+    var aviso = function (id, txt) { $(id).hidden = !txt; $(id).querySelector('[data-texto]').textContent = txt || ''; };
+    var mostrarAparelho = function () {
+      $('aparelho').textContent = (leitura.marca && leitura.modelo) ? leitura.marca + ', ' + leitura.modelo + (leitura.sugerido ? ' · o último que você usou' : '') : 'Escreva a marca e o modelo';
+      $('data').textContent = leitura.medido_em ? textoDoDia(leitura.medido_em) : 'Escreva a data do relatório';
+      var falta = !(leitura.marca && leitura.modelo && leitura.medido_em);
+      if (falta) abrirAparelho();
+    };
+    function abrirAparelho() {
+      $('form-aparelho').hidden = false;
+      $('marca').value = leitura.marca || ''; $('modelo').value = leitura.modelo || ''; $('dia').value = leitura.medido_em || '';
+      $('dia').max = HOJE;
+    }
+    $('mudar-aparelho').onclick = abrirAparelho; $('mudar-data').onclick = abrirAparelho;
+    function lerAparelho() {
+      if ($('form-aparelho').hidden) return true;
+      var ok = true;
+      [['marca', 'Escreva a marca, como aparece no papel.'], ['modelo', 'Escreva o modelo, como aparece no papel.']].forEach(function (c) {
+        var v = $(c[0]).value.trim(); T.tela.limparErro($(c[0]));
+        if (!v) { T.tela.mostrarErro($(c[0]), c[1]); ok = false; } else leitura[c[0]] = v;
+      });
+      var d = $('dia').value; T.tela.limparErro($('dia'));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d > HOJE) { T.tela.mostrarErro($('dia'), 'Escreva a data do relatório, até hoje.'); ok = false; } else leitura.medido_em = d;
+      if (ok) { leitura.sugerido = false; $('form-aparelho').hidden = true; mostrarAparelho(); }
+      return ok;
+    }
+    function passo() {
+      var b = BIO[k], v = leitura[b[0]];
+      $('titulo').textContent = 'Conferir a bioimpedância';
+      $('passo').hidden = false; $('numero-bloco').hidden = false;
+      $('progresso').style.width = ((k + 1) * 25) + '%';
+      $('passo-numero').textContent = 'Número ' + (k + 1) + ' de 4';
+      $('numero-rotulo').textContent = b[1];
+      var val = $('numero-valor'); val.textContent = '';
+      var lido = tem(v);
+      if (lido) { val.appendChild(num(umaCasa(v))); val.appendChild(document.createTextNode(' ' + b[2])); }
+      val.hidden = !lido; $('mudar').hidden = !lido;
+      $('numero-texto').textContent = lido ? 'Lido na foto. Confira no papel.' : (k === 0 ? 'Não li este número. Escreva como está no papel.' : 'Não li este número. Escreva como está no papel, ou deixe em branco.');
+      $('numero-campo').hidden = lido; $('numero-campo-rotulo').textContent = b[1] + ' (' + b[2] + ')';
+      $('numero').value = ''; T.tela.limparErro($('numero'));
+      var lista = $('conferidos'); lista.textContent = '';
+      for (var i = 0; i < k; i++) if (tem(conferidos[BIO[i][0]])) lista.appendChild(linhaTexto(BIO[i][1] + ': ', 'Conferido', umaCasa(conferidos[BIO[i][0]]), BIO[i][2]));
+      acao('confere');
+    }
+    $('mudar').onclick = function () { $('numero-campo').hidden = false; $('mudar').hidden = true; $('numero').value = umaCasa(leitura[BIO[k][0]]); $('numero').focus(); };
+    $('confere').onclick = function () {
+      if (!lerAparelho()) return;
+      var b = BIO[k], v = leitura[b[0]];
+      if (!$('numero-campo').hidden) {
+        var txt = $('numero').value.trim().replace(',', '.');
+        if (!txt && k > 0) v = null;
+        else {
+          v = /^\d{1,3}(\.\d)?$/.test(txt) ? Number(txt) : NaN;
+          if (!(v >= b[3] && v <= b[4])) { T.tela.mostrarErro($('numero'), 'Escreva como está no papel, de ' + b[3] + ' a ' + b[4] + ' ' + b[2] + '.'); $('numero').focus(); return; }
+        }
+      }
+      conferidos[b[0]] = v;
+      k++;
+      if (k < BIO.length) { passo(); return; }
+      // O resumo antes de salvar: os quatro conferidos.
+      $('passo').hidden = true; $('numero-bloco').hidden = true;
+      var lista = $('conferidos'); lista.textContent = '';
+      BIO.forEach(function (x) { if (tem(conferidos[x[0]])) lista.appendChild(linhaTexto(x[1] + ': ', 'Conferido', umaCasa(conferidos[x[0]]), x[2])); });
+      acao('salvar');
+    };
+    $('salvar').onclick = function () {
+      var botao = this; if (botao.hasAttribute('aria-busy')) return;
+      if (!lerAparelho()) return;
+      aviso('salvar-aviso', '');
+      var corpo = { id_local: idBio, medido_em: leitura.medido_em, marca: leitura.marca, modelo: leitura.modelo };
+      BIO.forEach(function (x) { corpo[x[0]] = tem(conferidos[x[0]]) ? conferidos[x[0]] : null; });
+      T.tela.ocupado(botao, true, 'Salvando');
+      T.chamar('bio/salvar', corpo).then(function (r) {
+        if (r.ok) { leitura = null; conferidos = {}; location.href = 'medidas.html'; return; }
+        T.tela.ocupado(botao, false);
+        if (recusa(r)) return;
+        aviso('salvar-aviso', falhaDeRede(r) ? 'Sem internet agora. Confira a conexão e salve de novo.' : r.motivo === 'dado_invalido' ? 'Confira o aparelho, a data e os números.' : 'Não deu para salvar agora. Tente de novo em alguns minutos.');
+      });
+    };
+    function lendoBio(sim) { $('lendo').hidden = !sim; T.tela.ocupado($('fotografar'), sim, 'Lendo o relatório'); }
+    function usarBio(motivo) {
+      pedirBio = motivo === 'sem_consentimento_bio';
+      $('foto-pedido').hidden = !pedirBio;
+      var b = $('fotografar'); b.querySelector('[data-rotulo]').textContent = pedirBio ? 'Autorizo e tirar a foto' : 'Tirar foto';
+    }
+    $('fotografar').onclick = function () {
+      if (this.hasAttribute('aria-busy')) return;
+      aviso('foto-aviso', '');
+      if (navigator.onLine === false) { aviso('foto-aviso', FOTO_ERROS_BIO.sem_internet); return; }
+      if (pedirBio && !autorizandoBio) {
+        autorizandoBio = T.chamar('consentimentos/mudar', { tipo: 'bioimpedancia_ia', dado: true, versao: VERSAO_BIO }).then(function (r) {
+          if (r.ok) { usarBio(null); return true; }
+          autorizandoBio = null; return false;
+        });
+      }
+      $('foto-arquivo').value = ''; $('foto-arquivo').click();
+    };
+    function reduzirBio(arquivo) {
+      // O relatório tem letra miúda: até 1600 px no lado maior, JPEG 0,85. A imagem vive só nesta função.
+      return new Promise(function (ok, falha) {
+        var url = URL.createObjectURL(arquivo), img = new Image();
+        img.onload = function () {
+          var lado = Math.max(img.naturalWidth, img.naturalHeight) || 1, f = Math.min(1, 1600 / lado);
+          var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * f)); c.height = Math.max(1, Math.round(img.naturalHeight * f));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+          var dados = c.toDataURL('image/jpeg', 0.85); c.width = c.height = 0; ok(dados.slice(dados.indexOf(',') + 1));
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); falha(new Error('foto_invalida')); };
+        img.src = url;
+      });
+    }
+    $('foto-arquivo').addEventListener('change', function () {
+      var arquivo = this.files && this.files[0]; this.value = '';
+      if (!arquivo) return;
+      lendoBio(true);
+      Promise.resolve(autorizandoBio).then(function (autorizou) {
+        if (autorizou === false) throw new Error('fechada');
+        return reduzirBio(arquivo);
+      }).then(function (imagem) {
+        arquivo = null;
+        return T.chamar('bio/foto', { imagem: imagem, tipo: 'image/jpeg' }, { espera: 60000 });
+      }).then(function (r) {
+        lendoBio(false);
+        if (r.ok && r.resultado === 'leitura' && r.leitura) {
+          leitura = r.leitura; sugerido = r.sugerido || null;
+          if (!(leitura.marca && leitura.modelo) && sugerido && sugerido.marca) { leitura.marca = sugerido.marca; leitura.modelo = sugerido.modelo; leitura.sugerido = true; }
+          $('foto').hidden = true; $('conferir').hidden = false;
+          mostrarAparelho(); k = 0; conferidos = {}; passo(); window.scrollTo(0, 0);
+          return;
+        }
+        if (r.ok && r.resultado === 'nao_e_relatorio') { aviso('foto-aviso', FOTO_ERROS_BIO.nao_e_relatorio); return; }
+        if (recusa(r)) return;
+        if (r.motivo === 'limite_foto' || r.motivo === 'limite') { aviso('foto-aviso', FOTO_ERROS_BIO.limite); return; }
+        if (falhaDeRede(r)) { aviso('foto-aviso', FOTO_ERROS_BIO.sem_internet); return; }
+        if (r.motivo === 'foto_invalida' || r.motivo === 'foto_grande') { aviso('foto-aviso', FOTO_ERROS_BIO.foto_invalida); return; }
+        if (r.ok && r.resultado === 'falha') { aviso('foto-aviso', FOTO_ERROS_BIO.erro); return; }
+        aviso('foto-aviso', r.motivo === 'erro' ? FOTO_ERROS_BIO.erro : FOTO_ERROS_BIO.fechada);
+      }).catch(function (e) {
+        lendoBio(false);
+        aviso('foto-aviso', e && e.message === 'fechada' ? FOTO_ERROS_BIO.fechada : FOTO_ERROS_BIO.foto_invalida);
+      });
+    });
+    // A porta vem de Medidas do corpo: fechada, a tela diz por quê.
+    carregar('medidas/ver', function (r) {
+      if (r.faixa_etaria !== '18+') { vazio('so_18_ou_mais'); return; }
+      var b = r.bioimpedancia || {}, pode = b.pode_importar || {};
+      if (b.fechado || !(pode.pode || pode.motivo === 'sem_consentimento_bio')) { vazio('bio_fechada'); return; }
+      usarBio(pode.pode ? null : pode.motivo);
+      estado('conteudo'); acao('fotografar');
+    });
   }
 
   // ---------- PQ: a tendência e a cintura pela altura ----------
