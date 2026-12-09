@@ -46,7 +46,8 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
   if (!FIXOS.test(url.pathname)) {
     e.respondWith(fetch(req, { cache: 'no-cache' }).then(function (r) {
-      if (r.ok) { var copia = r.clone(); caches.open(VERSAO).then(function (c) { c.put(req, copia); }); }
+      // Guardada sem o ?…: a volta da Polar (apps.html?code&state) não deixa o code nem o state no aparelho.
+      if (r.ok) { var copia = r.clone(); caches.open(VERSAO).then(function (c) { c.put(url.origin + url.pathname, copia); }); }
       return r;
     }).catch(function () {
       return caches.match(req, { ignoreSearch: true }).then(function (r) {

@@ -18,16 +18,20 @@
     sem_internet: 'Sem internet agora. Confira a conexão e tente de novo.',
     polar_indisponivel: 'A conexão com a Polar ainda não está aberta. Tente de novo mais tarde.',
     sem_consentimento: 'Para conectar a Polar, o Toada precisa da sua permissão para os dados de saúde. Dê de novo em Você › Privacidade e dados.',
+    sem_consentimento_14: 'Para conectar a Polar, o Toada precisa da permissão para os dados de saúde. Se foi o seu responsável quem tirou, só ele pode dar de novo.',
+    sem_conta: 'A conta ainda não está aberta. De 14 a 17, ela abre quando o seu responsável confirmar.',
     responsavel_retirou: 'Quem tirou a permissão dos dados de saúde foi o seu responsável. Só o responsável pode dar de novo.',
     state_invalido: 'A autorização da Polar não foi concluída a tempo. Conecte de novo.',
-    estado_invalido: 'A autorização da Polar não foi concluída a tempo. Conecte de novo.',
     codigo_vencido: 'A autorização da Polar venceu antes de chegar. Conecte de novo.',
     polar_consentimentos: 'Falta aceitar os termos de compartilhamento no app da Polar (Polar Flow). Aceite lá e conecte de novo.',
     polar_fora: 'A Polar não respondeu agora. Tente de novo em alguns minutos.',
     recusou: 'A Polar não foi conectada. Quando quiser, é só conectar de novo.',
     erro: 'Não deu para fazer isso agora. Tente de novo.',
   };
-  var erroDe = function (motivo) { return Object.prototype.hasOwnProperty.call(ERROS, motivo) ? ERROS[motivo] : ERROS.erro; };
+  var erroDe = function (motivo) {
+    if (motivo === 'sem_consentimento' && (T.sessao() || {}).faixa_etaria === '14-17') motivo = 'sem_consentimento_14';
+    return Object.prototype.hasOwnProperty.call(ERROS, motivo) ? ERROS[motivo] : ERROS.erro;
+  };
   function avisar(texto, titulo) {
     var a = $('aviso'); if (!a) return;
     a.querySelector('[data-texto]').textContent = texto || '';
@@ -61,11 +65,12 @@
   if (tela === 'V9') {
     var sub = $('polar-sub'), linha = $('linha-polar'), acao = $('acao'), botao = $('acao-botao');
     var mostrar = function (r) {
-      if (!r.ok) { sub.textContent = 'Não deu para carregar'; avisar(erroDe(r.motivo)); return; }
-      var p = polarDe(r);
+      // 404: o workflow 43 ainda não está ligado (a credencial da Polar não existe): "Em breve", sem erro.
+      if (!r.ok && r.status !== 404) { sub.textContent = 'Não deu para carregar'; avisar(erroDe(r.motivo)); return; }
+      var p = r.ok ? polarDe(r) : null;
       if (!p || !p.disponivel) {
         sub.textContent = 'Em breve';
-        linha.removeAttribute('href'); linha.setAttribute('aria-disabled', 'true');
+        linha.removeAttribute('href');
         acao.hidden = true; return;
       }
       if (p.estado === 'conectada') {
@@ -84,7 +89,16 @@
     };
     var carregar = function () { return T.chamar('relogios').then(mostrar); };
 
-    if (volta && volta.recusou) { avisar(ERROS.recusou); carregar(); }
+    // Recusou na Polar: o consentimento dado no "Autorizo" sai (o desconectar, mantendo o que houver). Só quando a
+    // Polar ainda não está conectada: um link com ?error não desconecta quem já está.
+    if (volta && volta.recusou) {
+      avisar(ERROS.recusou);
+      T.chamar('relogios').then(function (r) {
+        var p = r.ok ? polarDe(r) : null;
+        if (p && p.estado === 'desconectada') T.chamar('relogio/polar/desconectar', { apagar: false }).then(carregar);
+        else mostrar(r);
+      });
+    }
     else if (volta) {
       sub.textContent = 'Conectando…';
       T.chamar('relogio/polar/concluir', { code: volta.code, state: volta.state }, { espera: 30000 }).then(function (r) {
@@ -97,6 +111,8 @@
   // ---------- Conectar a Polar (V9a) ----------
   if (tela === 'V9a') {
     var autorizo = $('autorizo');
+    // Voltou da Polar pelo "voltar" do navegador (a página vem da memória): o botão solta.
+    window.addEventListener('pageshow', function (e) { if (e.persisted) T.tela.ocupado(autorizo, false); });
     autorizo.addEventListener('click', function () {
       if (autorizo.hasAttribute('aria-busy')) return;
       avisar('');
@@ -113,7 +129,7 @@
   if (tela === 'V9b') {
     T.chamar('relogios').then(function (r) {
       var p = polarDe(r);
-      if (!r.ok || !p) return;
+      if (!r.ok || !p) { avisar(erroDe(r.ok ? 'erro' : r.motivo)); return; }
       if (p.estado === 'desconectada') { location.replace('apps.html'); return; }
       $('desde').textContent = data(p.conectada_em);
       $('ultima').textContent = p.estado === 'venceu' ? 'A autorização venceu' : dataHora(p.ultima_sincronizacao_em);
