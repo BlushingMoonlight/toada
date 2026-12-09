@@ -605,10 +605,14 @@
       if (c.por_ativa_usd !== null && c.por_ativa_usd !== undefined) metas.push(meta('Por pessoa ativa', num(usd(c.por_ativa_usd))));
       nos.push(bloco(mesAgora() + ', até hoje', [h('div', { class: 'metas' }, metas),
         h('p', { class: 'texto-2' }, (c.dolar ? 'Cotação usada: US$ 1 = R$ ' + numero(c.dolar, 2) + '. ' : 'Sem a cotação do dólar, o custo aparece só em dólar. ')
-          + 'A conta usa os tokens que a OpenAI devolve em cada resposta, com o preço do dia.'),
+          + 'A conta usa os tokens que a Anthropic devolve em cada resposta (a entrada, a leitura e a escrita no cache e a saída), com o preço do dia.'),
         botao(c.dolar ? 'Mudar o dólar' : 'Pôr o dólar', 'botao--texto', dolar)]));
       nos.push(bloco('Por função', barras(c.por_funcao || {}, FUNCAO)));
       nos.push(bloco('Por modelo', barras(c.por_modelo || {}).concat([botao('Preço por milhão de tokens', 'botao--texto', function () { preco(''); })])));
+      var cm = c.cache_mes || {};
+      nos.push(bloco('O cache do mês', [h('div', { class: 'metas' }, [meta('Lidos do cache', num(pl(cm.leitura, 'token', 'tokens'))),
+        meta('Escritos no cache', num(pl(cm.escrita, 'token', 'tokens'))), meta('Sem cache', num(pl(cm.entrada, 'token', 'tokens')))]),
+        h('p', { class: 'texto-2' }, 'Só a soma do mês, sem pessoa. Com o cache funcionando, os lidos do cache passam dos escritos.')]));
       var semanas = (c.por_semana || []).map(function (w) {
         var ini = new Date(w.semana + 'T12:00:00Z'), fim = new Date(ini.getTime() + 6 * 86400000);
         return linha({ titulo: diaMes(ini) + ' a ' + diaMes(fim), sub: [num(usd(w.usd))] });
@@ -619,39 +623,42 @@
     }
     var voltarCusto = function () { cabecalho('Hoje', 'index.html', 'Custo de IA'); desenhar(); window.scrollTo(0, 0); };
     var numeroCerto = function (t, max) { var v = String(t || '').trim().replace(',', '.'); return new RegExp('^[0-9]{1,' + max + '}(\\.[0-9]{1,4})?$').test(v) ? v : null; };
-    // O preço de um modelo, em dólar por milhão de tokens (entrada, em cache e saída).
+    // O preço de um modelo, em dólar por milhão de tokens (entrada, leitura e escrita no cache, e saída).
     function preco(modelo) {
       tirarRecado();
       cabecalho('Custo de IA', voltarCusto, 'Preço dos modelos');
       var precos = c.precos || [];
       var conhecidos = precos.map(function (x) { return x.modelo; }).concat(Object.keys(c.por_modelo || {})).filter(function (m, i, a) { return a.indexOf(m) === i; });
       var atual = precos.filter(function (x) { return x.modelo === modelo; })[0] || {};
-      var cm = campo({ id: 'modelo', rotulo: 'Modelo', ajuda: 'O nome como a OpenAI escreve.', valor: modelo, max: 60, lista: 'modelos' });
+      var cm = campo({ id: 'modelo', rotulo: 'Modelo', ajuda: 'O nome como a Anthropic escreve.', valor: modelo, max: 60, lista: 'modelos' });
       var ce = campo({ id: 'entrada', rotulo: 'Entrada (US$ por milhão)', modo: 'decimal', valor: decimal(atual.entrada), max: 12 });
-      var cc = campo({ id: 'cache', rotulo: 'Entrada em cache (US$ por milhão)', ajuda: 'Vazio: o mesmo preço da entrada.', modo: 'decimal', valor: decimal(atual.cache), max: 12 });
+      var cc = campo({ id: 'cache', rotulo: 'Leitura do cache (US$ por milhão)', ajuda: 'Vazio: o mesmo preço da entrada.', modo: 'decimal', valor: decimal(atual.cache), max: 12 });
+      var cw = campo({ id: 'cache-escrita', rotulo: 'Escrita no cache (US$ por milhão)', ajuda: 'Vazio: o mesmo preço da entrada.', modo: 'decimal', valor: decimal(atual.cache_escrita), max: 12 });
       var cs = campo({ id: 'saida', rotulo: 'Saída (US$ por milhão)', modo: 'decimal', valor: decimal(atual.saida), max: 12 });
-      var nos = [h('p', { class: 'texto-2' }, 'Mude quando a OpenAI mudar o preço. Vale para as contas daqui em diante e fica no registro.')];
+      var nos = [h('p', { class: 'texto-2' }, 'Mude quando a Anthropic mudar o preço. Vale para as contas daqui em diante e fica no registro.')];
       if (precos.length) nos.push(lista(precos.map(function (x) {
         return linha({ clique: function () { preco(x.modelo); }, titulo: x.modelo,
-          sub: 'Entrada ' + decimal(x.entrada) + ' · em cache ' + (x.cache === null || x.cache === undefined ? 'igual' : decimal(x.cache)) + ' · saída ' + decimal(x.saida) + ' · desde ' + data(x.mudado_em) });
+          sub: 'Entrada ' + decimal(x.entrada) + ' · leitura do cache ' + (x.cache === null || x.cache === undefined ? 'igual' : decimal(x.cache))
+            + ' · escrita ' + (x.cache_escrita === null || x.cache_escrita === undefined ? 'igual' : decimal(x.cache_escrita)) + ' · saída ' + decimal(x.saida) + ' · desde ' + data(x.mudado_em) });
       })));
-      nos.push(h('datalist', { id: 'modelos' }, conhecidos.map(function (m) { return h('option', { value: m }); })), cm, ce, cc, cs);
+      nos.push(h('datalist', { id: 'modelos' }, conhecidos.map(function (m) { return h('option', { value: m }); })), cm, ce, cc, cw, cs);
       mostrar(nos);
-      var em = $('modelo'), ee = $('entrada'), ec = $('cache'), es = $('saida');
+      var em = $('modelo'), ee = $('entrada'), ec = $('cache'), ew = $('cache-escrita'), es = $('saida');
       em.addEventListener('change', function () {
         var x = precos.filter(function (y) { return y.modelo === em.value.trim().toLowerCase(); })[0];
-        if (x) { ee.value = decimal(x.entrada); ec.value = decimal(x.cache); es.value = decimal(x.saida); }
+        if (x) { ee.value = decimal(x.entrada); ec.value = decimal(x.cache); ew.value = decimal(x.cache_escrita); es.value = decimal(x.saida); }
       });
       principal('Salvar', function () {
-        var m = em.value.trim().toLowerCase(), e = numeroCerto(ee.value, 5), s2 = numeroCerto(es.value, 5), k = ec.value.trim() === '' ? '' : numeroCerto(ec.value, 5);
-        if (!/^[a-z0-9._-]{1,60}$/.test(m)) { T.tela.mostrarErro(em, 'Confira o nome: letras, números, ponto e hífen, como a OpenAI escreve.'); em.focus(); return; }
-        if (e === null) { T.tela.mostrarErro(ee, 'Escreva o preço com até 4 casas depois da vírgula, como 0,40.'); ee.focus(); return; }
+        var m = em.value.trim().toLowerCase(), e = numeroCerto(ee.value, 5), s2 = numeroCerto(es.value, 5), k = ec.value.trim() === '' ? '' : numeroCerto(ec.value, 5), w = ew.value.trim() === '' ? '' : numeroCerto(ew.value, 5);
+        if (!/^[a-z0-9._-]{1,60}$/.test(m)) { T.tela.mostrarErro(em, 'Confira o nome: letras, números, ponto e hífen, como a Anthropic escreve.'); em.focus(); return; }
+        if (e === null) { T.tela.mostrarErro(ee, 'Escreva o preço com até 4 casas depois da vírgula, como 2,00.'); ee.focus(); return; }
         if (k === null) { T.tela.mostrarErro(ec, 'Escreva o preço com até 4 casas depois da vírgula, ou deixe vazio.'); ec.focus(); return; }
-        if (s2 === null) { T.tela.mostrarErro(es, 'Escreva o preço com até 4 casas depois da vírgula, como 1,60.'); es.focus(); return; }
+        if (w === null) { T.tela.mostrarErro(ew, 'Escreva o preço com até 4 casas depois da vírgula, ou deixe vazio.'); ew.focus(); return; }
+        if (s2 === null) { T.tela.mostrarErro(es, 'Escreva o preço com até 4 casas depois da vírgula, como 10,00.'); es.focus(); return; }
         janela({ titulo: 'Salvar o preço de ' + m + '?', acao: 'Salvar', ocupado: 'Salvando',
-          texto: ['Entrada US$ ' + decimal(e) + ', em cache ' + (k === '' ? 'o mesmo da entrada' : 'US$ ' + decimal(k)) + ' e saída US$ ' + decimal(s2) + ' por milhão de tokens. O custo de IA passa a ser calculado com ele a partir da próxima conta do dia; o que já foi calculado fica como estava.'],
+          texto: ['Entrada US$ ' + decimal(e) + ', leitura do cache ' + (k === '' ? 'o mesmo da entrada' : 'US$ ' + decimal(k)) + ', escrita no cache ' + (w === '' ? 'o mesmo da entrada' : 'US$ ' + decimal(w)) + ' e saída US$ ' + decimal(s2) + ' por milhão de tokens. O custo de IA passa a ser calculado com ele a partir da próxima conta do dia; o que já foi calculado fica como estava.'],
           fazer: function () {
-            return fazer('mudar_preco', { modelo: m, entrada: e, saida: s2, cache: k }).then(function (r) {
+            return fazer('mudar_preco', { modelo: m, entrada: e, saida: s2, cache: k, cache_escrita: w }).then(function (r) {
               return r.ok ? r : { erro: r.motivo === 'preco_invalido' ? 'Confira o nome e os números: até 4 casas depois da vírgula.' : erroDe(r) };
             });
           },
@@ -1165,7 +1172,7 @@
     function trocarFoto(ligada) {
       janela({ titulo: ligada ? 'Desligar a foto do prato?' : 'Ligar a foto do prato?', perigo: ligada, acao: ligada ? 'Desligar a foto' : 'Ligar a foto', ocupado: ligada ? 'Desligando' : 'Ligando',
         texto: [ligada ? 'Para todo mundo, na próxima vez que o app abrir. O app explica que a foto está indisponível e oferece a busca e o código de barras. Fica no registro.'
-          : 'Para todo mundo, na próxima vez que o app abrir. As fotos voltam a ir para a OpenAI e a entrar no custo de IA. Fica no registro.'],
+          : 'Para todo mundo, na próxima vez que o app abrir. As fotos voltam a ir para a Anthropic e a entrar no custo de IA. Fica no registro.'],
         fazer: function () { return fazer('mudar_chave', { chave: 'foto_prato', ligar: !ligada }).then(function (r) { return r.ok ? r : { erro: erroDe(r) }; }); },
         depois: function () { tentar(); recado(ligada ? 'Foto do prato desligada. Ficou no registro.' : 'Foto do prato ligada. Ficou no registro.'); },
       });

@@ -76,11 +76,13 @@
   var SESSAO = 'toada-sessao';
   // A versão do texto do consentimento dos dados de saúde (o passo 3 do começo e o "Dar de novo" de V10). O texto
   // completo vem com a revisão jurídica; aí a versão muda aqui, num lugar só.
-  T.VERSAO_SAUDE = 'saude-v1-rascunho';
+  // v2: o texto diz Anthropic no lugar da OpenAI (DEC-186 do toada-sistema).
+  T.VERSAO_SAUDE = 'saude-v2-rascunho';
   // A versão do texto da IA fora do Brasil (o passo 3b e o "Autorizar" de V10; DEC-167, DEC-179), uma por faixa, porque
   // o texto de 14 a 17 diz também que o responsável autoriza.
-  T.VERSAO_IA = 'ia-fora-v1-rascunho';
-  T.VERSAO_IA_14 = 'ia-fora-14-v1-rascunho';
+  // v2: o texto diz Anthropic (DEC-186 do toada-sistema).
+  T.VERSAO_IA = 'ia-fora-v2-rascunho';
+  T.VERSAO_IA_14 = 'ia-fora-14-v2-rascunho';
   T.sessao = function () { var s = ler(SESSAO); return s && typeof s.token === 'string' ? s : null; };
   T.guardarSessao = function (r, email) {
     gravar(SESSAO, { token: r.token, email: email, faixa_etaria: r.faixa_etaria || null, estado: r.estado || null, desde: new Date().toISOString() });
