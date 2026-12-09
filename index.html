@@ -1,10 +1,10 @@
 <!doctype html>
-<html data-tela="SI1" lang="pt-BR">
+<html data-tela="SI1" data-tema="escuro" data-pulso="leve" lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="index, follow">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
 <title>Toada: treino, comida e água, com a Dani do lado</title>
 <meta name="description" content="O Toada é um app de treino, comida, água e descanso, com a Dani, uma IA que acompanha o seu dia. Gratuito, só por convite, a partir de 14 anos.">
 <link rel="canonical" href="https://blushingmoonlight.github.io/toada/">
@@ -21,6 +21,8 @@
 <link rel="stylesheet" href="assets/design/tokens.css">
 <link rel="stylesheet" href="assets/design/componentes.css">
 <link rel="stylesheet" href="assets/design/site.css">
+<link rel="stylesheet" href="assets/design/pulso.css">
+<script type="module" src="assets/site/pulso.js"></script>
 <script type="application/ld+json">
 {
  "@context": "https://schema.org",
@@ -147,64 +149,94 @@
 }
 </script>
 </head>
-<body>
-<main class="tela site">
-  <div class="tela__conteudo site__conteudo">
-    <header class="site-topo"><a class="site-topo__inicio" href="./" aria-label="Toada, início"><svg class="marca site-topo__marca" viewBox="0 0 214 64" role="img" aria-label="Toada">
+<body class="pulso">
+<header class="pulso-topo">
+  <a class="pulso-topo__inicio" href="./" aria-label="Toada, início"><svg class="marca pulso-topo__marca" viewBox="0 0 214 64" role="img" aria-label="Toada">
       <g fill="none" stroke="currentColor" stroke-width="9" stroke-linecap="round">
         <path d="M14 8V46A12 12 0 0 0 26 58"/><path d="M5 24H26"/><circle class="marca__destaque" cx="52" cy="40" r="18"/>
         <circle cx="96" cy="40" r="18"/><path d="M114 22V58"/><circle cx="140" cy="40" r="18"/><path d="M158 6V58"/>
         <circle cx="184" cy="40" r="18"/><path d="M202 22V58"/>
       </g>
-    </svg></a><a class="botao botao--texto" href="app/">Entrar no app</a></header>
-    <section class="site-promessa" aria-labelledby="t-promessa">
-      <h1 id="t-promessa">Treino, comida e água, com a Dani do lado.</h1>
+    </svg></a>
+  <a class="botao botao--texto" href="app/">Entrar no app</a>
+</header>
+<main class="pulso-cenas">
+  <section class="cena cena--promessa" data-fase="repouso" data-forma="anel" aria-labelledby="t-promessa">
+    <svg class="pulso-anel" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor"><circle class="pulso-anel__onda pulso-anel__onda--3" cx="100" cy="100" r="92"/><circle class="pulso-anel__onda pulso-anel__onda--2" cx="100" cy="100" r="80"/><circle class="pulso-anel__onda pulso-anel__onda--1" cx="100" cy="100" r="68"/><circle class="pulso-anel__centro" cx="100" cy="100" r="52"/></g></svg>
+    <div class="cena__texto">
+      <p class="cena__fase"><span class="cena__numero">01</span> Repouso</p>
+      <h1 id="t-promessa" class="cena__titulo">Treino, comida e água, com a Dani do lado.</h1>
       <p class="texto-grande">O Toada acompanha o seu dia de treino, de comida, de água e de descanso. A Dani, uma IA, conhece você e traz o que importa hoje.</p>
       <p class="texto-2">Gratuito, só por convite, a partir de 14 anos.</p>
       <a class="botao botao--principal" href="pedir/">Pedir para entrar</a>
-    </section>
-    <section class="site-parte" id="para-quem" aria-labelledby="t-para-quem">
+      <p class="cena__dica texto-2" data-so-3d hidden>Role para acelerar.</p>
+    </div>
+  </section>
+  <section class="cena" id="para-quem" data-fase="aquecimento" data-forma="onda" aria-labelledby="t-para-quem">
+    <div class="cena__texto">
+      <p class="cena__fase"><span class="cena__numero">02</span> Aquecimento</p>
       <h2 id="t-para-quem">Para quem é</h2>
       <p>Para quem quer evoluir na academia: começar, voltar depois de um tempo, ganhar massa, perder gordura ou ser mais saudável.</p>
       <p class="texto-2">Musculação, corrida, caminhada, bike, ou tudo junto. Sem planilha e sem pesar cada grão de arroz.</p>
-    </section>
-    <section class="site-parte" id="como-funciona" aria-labelledby="t-como-funciona">
+    </div>
+  </section>
+  <section class="cena" id="como-funciona" data-fase="ritmo" data-forma="onda" aria-labelledby="t-como-funciona">
+    <div class="cena__texto">
+      <p class="cena__fase"><span class="cena__numero">03</span> Ritmo</p>
       <h2 id="t-como-funciona">Como funciona</h2>
-      <ol class="site-passos">
+      <ol class="site-passos pulso-passos">
         <li><strong>Um começo de uns 2 minutos.</strong> O resto a Dani pergunta aos poucos, quando precisa.</li>
         <li><strong>Todo dia, o Hoje diz o que fazer:</strong> o treino, a água, a comida.</li>
         <li><strong>Registrar sem trabalho:</strong> a foto do prato, o código de barras, a água em um toque, o treino em poucos toques.</li>
         <li><strong>A evolução aparece:</strong> o peso, as medidas, as cargas, as distâncias e a constância.</li>
       </ol>
-    </section>
-    <section class="site-parte" id="dani" aria-labelledby="t-dani">
-      <h2 id="t-dani">A Dani</h2>
-      <p>A Dani sugere, estima e ajusta o dia com você. Quando você some, ela puxa conversa sem cobrar.</p>
+    </div>
+  </section>
+  <section class="cena" id="dani" data-fase="esforco" data-forma="tunel" aria-labelledby="t-dani">
+    <div class="cena__texto">
+      <p class="cena__fase"><span class="cena__numero">04</span> Esforço</p>
+      <h2 id="t-dani" class="cena__titulo">A Dani</h2>
+      <p class="texto-grande">A Dani sugere, estima e ajusta o dia com você. Quando você some, ela puxa conversa sem cobrar.</p>
       <p class="texto-2">Cada número diz de onde veio, e você pode corrigir.</p>
-    </section>
-    <section class="site-parte" id="limites" aria-labelledby="t-limites">
+    </div>
+  </section>
+  <section class="cena" id="limites" data-fase="pausa" data-forma="anel" aria-labelledby="t-limites">
+    <div class="cena__texto">
+      <p class="cena__fase"><span class="cena__numero">05</span> Pausa</p>
       <h2 id="t-limites">O que o Toada não é</h2>
       <div class="aviso aviso--atencao"><svg class="icone" aria-hidden="true"><use href="assets/icones/phosphor.svg#i-info"/></svg><div class="aviso__corpo"><p class="aviso__titulo">O Toada não substitui médico, nutricionista nem profissional de educação física.</p><p>A Dani não monta plano de refeições nem promete resultado: ela estima e sugere. Quando aparece um sinal de atenção (dor no peito, lesão, gravidez, sinais de transtorno alimentar), ela pausa as metas e indica um profissional. Em emergência, procure atendimento.</p></div></div>
-    </section>
-    <section class="site-parte" id="adolescentes" aria-labelledby="t-adolescentes">
+    </div>
+  </section>
+  <section class="cena" id="adolescentes" data-fase="recuperacao" data-forma="esfera" aria-labelledby="t-adolescentes">
+    <div class="cena__texto">
+      <p class="cena__fase"><span class="cena__numero">06</span> Recuperação</p>
       <h2 id="t-adolescentes">De 14 a 17 anos</h2>
       <ul class="pontos">
         <li>Sem meta de perder peso e sem déficit.</li>
         <li>Sem fotos do corpo.</li>
         <li>Um responsável confirma o uso e vê só o que é dele: os avisos, o tempo de uso e as permissões. A conversa e os registros não.</li>
       </ul>
-    </section>
-    <section class="site-parte" id="dados" aria-labelledby="t-dados">
+    </div>
+  </section>
+  <section class="cena" id="dados" data-fase="recuperacao" data-forma="esfera" aria-labelledby="t-dados">
+    <div class="cena__texto">
+      <p class="cena__fase"><span class="cena__numero">07</span> Recuperação</p>
       <h2 id="t-dados">Seus dados</h2>
       <p>Dado de saúde é sensível. O Toada pede só o que usa e diz para quê. Você vê, corrige, baixa e apaga tudo.</p>
       <p class="texto-2">A foto do prato e a conversa vão à IA para a estimativa. Sem venda de dado e sem publicidade.</p>
       <nav class="lista" aria-label="Seus dados"><a class="linha" href="privacidade/"><span class="linha__texto"><span class="linha__titulo">Política de Privacidade</span></span><svg class="icone" aria-hidden="true"><use href="assets/icones/phosphor.svg#i-caret-right"/></svg></a></nav>
-    </section>
-    <section class="site-parte" id="convite" aria-labelledby="t-convite">
-      <h2 id="t-convite">Por que só por convite</h2>
-      <p>O Toada é para um grupo pequeno, por convite, para acompanhar bem cada pessoa. É gratuito.</p>
-    </section>
-    <section class="site-parte" id="perguntas" aria-labelledby="t-perguntas">
+    </div>
+  </section>
+  <section class="cena" id="convite" data-fase="recuperacao" data-forma="anel" data-grupo aria-labelledby="t-convite">
+    <div class="cena__texto">
+      <p class="cena__fase"><span class="cena__numero">08</span> Recuperação</p>
+      <h2 id="t-convite" class="cena__titulo">Por que só por convite</h2>
+      <p class="texto-grande">O Toada é para um grupo pequeno, por convite, para acompanhar bem cada pessoa. É gratuito.</p>
+    </div>
+  </section>
+  <section class="cena cena--longa" id="perguntas" data-fase="repouso" data-forma="onda" aria-labelledby="t-perguntas">
+    <div class="cena__texto">
+      <p class="cena__fase"><span class="cena__numero">09</span> Repouso</p>
       <h2 id="t-perguntas">Perguntas frequentes</h2>
       <div class="perguntas">
         <details class="pergunta"><summary class="pergunta__titulo">O que é o Toada?</summary><p class="texto-2">Um app de treino, comida, água e descanso, com a Dani, uma IA que acompanha o seu dia e traz o que importa hoje.</p></details>
@@ -218,21 +250,28 @@
         <details class="pergunta"><summary class="pergunta__titulo">O que acontece com os meus dados? Como apago?</summary><p class="texto-2">Os dados de saúde são sensíveis: o Toada pede só o que usa e diz para quê. Você vê, corrige, baixa e apaga tudo em Você › Privacidade e dados.</p></details>
         <details class="pergunta"><summary class="pergunta__titulo">Tenho uma condição de saúde. Posso usar?</summary><p class="texto-2">Pode, com cuidado: em gravidez, doença dos rins ou uso de insulina, algumas funções ficam limitadas e a Dani pede o acompanhamento de um profissional.</p></details>
       </div>
-    </section>
-    <section class="site-parte site-chamada" aria-labelledby="t-chamada">
-      <h2 id="t-chamada">Quer usar o Toada?</h2>
+    </div>
+  </section>
+  <section class="cena cena--chamada site-chamada" data-fase="repouso" data-forma="anel" aria-labelledby="t-chamada">
+    <div class="cena__texto">
+      <p class="cena__fase"><span class="cena__numero">10</span> Repouso</p>
+      <h2 id="t-chamada" class="cena__titulo">Quer usar o Toada?</h2>
       <p class="texto-2">Deixe o seu e-mail. Quando o pedido for aceito, você recebe um e-mail para começar.</p>
       <a class="botao botao--contorno" href="pedir/">Pedir para entrar</a>
-    </section>
-    <footer class="site-rodape">
-      <nav class="lista" aria-label="Mais do Toada">
-        <a class="linha" href="guias/"><span class="linha__texto"><span class="linha__titulo">Guias</span></span><svg class="icone" aria-hidden="true"><use href="assets/icones/phosphor.svg#i-caret-right"/></svg></a>
-        <a class="linha" href="privacidade/"><span class="linha__texto"><span class="linha__titulo">Política de Privacidade</span></span><svg class="icone" aria-hidden="true"><use href="assets/icones/phosphor.svg#i-caret-right"/></svg></a>
-      </nav>
-      <p class="texto-2">O Toada não substitui médico, nutricionista nem profissional de educação física. Dúvidas sobre os seus dados: privacidade@duartecavalheiro.com.</p>
-      <p class="texto-2">Toada, 2026.</p>
-    </footer>
-  </div>
+    </div>
+  </section>
+  <footer class="site-rodape pulso-rodape">
+    <nav class="lista" aria-label="Mais do Toada">
+      <a class="linha" href="guias/"><span class="linha__texto"><span class="linha__titulo">Guias</span></span><svg class="icone" aria-hidden="true"><use href="assets/icones/phosphor.svg#i-caret-right"/></svg></a>
+      <a class="linha" href="privacidade/"><span class="linha__texto"><span class="linha__titulo">Política de Privacidade</span></span><svg class="icone" aria-hidden="true"><use href="assets/icones/phosphor.svg#i-caret-right"/></svg></a>
+    </nav>
+    <p class="texto-2">O Toada não substitui médico, nutricionista nem profissional de educação física. Dúvidas sobre os seus dados: privacidade@duartecavalheiro.com.</p>
+    <p class="texto-2">O ritmo da página é só o desenho do site: não mede nada de você.</p>
+    <p class="texto-2">Toada, 2026.</p>
+  </footer>
 </main>
+<div class="pulso-ritmo" role="group" aria-label="O ritmo da página, não uma medição sua" hidden>
+  <p class="pulso-ritmo__leitura"><span class="pulso-ritmo__numero num" data-ritmo-numero>60</span> <span class="pulso-ritmo__rotulo"><span>batidas da página</span> <span data-ritmo-fase>Repouso</span></span></p>
+</div>
 </body>
 </html>
