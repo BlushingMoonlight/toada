@@ -12,7 +12,7 @@
 'use strict';
 var VERSAO = 'toada-app-13';
 var BASE = [
-  './', 'index.html', 'entrar.html', 'codigo.html', 'pronta.html', 'app.js', 'motor.js', 'manifest.webmanifest',
+  './', 'index.html', 'entrar.html', 'codigo.html', 'app.js', 'motor.js', 'manifest.webmanifest',
   'comeco/comeco.js', 'comeco/nascimento.html', 'comeco/menos-de-14.html', 'comeco/consentimento.html', 'comeco/ia-fora.html', 'comeco/nome.html',
   'comeco/objetivo.html', 'comeco/modalidades.html', 'comeco/experiencia.html', 'comeco/onde-treina.html',
   'comeco/dias.html', 'comeco/corpo.html', 'comeco/rotina.html', 'comeco/triagem.html', 'comeco/cuidado.html',
@@ -21,6 +21,7 @@ var BASE = [
   'voce/excluir.html', 'voce/excluir-pedido.html', 'voce/responsavel.html', 'responsavel.html', 'convite.js',
   'voce/corpo.html', 'voce/saude.html', 'voce/saude-lesao.html', 'voce/saude-historico.html',
   'metas.js', 'pq.html', 'comida/index.html', 'comida/metas.html', 'comida/metas-mudar.html',
+  'hoje/index.html', 'hoje/conversa.html', 'hoje/hoje.js',
   'comida/comida.js', 'comida/registrar.html', 'comida/refeicao.html', 'comida/agua.html', 'comida/codigo.html', 'comida/nutrientes.html', 'voce/comida.html',
   'responsavel/responsavel.js', 'responsavel/entrar.html', 'responsavel/index.html', 'responsavel/confirmar.html', 'responsavel/adolescente.html',
   '../assets/config.js', '../assets/design/toada.js', '../assets/design/tokens.css', '../assets/design/componentes.css',

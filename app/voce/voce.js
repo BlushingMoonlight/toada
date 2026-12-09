@@ -173,6 +173,10 @@
   // ---------- Autorizar a IA fora do Brasil (V10, variante; DEC-167, DEC-179) ----------
   if (tela === 'V10' && pagina === 'dar-ia.html') {
     var caixaIa = $('concordo'), darIa = $('dar');
+    // Vindo da conversa com a Dani (a porta fechada por falta da autorização ou por texto antigo): volta para ela.
+    var daConversa = new URLSearchParams(location.search).get('de') === 'conversa';
+    var depoisIa = daConversa ? '../hoje/conversa.html' : 'privacidade.html';
+    if (daConversa) { var v = document.querySelector('.voltar'); v.setAttribute('href', depoisIa); v.lastChild.textContent = 'Dani'; }
     $('so-adolescente').hidden = !adolescente();
     caixaIa.addEventListener('change', function () { if (!darIa.hasAttribute('aria-busy')) darIa.disabled = !caixaIa.checked; });
     $('form-dar').addEventListener('submit', function (e) {
@@ -180,7 +184,7 @@
       if (!caixaIa.checked || darIa.hasAttribute('aria-busy')) return;
       T.tela.ocupado(darIa, true, 'Salvando'); avisar('dar-erro', '');
       T.chamar('consentimentos/mudar', { tipo: 'ia_fora_do_brasil', dado: true, versao: adolescente() ? T.VERSAO_IA_14 : T.VERSAO_IA }).then(function (r) {
-        if (r.ok) { location.replace('privacidade.html'); return; }
+        if (r.ok) { location.replace(depoisIa); return; }
         T.tela.ocupado(darIa, false); darIa.disabled = !caixaIa.checked; avisar('dar-erro', erroDe(r));
       });
     });
