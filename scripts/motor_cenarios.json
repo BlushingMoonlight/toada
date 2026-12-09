@@ -1,5 +1,5 @@
 {
-  "sobre": "Os 17 cenários inventados do toada-sistema (cenarios/cenarios.json) e a conta das metas que o servidor confere. Ver scripts/conferir_motor.mjs.",
+  "sobre": "Os 17 cenários inventados do toada-sistema (cenarios/cenarios.json), os casos de borda (cenarios/bordas.json: a data de nascimento sai de \"agora\" menos os anos e os dias de \"idade\") e a conta das metas que o servidor confere. Ver scripts/conferir_motor.mjs.",
   "agora": "2026-12-01T15:00:00Z",
   "cenarios": [
     {
@@ -1091,6 +1091,280 @@
           "remedio": false,
           "prefere_nao_dizer": false,
           "modo_cuidado": false
+        }
+      }
+    }
+  ],
+  "bordas": [
+    {
+      "borda": "B1",
+      "titulo": "Faz 18 anos hoje: já é adulto (perder gordura, com déficit)",
+      "idade": {
+        "anos": 18,
+        "dias": 0
+      },
+      "entrada": {
+        "objetivo": "perder_gordura",
+        "modalidades": [
+          "musculacao"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "comecando"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 178,
+          "peso_kg": 82,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        },
+        "antes": {
+          "diabetes_insulina": "nao",
+          "remedio_emagrecer": "nao",
+          "historico_ta": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 2217,
+        "calorias": 1848,
+        "proteina": 164,
+        "agua": 2.8,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "borda": "B2",
+      "titulo": "Faz 18 anos amanhã: ainda de 14 a 17 (ganhar massa: sem calorias à vista; perder gordura nem existe nessa faixa)",
+      "idade": {
+        "anos": 18,
+        "dias": -1
+      },
+      "entrada": {
+        "objetivo": "ganhar_massa",
+        "modalidades": [
+          "musculacao"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "comecando"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 178,
+          "peso_kg": 82,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        }
+      },
+      "metas": {
+        "gasto": null,
+        "calorias": null,
+        "proteina": 98,
+        "agua": 2.8,
+        "refeicoes": 4,
+        "restricoes": {
+          "faixa_etaria": "14-17",
+          "adolescente": true,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": true,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": false
+        }
+      }
+    },
+    {
+      "borda": "B3",
+      "titulo": "Modo cuidado: pressão sem controle, sem a liberação, quer perder gordura (o servidor fica sem déficit)",
+      "idade": {
+        "anos": 41,
+        "dias": 120
+      },
+      "entrada": {
+        "objetivo": "perder_gordura",
+        "modalidades": [
+          "caminhada",
+          "musculacao"
+        ],
+        "experiencias": {
+          "caminhada": {
+            "experiencia": "comecando"
+          },
+          "musculacao": {
+            "experiencia": "comecando"
+          }
+        },
+        "local_treino": "academia_pequena",
+        "dias_treino": 3,
+        "corpo": {
+          "sexo_calculo": "feminino",
+          "altura_cm": 163,
+          "peso_kg": 78,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "em_pe",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": false,
+          "pressao_sem_controle": true,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao",
+          "liberacao_medica": "ainda_nao"
+        },
+        "antes": {
+          "diabetes_insulina": "nao",
+          "remedio_emagrecer": "nao",
+          "historico_ta": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 1863,
+        "calorias": 1434,
+        "proteina": 156,
+        "agua": 2.7,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": false,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": false,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": true
+        }
+      }
+    },
+    {
+      "borda": "B4",
+      "titulo": "Modo cuidado: problema no coração, sem a liberação, quer ganhar massa",
+      "idade": {
+        "anos": 29,
+        "dias": 200
+      },
+      "entrada": {
+        "objetivo": "ganhar_massa",
+        "modalidades": [
+          "musculacao"
+        ],
+        "experiencias": {
+          "musculacao": {
+            "experiencia": "voltando"
+          }
+        },
+        "local_treino": "academia_completa",
+        "dias_treino": 4,
+        "corpo": {
+          "sexo_calculo": "masculino",
+          "altura_cm": 175,
+          "peso_kg": 70,
+          "sem_peso": false
+        },
+        "rotina_trabalho": "sentado",
+        "saude": {
+          "respondida": true,
+          "dor_peito": false,
+          "tontura_desmaio": false,
+          "problema_coracao": true,
+          "pressao_sem_controle": false,
+          "medico_evitar": false,
+          "osso_articulacao": false,
+          "outra_cronica": false,
+          "remedio_cronico": false,
+          "doenca_renal": false,
+          "gestacao": "nao"
+        },
+        "antes": {
+          "diabetes_insulina": "nao",
+          "remedio_emagrecer": "nao",
+          "historico_ta": "nao"
+        }
+      },
+      "metas": {
+        "gasto": 1985,
+        "calorias": 2183,
+        "proteina": 112,
+        "agua": 2.5,
+        "refeicoes": null,
+        "restricoes": {
+          "faixa_etaria": "18+",
+          "adolescente": false,
+          "sem_deficit": true,
+          "sem_calorias_a_vista": false,
+          "sem_meta_proteina_agua": false,
+          "sem_proteina_alta": true,
+          "gestacao": false,
+          "renal": false,
+          "insulina": false,
+          "ta": false,
+          "remedio": false,
+          "prefere_nao_dizer": false,
+          "modo_cuidado": true
         }
       }
     }
