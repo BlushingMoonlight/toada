@@ -21,6 +21,9 @@
     <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
     <div class="conteudo" id="conteudo">
     <p class="texto-2" id="para-dia" hidden>Para <span id="para-dia-data"></span></p>
+    <div class="bloco" id="lendo-foto" aria-busy="true" aria-label="Olhando a foto" hidden><span class="esqueleto"></span><span class="esqueleto"></span><p class="texto-2" id="lendo-foto-texto" hidden>Olhando a foto…</p></div>
+    <div class="aviso aviso--atencao" id="foto-aviso" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><div class="aviso__corpo"><p data-texto></p><button class="botao botao--texto" type="button" id="foto-buscar">Buscar pelo nome</button></div></div>
+    <input type="file" id="foto-arquivo" accept="image/*" hidden>
     <form class="campo" id="form-busca" role="search" novalidate><label class="campo__rotulo" for="busca">O que você comeu?</label><input class="campo__entrada" id="busca" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" aria-describedby="busca-erro">
       <span class="campo__erro" id="busca-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></form>
     <div class="acoes" id="outros-jeitos"><a class="botao botao--contorno" id="ir-codigo" href="codigo.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barcode"/></svg>Ler código de barras</a></div>
@@ -38,12 +41,14 @@
       <p class="texto-2" id="sem-recentes" hidden>As refeições que você repete aparecem aqui.</p></section>
     <section class="bloco" aria-labelledby="t-freq" id="bloco-frequentes" hidden><h2 class="bloco__titulo" id="t-freq">Os que você mais registra</h2><div class="lista" id="frequentes"></div></section>
     </div>
+    <div class="bloco" id="foto-pedido" hidden><p class="texto-2">A foto vai para a Anthropic (fora do Brasil) só para estimar a refeição, e é apagada depois.</p><div class="acoes"><button class="botao botao--texto" type="button" id="foto-agora-nao">Agora não</button></div></div>
     <div class="aviso aviso--risco" id="registrar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
     </div>
   </div>
   <div class="tela__conteudo" id="ver-confira" hidden>
     <header class="cabecalho"><a class="voltar" id="voltar-confira" href="registrar.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span id="voltar-confira-nome">Registrar</span></a><span class="cabecalho__titulo">Confira a refeição</span></header>
     <p class="texto-2">Confira a porção de cada item antes de salvar.</p>
+    <div class="aviso aviso--atencao" id="foto-confira" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
     <section class="bloco" aria-labelledby="t-itens"><h2 class="bloco__titulo" id="t-itens">Almoço</h2><div class="itens" id="itens"></div><div class="acoes"><button class="botao botao--texto" type="button" id="acrescentar"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-plus"/></svg>Acrescentar item</button></div></section>
     <section class="bloco" aria-labelledby="t-total" id="bloco-total" hidden><h2 class="bloco__titulo" id="t-total">Total</h2><p><button class="aprox" type="button" aria-expanded="false" aria-controls="faixa" id="total-kcal"><span class="num" id="total-kcal-num"></span> kcal <svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg></button><span id="total-prot"></span></p>
       <span class="aprox__faixa" id="faixa" hidden></span>
@@ -51,6 +56,7 @@
     <div class="aviso aviso--risco" id="salvar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
   </div>
   <div class="acao-fixa" id="acao">
+    <button class="botao botao--principal" type="button" id="fotografar" hidden><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Tirar foto</span></button>
     <button class="botao botao--principal" type="submit" form="form-busca" id="buscar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Buscar alimento</span></button>
     <button class="botao botao--principal" type="button" id="salvar" hidden><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Salvar refeição</span></button>
   </div>

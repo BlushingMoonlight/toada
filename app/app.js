@@ -54,7 +54,8 @@
     var token = opcoes.token || (opcoes.comSessao !== false && s && s.token);
     if (token) cab.Authorization = 'Bearer ' + token;
     var ctl = typeof AbortController === 'function' ? new AbortController() : null;
-    var relogio = ctl ? setTimeout(function () { ctl.abort(); }, ESPERA_MS) : null;
+    // opcoes.espera: quem espera mais (a foto da refeição, que a IA olha: até 60 s).
+    var relogio = ctl ? setTimeout(function () { ctl.abort(); }, opcoes.espera || ESPERA_MS) : null;
     return fetch(API + CAMINHO + caminho, {
       method: 'POST', headers: cab, body: JSON.stringify(corpo || {}), credentials: 'omit', cache: 'no-store',
       signal: ctl ? ctl.signal : undefined,
@@ -83,6 +84,8 @@
   // v2: o texto diz Anthropic (DEC-186 do toada-sistema).
   T.VERSAO_IA = 'ia-fora-v2-rascunho';
   T.VERSAO_IA_14 = 'ia-fora-14-v2-rascunho';
+  // A versão do texto das fotos das refeições à IA (o pedido antes da primeira foto, em C2; DEC-072, DEC-190).
+  T.VERSAO_FOTOS = 'fotos-v1-rascunho';
   T.sessao = function () { var s = ler(SESSAO); return s && typeof s.token === 'string' ? s : null; };
   T.guardarSessao = function (r, email) {
     gravar(SESSAO, { token: r.token, email: email, faixa_etaria: r.faixa_etaria || null, estado: r.estado || null, desde: new Date().toISOString() });
