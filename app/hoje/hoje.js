@@ -305,6 +305,8 @@
       atual.semCalorias = pausa === 'calorias';
       // A mensagem da Dani para hoje (vazia até a Q-226). Com a Dani fora do ar, o texto fixo de que ela volta logo.
       var fala = h.mensagem_dia || ((h.ia || {}).motivo === 'fora_do_ar' ? 'A Dani está fora do ar por alguns minutos e volta logo. Enquanto isso, o app segue funcionando: você pode registrar comida, água e treino normalmente.' : '');
+      // No sofrimento (7.5), o resto do Hoje pausa: nem a fala do dia nem o "fora do ar".
+      if (pausa === 'tudo') fala = '';
       $('dani-fala').textContent = fala || ''; $('dani').hidden = !fala;
       // As ações rápidas: "Registrar refeição" só quando não é a principal (arvore.md, H); "+ água" sempre que dá para
       // registrar. No sofrimento (7.5), o resto do app pausa: sem metas e sem atalhos.
@@ -532,16 +534,17 @@
       mostrarProposta(r.proposta || null);
       $('carregando').hidden = true; $('falhou').hidden = true; conversa.hidden = false;
       mostrarPorta(r.porta || null);
-      // A mensagem que não saiu, a menos que o servidor já a tenha (o mesmo id_local, se o histórico o traz; senão, o
-      // mesmo texto na última mensagem da pessoa): aí ela já está na conversa e não se desenha de novo.
+      // A mensagem que não saiu fica sempre, com o "Tentar de novo" (o mesmo id_local não grava em dobro, DEC-210). Se o
+      // histórico parece já tê-la (o mesmo id_local, se vier; senão, o mesmo texto na última mensagem da pessoa), só o
+      // balão dela não se desenha de novo: um texto igual pode ser outra mensagem, e nada se perde sem aviso.
       var pend = lerPendente();
       if (pend) {
         var dela = msgs.filter(function (m) { return m && m.papel === 'pessoa'; });
         var ultima = dela[dela.length - 1];
         var ja = msgs.some(function (m) { return m && m.id_local && m.id_local === pend.id_local; }) ||
           (!!ultima && !ultima.id_local && ultima.texto === pend.texto);
-        if (ja) gravarPendente(null);
-        else { conversa.appendChild(balao(pend.texto, true)); blocoFalhou(pend); }
+        if (!ja) conversa.appendChild(balao(pend.texto, true));
+        blocoFalhou(pend);
       }
       rolarAoFim();
     }
