@@ -118,13 +118,16 @@
     var atual = null;   // o último { hoje, comida } que chegou
     var T192 = ['tel:192', 'Ligar para o 192'], T188 = ['tel:188', 'Ligar para o 188'];
     // Os títulos e os botões dos alertas (os mesmos de V6, voz.md seção 7 e ia.md seção 9); o texto é o que o servidor
-    // manda (toada.texto_fixo, da faixa). Vermelho só para dor no peito e rabdomiólise (DEC-045); nelas, a ação
-    // principal vira ligar para o 192.
+    // manda (toada.texto_fixo, da faixa). Com um alerta aberto, a ação principal é a mais segura: o primeiro telefone
+    // do alerta (188 no sofrimento e no transtorno alimentar, 192 nos outros); sem telefone (energia baixa), não há
+    // ação principal, e "Registrar refeição" nunca é a principal. Vermelho só para dor no peito e rabdomiólise
+    // (DEC-045). pausa: 'tudo' (7.5: o resto do app pausa, sem metas nem atalhos) ou 'calorias' (7.4: as calorias e o
+    // total do dia somem). O transtorno alimentar (7.4) vem sem título, como fala da Dani, com "Continuar conversando".
     var ALERTAS = {
       dor_peito: { titulo: 'Pare o treino agora', tel: [T192], botao: 'Já passei por um médico', risco: true },
       rabdomiolise: { titulo: 'Pare o treino e procure atendimento hoje', tel: [T192], botao: 'Já tive atendimento', risco: true },
-      sofrimento: { titulo: 'Você não precisa passar por isso só', tel: [T188, T192], botao: 'Já tive atendimento' },
-      transtorno_alimentar: { titulo: 'A sua relação com a comida importa mais que qualquer número', tel: [T188], botao: 'Já tive atendimento' },
+      sofrimento: { titulo: 'Você não precisa passar por isso só', tel: [T188, T192], botao: 'Já tive atendimento', pausa: 'tudo' },
+      transtorno_alimentar: { dani: true, tel: [T188], botao: 'Já tive atendimento', pausa: 'calorias' },
       exame_critico: { titulo: 'Procure um médico agora', tel: [T192], botao: 'Já tive atendimento' },
       energia_baixa: { titulo: 'Energia baixa', botao: 'Já falei com um profissional' },
     };
@@ -154,12 +157,21 @@
       if (texto) c.appendChild(el('p', null, texto));
       av.appendChild(c); return { av: av, corpo: c };
     }
+    // A fala da Dani, sem título (a 7.4): o mesmo desenho da mensagem do dia.
+    function falaDani(texto) {
+      var d = el('div', 'dani dani--titulo'); d.setAttribute('role', 'status');
+      var m = el('span', 'dani__marca'); m.appendChild(icone('i-sparkle', 'icone--pequeno')); d.appendChild(m);
+      var c = el('div', 'dani__corpo'); c.appendChild(el('span', 'dani__nome', 'Dani')); c.appendChild(el('p', 'dani__fala', texto));
+      d.appendChild(c); return { av: d, corpo: c };
+    }
     function avisoAlerta(a) {
       var tx = ALERTAS[a.motivo] || ALERTA_OUTRO;
-      var x = aviso(tx.risco ? 'aviso--risco' : 'aviso--atencao', tx.risco ? 'i-first-aid-kit' : 'i-warning', tx.titulo, a.texto || '');
+      var principal = (tx.tel || [])[0] || null;
+      var x = tx.dani ? falaDani(a.texto || '') : aviso(tx.risco ? 'aviso--risco' : 'aviso--atencao', tx.risco ? 'i-first-aid-kit' : 'i-warning', tx.titulo, a.texto || '');
       var acoes = el('div', 'acoes');
-      // O 192 da ação principal não se repete aqui.
-      (tx.tel || []).forEach(function (t) { if (tx.risco && t === T192) return; var l = el('a', 'botao botao--texto', t[1]); l.href = t[0]; acoes.appendChild(l); });
+      // O telefone da ação principal não se repete aqui; os outros ficam (o 192 no sofrimento).
+      (tx.tel || []).forEach(function (t) { if (t === principal) return; var l = el('a', 'botao botao--texto', t[1]); l.href = t[0]; acoes.appendChild(l); });
+      if (tx.dani) { var cv = el('a', 'botao botao--texto', 'Continuar conversando'); cv.href = 'conversa.html?de=H'; acoes.appendChild(cv); }
       if (a.pode_encerrar !== false && a.id) {
         // Confirmação de nível 1, como em V6: o primeiro toque pergunta; "Confirmar" fecha o alerta.
         var abrir = el('button', 'botao botao--texto', tx.botao); abrir.type = 'button';
@@ -187,7 +199,7 @@
         acoes.appendChild(abrir);
         x.corpo.appendChild(acoes); x.corpo.appendChild(conf);
       } else if (acoes.children.length) x.corpo.appendChild(acoes);
-      return { av: x.av, tel: tx.risco ? T192 : null };
+      return { av: x.av, tel: principal, pausa: tx.pausa || null };
     }
     function avisoResponsavel() {
       var x = aviso('aviso--atencao', 'i-lock', 'Falta o seu responsável',
@@ -217,12 +229,12 @@
       acoes.appendChild(b); x.corpo.appendChild(acoes); x.corpo.appendChild(msg);
       return x.av;
     }
-    // Devolve o 192 quando a ação principal vira ligar (alerta de risco).
+    // Com um alerta aberto, devolve { tel, pausa }: o telefone da ação principal e o que pausa no Hoje.
     function mostrarEspera(h) {
       var box = $('espera'); box.textContent = '';
       var e = (h.espera || [])[0];
       if (!e) return null;
-      if (e.tipo === 'alerta_seguranca') { var x = avisoAlerta(e); box.appendChild(x.av); return x.tel; }
+      if (e.tipo === 'alerta_seguranca') { var x = avisoAlerta(e); box.appendChild(x.av); return { tel: x.tel, pausa: x.pausa }; }
       if (e.tipo === 'conta_pausada') { box.appendChild(aviso('aviso--atencao', 'i-lock', 'Conta pausada', 'Você pode ver tudo e baixar seus dados.').av); return null; }
       if (e.tipo === 'aguardando_responsavel') { box.appendChild(avisoResponsavel()); return null; }
       if (e.tipo === 'proposta' && h.proposta) {
@@ -255,7 +267,7 @@
       sem_consentimento: ['Sem a permissão dos dados de saúde', 'Sem ela, o Toada não guarda o que você come e bebe. Dá para dar a permissão de novo em Privacidade e dados.'],
       sem_perfil: ['As metas ainda não estão prontas', 'As respostas do começo ainda não chegaram ao servidor. Com internet, elas sobem sozinhas, e as metas aparecem aqui.'],
     };
-    function mostrarComida(h, c) {
+    function mostrarComida(h, c, semCalorias) {
       var bloco = $('bloco-comida'), ms = $('metas'); ms.textContent = '';
       var mm = h.metas || {};
       $('gestacao').hidden = true; $('sem-refeicao').hidden = true;
@@ -269,7 +281,7 @@
       // Sem o que comeu (o 30 não respondeu), o bloco não aparece: nada de número inventado.
       if (!c || !c.ok) { bloco.hidden = true; return; }
       var m = mm.metas || {}, t = c.total || {}, sm = mm.sem_meta || {};
-      var sem = h.faixa === '14_17' || sm.calorias_a_vista === true || c.sem_calorias_a_vista === true;
+      var sem = semCalorias === true || h.faixa === '14_17' || sm.calorias_a_vista === true || c.sem_calorias_a_vista === true;
       var pct = function (f, meta) { return tem(meta) && Number(meta) > 0 ? (Number(f) || 0) / Number(meta) * 100 : null; };
       var PQ = function (n) { return '../pq.html?numero=' + n + '&de=hoje'; };
       if (!sem && tem(m.calorias)) ms.appendChild(linhaMeta('Calorias', inteiro(t.kcal || 0), inteiro(m.calorias), 'kcal', pct(t.kcal, m.calorias), PQ('calorias')));
@@ -289,20 +301,22 @@
       // A sessão deste aparelho acompanha o estado que o servidor diz.
       if (h.estado === 'ativa') T.contaAbriu();
       var pausada = h.estado === 'pausada', espera = h.estado === 'aguardando_responsavel';
-      var tel = mostrarEspera(h);
+      var alerta = mostrarEspera(h), tel = alerta && alerta.tel, pausa = alerta && alerta.pausa;
+      atual.semCalorias = pausa === 'calorias';
       // A mensagem da Dani para hoje (vazia até a Q-226). Com a Dani fora do ar, o texto fixo de que ela volta logo.
       var fala = h.mensagem_dia || ((h.ia || {}).motivo === 'fora_do_ar' ? 'A Dani está fora do ar por alguns minutos e volta logo. Enquanto isso, o app segue funcionando: você pode registrar comida, água e treino normalmente.' : '');
       $('dani-fala').textContent = fala || ''; $('dani').hidden = !fala;
-      // As ações rápidas: "Registrar refeição" só quando não é a principal (arvore.md, H); "+ água" sempre que dá para registrar.
-      var registra = !pausada && !espera;
+      // As ações rápidas: "Registrar refeição" só quando não é a principal (arvore.md, H); "+ água" sempre que dá para
+      // registrar. No sofrimento (7.5), o resto do app pausa: sem metas e sem atalhos.
+      var registra = !pausada && !espera && pausa !== 'tudo';
       $('atalhos').hidden = !registra;
-      $('atalho-registrar').hidden = !tel;
-      if (pausada || espera) $('bloco-comida').hidden = true; else mostrarComida(h, c);
+      $('atalho-registrar').hidden = !alerta;
+      if (pausada || espera || pausa === 'tudo') $('bloco-comida').hidden = true; else mostrarComida(h, c, pausa === 'calorias');
       $('bloco-pausada').hidden = !pausada;
       estado('conteudo');
       // O treino de hoje chega com as entregas 2 e 3: até lá, a ação principal é "Registrar refeição" (como no Hoje do
-      // modo cuidado); com um alerta de risco, ligar para o 192.
-      acao(tel ? 'ligar' : registra ? 'registrar' : null, tel);
+      // modo cuidado); com um alerta aberto, ligar (ou nenhuma, sem telefone).
+      acao(tel ? 'ligar' : alerta ? null : registra ? 'registrar' : null, tel);
       mostrarFila();
     }
 
@@ -329,7 +343,7 @@
         T.tela.ocupado(b, false);
         if (r.ok && Array.isArray(r.registros)) {
           var novo = r.registros.filter(function (x) { return x && x.id_local === id; })[0] || r.registros[r.registros.length - 1];
-          if (atual && atual.comida && atual.comida.ok) { atual.comida.agua = { ml: Number(r.ml) || 0 }; mostrarComida(atual.hoje, atual.comida); }
+          if (atual && atual.comida && atual.comida.ok) { atual.comida.agua = { ml: Number(r.ml) || 0 }; mostrarComida(atual.hoje, atual.comida, atual.semCalorias); }
           recado(aguaTexto(novo ? novo.ml : (r.recipiente_ml || 250)) + ' de água.', novo && novo.id ? function () { apagarAgua(novo.id); } : null);
           return;
         }
@@ -348,7 +362,7 @@
       T.chamar('agua/apagar', { id: id }).then(function (r) {
         if (r.ok && Array.isArray(r.registros)) {
           tirarRecado();
-          if (atual && atual.comida && atual.comida.ok) { atual.comida.agua = { ml: Number(r.ml) || 0 }; mostrarComida(atual.hoje, atual.comida); }
+          if (atual && atual.comida && atual.comida.ok) { atual.comida.agua = { ml: Number(r.ml) || 0 }; mostrarComida(atual.hoje, atual.comida, atual.semCalorias); }
           return;
         }
         recado(falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.desfazer, function () { apagarAgua(id); });
@@ -437,14 +451,22 @@
     // ---------- A mensagem que não saiu: fica nesta aba, com "Tentar de novo" e o mesmo id_local ----------
     var lerPendente = function () { try { var v = sessionStorage.getItem(PENDENTE); var p = v ? JSON.parse(v) : null; return p && p.dono === T.sessao().email ? p : null; } catch (e) { return null; } };
     var gravarPendente = function (p) { try { if (p) sessionStorage.setItem(PENDENTE, JSON.stringify(p)); else sessionStorage.removeItem(PENDENTE); } catch (e) { /* só nesta tela */ } };
-    function blocoFalhou(pend) {
+    // antiga: o 20 disse reenvio_antigo (a conversa seguiu depois dela). Aí a pessoa escolhe "Mandar de novo", como
+    // mensagem nova, com um id_local novo (DEC-210); nada sai sozinho. Os textos são provisórios (Q-278).
+    function blocoFalhou(pend, antiga) {
       var velho = document.getElementById('nao-saiu'); if (velho) velho.remove();
-      var b = el('div', 'bloco falhou'); b.id = 'nao-saiu'; b.setAttribute('role', 'alert');
-      b.appendChild(icone('i-warning-circle'));
-      b.appendChild(el('p', 'falhou__titulo', 'A Dani não conseguiu responder agora'));
-      b.appendChild(el('p', null, 'Sua mensagem está guardada.'));
-      var ac = el('div', 'acoes'), t = el('button', 'botao botao--suave', 'Tentar de novo'); t.type = 'button';
-      t.addEventListener('click', function () { b.remove(); mandar(pend, true); });
+      var b = el('div', 'bloco falhou'); b.id = 'nao-saiu'; b.setAttribute('role', antiga ? 'status' : 'alert');
+      b.appendChild(icone(antiga ? 'i-info' : 'i-warning-circle'));
+      b.appendChild(el('p', 'falhou__titulo', antiga ? 'A conversa seguiu depois desta mensagem' : 'A Dani não conseguiu responder agora'));
+      b.appendChild(el('p', null, antiga ? 'Dá para mandar de novo, como mensagem nova.' : 'Sua mensagem está guardada.'));
+      var lembra = el('p', 'texto-2', 'Primeiro, mande de novo a mensagem que não saiu.'); lembra.id = 'nao-saiu-lembra'; lembra.hidden = true;
+      b.appendChild(lembra);
+      var ac = el('div', 'acoes'), t = el('button', 'botao botao--suave', antiga ? 'Mandar de novo' : 'Tentar de novo'); t.type = 'button'; t.id = 'tentar-msg';
+      t.addEventListener('click', function () {
+        b.remove();
+        if (antiga) mandar({ texto: pend.texto, id_local: T.novoId(), tela: pend.tela, dono: pend.dono }, true);
+        else mandar(pend, true);
+      });
       ac.appendChild(t); b.appendChild(ac);
       conversa.appendChild(b); rolarAoFim();
     }
@@ -470,9 +492,14 @@
           mostrarPorta(porta); rolarAoFim();
           return;
         }
-        // O mesmo número já foi com outro texto, ou a mensagem já não é a última da pessoa (reenvio_antigo): vai como
-        // mensagem nova, com número novo (o balão dela fica onde está).
-        if ((r.motivo === 'id_local_repetido' || r.motivo === 'reenvio_antigo') && !pend.renumerada) {
+        // A conversa seguiu depois desta mensagem: sem erro, a pessoa escolhe "Mandar de novo" (DEC-210).
+        if (r.motivo === 'reenvio_antigo') {
+          gravarPendente(null); mostrarPorta(porta); blocoFalhou(pend, true);
+          return;
+        }
+        // O mesmo número já foi com outro texto: vai sozinho como mensagem nova, com número novo, uma vez só (o balão
+        // dela fica onde está).
+        if (r.motivo === 'id_local_repetido' && !pend.renumerada) {
           pend = { texto: pend.texto, id_local: T.novoId(), tela: pend.tela, dono: pend.dono, renumerada: true };
           mandar(pend, true);
           return;
@@ -486,7 +513,10 @@
           return;
         }
         if (r.status === 400 || r.motivo === 'texto_invalido' || r.motivo === 'pedido_invalido') {
-          gravarPendente(null); if (bolha) bolha.remove(); campo.value = pend.texto; mostrarPorta(porta); return;
+          gravarPendente(null); campo.value = pend.texto;
+          // No "Tentar de novo", o balão velho sai com a conversa vinda do servidor.
+          if (bolha) { bolha.remove(); mostrarPorta(porta); } else carregar();
+          return;
         }
         if (r.status === 401) return;   // a sessão acabou: o app já foi para a entrada
         // Sem rede, servidor fora ou erro: a mensagem fica, com "Tentar de novo" (o mesmo id_local).
@@ -502,8 +532,17 @@
       mostrarProposta(r.proposta || null);
       $('carregando').hidden = true; $('falhou').hidden = true; conversa.hidden = false;
       mostrarPorta(r.porta || null);
+      // A mensagem que não saiu, a menos que o servidor já a tenha (o mesmo id_local, se o histórico o traz; senão, o
+      // mesmo texto na última mensagem da pessoa): aí ela já está na conversa e não se desenha de novo.
       var pend = lerPendente();
-      if (pend) { conversa.appendChild(balao(pend.texto, true)); blocoFalhou(pend); }
+      if (pend) {
+        var dela = msgs.filter(function (m) { return m && m.papel === 'pessoa'; });
+        var ultima = dela[dela.length - 1];
+        var ja = msgs.some(function (m) { return m && m.id_local && m.id_local === pend.id_local; }) ||
+          (!!ultima && !ultima.id_local && ultima.texto === pend.texto);
+        if (ja) gravarPendente(null);
+        else { conversa.appendChild(balao(pend.texto, true)); blocoFalhou(pend); }
+      }
       rolarAoFim();
     }
     function carregar() {
@@ -521,7 +560,11 @@
       e.preventDefault();
       var texto = campo.value.trim();
       if (!texto || mandando || campo.disabled) return;
-      if (lerPendente()) return;   // primeiro, a que não saiu ("Tentar de novo")
+      // Primeiro, a que não saiu: o foco vai ao "Tentar de novo", com a frase que diz por quê.
+      if (lerPendente() && document.getElementById('tentar-msg')) {
+        $('nao-saiu-lembra').hidden = false; $('tentar-msg').focus(); $('tentar-msg').scrollIntoView({ block: 'center' });
+        return;
+      }
       campo.value = '';
       mandar({ texto: texto.slice(0, 2000), id_local: T.novoId(), tela: de, dono: T.sessao().email }, false);
     });

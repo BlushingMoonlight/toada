@@ -10,7 +10,7 @@
   - Os avisos (Web Push) entram no PR 25.
 */
 'use strict';
-var VERSAO = 'toada-app-13';
+var VERSAO = 'toada-app-14';
 var BASE = [
   './', 'index.html', 'entrar.html', 'codigo.html', 'app.js', 'motor.js', 'manifest.webmanifest',
   'comeco/comeco.js', 'comeco/nascimento.html', 'comeco/menos-de-14.html', 'comeco/consentimento.html', 'comeco/ia-fora.html', 'comeco/nome.html',
