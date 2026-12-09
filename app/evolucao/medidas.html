@@ -1,0 +1,46 @@
+<!doctype html>
+<html data-tela="E6" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Medidas do corpo · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span id="voltar-nome">Evolução</span></a><span class="cabecalho__titulo" id="titulo">Medidas do corpo</span></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <div class="vazio" id="m-vazio" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-ruler"/></svg><p class="vazio__titulo">Nenhuma medida ainda</p><p>A cintura é a sugerida. As outras ficam disponíveis, e a Dani não pede nenhuma.</p></div>
+    <section class="bloco" id="m-bloco" aria-labelledby="t-med" hidden><h2 class="bloco__titulo" id="t-med">As que você acompanha</h2><div class="lista" id="m-lista"></div><p class="texto-2" id="m-regra">"Mudou" só quando a tendência de 3 medidas passa de 2 cm.</p></section>
+    <div class="lista" id="m-atalhos"><a class="linha" href="medidas-guia.html"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><span class="linha__texto"><span class="linha__titulo">Como medir</span><span class="linha__sub">Onde passar a fita, o lado direito por padrão</span></span><svg class="icone linha__fim" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a><a class="linha" id="m-outra" href="medidas-registrar.html?todas=1"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-plus"/></svg><span class="linha__texto"><span class="linha__titulo">Acompanhar outra medida</span><span class="linha__sub">Abdômen, pescoço, braço, coxa e outras</span></span></a></div>
+    <div id="altura" hidden><p><span class="num" id="altura-cm"></span> cm<span id="altura-quando"></span></p><p class="texto-2" id="altura-texto"></p></div>
+    </div>
+  </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <a class="botao botao--principal" id="registrar" href="medidas-registrar.html">Registrar medidas</a>
+    <button class="botao botao--principal" type="button" id="tentar">Tentar de novo</button>
+  </div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chart-line-up"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chart-line-up-cheio"/></svg>Evolução</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="evolucao.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

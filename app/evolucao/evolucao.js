@@ -8,6 +8,9 @@
   - Registrar peso: sem internet, a pesagem entra na fila do aparelho com o id_local (o servidor não grava duas vezes) e
     a tela volta a Peso e cintura dizendo que ela sobe quando a conexão voltar. De 14 a 17, com a conta à espera do
     responsável, nada se grava, nem no aparelho.
+  - Medidas do corpo (E6, DEC-271, workflow 64): as que a pessoa acompanha, com "mudou" ou "ficou igual" pelo servidor;
+    "Acompanhar outra medida" abre o Registrar com as 11. De 14 a 17, só a Altura. Sem fila sem internet: as medidas
+    pedem a tela aberta, e a falha de rede diz para salvar de novo.
   - Os dados dos dois PQ vêm do próprio /evolucao/peso: nada de saúde vai no endereço da página.
   - Nada do que vem do servidor vai para o HTML como código: só textContent.
 */
@@ -55,6 +58,7 @@
   var VAZIOS = {
     sem_consentimento: ['Sem a permissão dos dados de saúde', 'Sem ela, o Toada não guarda o seu peso nem as suas medidas. Dá para dar a permissão de novo em Privacidade e dados.', true],
     aguardando: ['Falta o seu responsável', 'A evolução abre quando o seu responsável confirmar o vínculo. Até lá, nada fica guardado, nem neste aparelho.'],
+    so_18_ou_mais: ['As medidas do corpo são a partir dos 18 anos', 'Até lá, o Toada acompanha a sua altura, a cada 3 meses.'],
     so_18: ['A evolução do corpo é a partir dos 18 anos', 'Até lá, o Toada acompanha a sua altura e os seus treinos, sem peso nem medidas.'],
   };
   function estado(qual, texto) {
@@ -97,6 +101,15 @@
     return f;
   }
 
+  // "A próxima medida em 2 meses" (a altura de 14 a 17, a cada 3 meses).
+  function textoProxima(iso) {
+    if (!iso) return 'A cada 3 meses';
+    var d = String(iso).slice(0, 10).split('-'), h = HOJE.split('-');
+    var meses = (Number(d[0]) - Number(h[0])) * 12 + Number(d[1]) - Number(h[1]);
+    if (iso.slice(0, 10) <= HOJE) return 'Já pode medir de novo';
+    return meses <= 0 ? 'A próxima medida este mês' : meses === 1 ? 'A próxima medida em 1 mês' : 'A próxima medida em ' + meses + ' meses';
+  }
+
   // ---------- E: Evolução ----------
   if (tela === 'E') {
     carregar('evolucao', function (r) {
@@ -112,6 +125,16 @@
       $('e-vazio').hidden = !!t;
       if (!adulto) $('e-vazio-texto').textContent = 'O primeiro resumo chega no domingo.';
       else if (tem(p.pesagens_no_total) && Number(p.pesagens_no_total) > 0) $('e-vazio-texto').textContent = 'Com 3 pesagens ou mais, em dias diferentes, a tendência aparece. O primeiro resumo chega no domingo.';
+      // O atalho de Medidas do corpo (E6); de 14 a 17, a Altura com a próxima medida.
+      var m = r.medidas || {}, alt = r.altura;
+      $('e-medidas').hidden = !adulto;
+      if (adulto) {
+        var ms = $('e-medidas-sub');
+        if (m.cintura && tem(m.cintura.cm)) { ms.textContent = 'Cintura '; ms.appendChild(num(umaCasa(m.cintura.cm))); ms.appendChild(document.createTextNode(' cm')); }
+        else ms.textContent = 'A cintura e as outras, quando você quiser';
+      }
+      $('e-altura').hidden = adulto || !alt;
+      if (!adulto && alt) $('e-altura-sub').textContent = textoProxima(alt.proxima);
       estado('conteudo');
       if (adulto) acao('registrar'); else $('acao').hidden = true;
     });
@@ -233,6 +256,114 @@
           : 'Não deu para salvar agora. Tente de novo em alguns minutos.');
       });
     });
+  }
+
+  // ---------- E6: Medidas do corpo, Registrar medidas e Como medir (DEC-271) ----------
+  // Os nomes do dicionário (conhecimento/medidas/pontos-e-guia.md), na ordem dele.
+  var MEDIDAS = [['cintura', 'Cintura'], ['abdomen', 'Abdômen'], ['quadril', 'Quadril'], ['pescoco', 'Pescoço'], ['torax', 'Tórax'],
+    ['braco_relaxado', 'Braço relaxado'], ['braco_contraido', 'Braço contraído'], ['antebraco', 'Antebraço'],
+    ['coxa_proximal', 'Coxa proximal'], ['coxa_medial', 'Coxa medial'], ['panturrilha', 'Panturrilha']];
+  var nomeDe = function (t) { for (var i = 0; i < MEDIDAS.length; i++) if (MEDIDAS[i][0] === t) return MEDIDAS[i][1]; return t; };
+  function linhaMedida(m) {
+    var a = el('a', 'linha'); a.href = 'medidas-guia.html';
+    var ic = document.createElementNS(SVG, 'svg'); ic.setAttribute('class', 'icone linha__icone'); ic.setAttribute('aria-hidden', 'true');
+    var u = document.createElementNS(SVG, 'use'); u.setAttribute('href', '../../assets/icones/phosphor.svg#i-ruler'); ic.appendChild(u); a.appendChild(ic);
+    var tx = el('span', 'linha__texto'), ti = el('span', 'linha__titulo'), sub = el('span', 'linha__sub');
+    var lado = m.lado ? ' (' + m.lado + ')' : '';
+    var ult = m.ultima, ultimas = m.ultimas || [];
+    if (ult && tem(ult.cm)) { ti.textContent = nomeDe(m.tipo) + lado + ': '; ti.appendChild(num(umaCasa(ult.cm))); ti.appendChild(document.createTextNode(' cm')); }
+    else ti.textContent = nomeDe(m.tipo) + lado;
+    var partes = [];
+    if (m.mudou) partes.push(m.mudou.mudou ? (m.mudou.sentido === 'caiu' ? 'caiu ' : 'subiu ') + umaCasa(Math.abs(m.mudou.cm)) + ' cm' : 'ficou igual');
+    if (ultimas.length >= 3) partes.push('as 3 últimas: ' + ultimas.map(function (x) { return umaCasa(x.cm); }).join(', ') + ' cm');
+    else if (ult) partes.push('medida em ' + diaMes(diaLocal(ult.medido_em)));
+    else partes.push('Ainda sem medida');
+    sub.textContent = partes.join(' · ');
+    tx.appendChild(ti); tx.appendChild(sub); a.appendChild(tx);
+    var fim = document.createElementNS(SVG, 'svg'); fim.setAttribute('class', 'icone linha__fim'); fim.setAttribute('aria-hidden', 'true');
+    var u2 = document.createElementNS(SVG, 'use'); u2.setAttribute('href', '../../assets/icones/phosphor.svg#i-caret-right'); fim.appendChild(u2); a.appendChild(fim);
+    return a;
+  }
+  function mostrarMedidas(r) {
+    if (r.faixa_etaria !== '18+') {
+      // De 14 a 17: só a altura (DEC-066), sem ação.
+      $('titulo').textContent = 'Altura'; document.title = 'Altura · Toada';
+      ['m-vazio', 'm-bloco', 'm-atalhos'].forEach(function (id) { $(id).hidden = true; });
+      $('altura').hidden = !r.altura;
+      if (r.altura) {
+        $('altura-cm').textContent = inteiro(r.altura.cm);
+        $('altura-quando').textContent = r.altura.medida_em ? ' · medida em ' + textoDoDia(diaLocal(r.altura.medida_em)) : '';
+        var p = textoProxima(r.altura.proxima);
+        $('altura-texto').textContent = 'Na sua idade, o Toada acompanha só a altura, a cada 3 meses. ' + p.replace('A próxima medida', 'A próxima') + '.';
+      } else { vazio('so_18'); return; }
+      estado('conteudo'); $('acao').hidden = true; return;
+    }
+    var nenhuma = !Number(r.registradas);
+    $('m-vazio').hidden = !nenhuma; $('m-bloco').hidden = nenhuma;
+    var lista = $('m-lista'); lista.textContent = '';
+    (r.medidas || []).forEach(function (m) { lista.appendChild(linhaMedida(m)); });
+    // Com o transtorno alimentar, só os números (mudou.md): a regra do "mudou" sai também.
+    $('m-regra').hidden = !!r.fechado_por_alerta;
+    estado('conteudo'); acao('registrar');
+  }
+  if (tela === 'E6' && pagina === 'medidas.html') carregar('medidas/ver', mostrarMedidas);
+
+  if (tela === 'E6' && pagina === 'medidas-registrar.html') {
+    var todas = new URLSearchParams(location.search).get('todas') === '1';
+    var campos = [];
+    var montar = function (tipos, lado) {
+      var box = $('campos'); box.textContent = ''; campos = [];
+      tipos.forEach(function (t) {
+        var d = el('div', 'campo'), id = 'm-' + t;
+        var lb = el('label', 'campo__rotulo', nomeDe(t) + ' (cm)'); lb.htmlFor = id;
+        var inp = el('input', 'campo__entrada'); inp.id = id; inp.type = 'text'; inp.inputMode = 'decimal'; inp.maxLength = 5; inp.autocomplete = 'off';
+        inp.addEventListener('input', function () { T.tela.limparErro(inp); limparForm(); });
+        // O erro de cada campo, como o do peso (app.js, T.tela.mostrarErro).
+        var er = el('span', 'campo__erro'); er.id = id + '-erro'; er.setAttribute('role', 'alert');
+        var ie = document.createElementNS(SVG, 'svg'); ie.setAttribute('class', 'icone icone--pequeno'); ie.setAttribute('aria-hidden', 'true');
+        var iu = document.createElementNS(SVG, 'use'); iu.setAttribute('href', '../../assets/icones/phosphor.svg#i-warning-circle'); ie.appendChild(iu);
+        er.appendChild(ie); var et = el('span'); et.setAttribute('data-texto', ''); er.appendChild(et);
+        d.appendChild(lb); d.appendChild(inp); d.appendChild(er); box.appendChild(d); campos.push([t, inp]);
+      });
+    };
+    var limparForm = function () { $('form-erro-campo').classList.remove('campo--erro'); };
+    var erroForm = function (txt) { $('form-erro').querySelector('[data-texto]').textContent = txt; $('form-erro-campo').classList.add('campo--erro'); };
+    carregar('medidas/ver', function (r) {
+      if (r.faixa_etaria !== '18+') { vazio('so_18'); return; }
+      var tipos = todas ? MEDIDAS.map(function (m) { return m[0]; }) : (r.medidas || []).map(function (m) { return m.tipo; });
+      if (!tipos.length) tipos = ['cintura'];
+      montar(tipos, r.lado);
+      estado('conteudo'); acao('salvar');
+    });
+    $('form-medidas').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var botao = $('salvar');
+      if (botao.hasAttribute('aria-busy')) return;
+      limparForm();
+      var medidas = [], ruim = null;
+      campos.forEach(function (c) {
+        var txt = c[1].value.trim().replace(/\s/g, '').replace(',', '.');
+        if (!txt) return;
+        var v = /^\d{2,3}(\.\d)?$/.test(txt) ? Number(txt) : NaN;
+        if (!(v >= 15 && v <= 250)) { if (!ruim) ruim = c[1]; T.tela.mostrarErro(c[1], 'Em centímetros, de 15 a 250, como 79,5.'); return; }
+        medidas.push({ tipo: c[0], valor_cm: v });
+      });
+      if (ruim) { ruim.focus(); return; }
+      if (!medidas.length) { erroForm('Escreva pelo menos uma medida.'); return; }
+      T.tela.ocupado(botao, true, 'Salvando');
+      T.chamar('medidas', { medidas: medidas }).then(function (r) {
+        if (r.ok) { location.href = 'medidas.html'; return; }
+        T.tela.ocupado(botao, false);
+        if (recusa(r)) return;
+        erroForm(falhaDeRede(r) ? ERROS.sem_internet.replace('tente de novo', 'salve de novo')
+          : r.motivo === 'dado_invalido' ? 'Confira as medidas: em centímetros, de 15 a 250.'
+          : 'Não deu para salvar agora. Tente de novo em alguns minutos.');
+      });
+    });
+  }
+
+  if (tela === 'E6' && pagina === 'medidas-guia.html') {
+    $('carregando').hidden = true; estado('conteudo'); $('acao').hidden = false;
   }
 
   // ---------- PQ: a tendência e a cintura pela altura ----------
