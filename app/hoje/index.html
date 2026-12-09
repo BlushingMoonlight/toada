@@ -15,11 +15,11 @@
 <link rel="stylesheet" href="../../assets/design/componentes.css">
 </head>
 <body>
-<!-- O Hoje (H), o Início (PR 20; DEC-211 no toada-sistema): o que o workflow 23 devolve, com o que a pessoa comeu e bebeu
-     hoje pelo workflow 30 (o 23 ainda manda o consumo vazio). Uma coisa por vez no que espera a pessoa. -->
+<!-- O Hoje (H), o Início (PR 20; DEC-211 e DEC-216 no toada-sistema): o que o workflow 23 devolve, com o nome e o que a
+     pessoa comeu e bebeu hoje. Uma coisa por vez no que espera a pessoa. -->
 <main class="tela">
   <div class="tela__conteudo">
-    <header class="cabecalho"><div><span class="dia" id="hoje"></span><span class="saudacao">Hoje</span></div>
+    <header class="cabecalho"><div><span class="dia" id="hoje"></span><span class="saudacao" id="saudacao">Hoje</span></div>
       <a class="botao-dani" id="ir-dani" href="conversa.html?de=H" aria-label="Falar com a Dani"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chat-circle"/></svg></a></header>
     <div id="carregando"><div class="bloco" aria-busy="true" aria-label="Carregando o seu dia"><span class="esqueleto"></span><span class="esqueleto"></span></div>
       <div class="bloco" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div></div>

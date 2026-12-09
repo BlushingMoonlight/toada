@@ -1,9 +1,10 @@
 /*
   Hoje (H), o Início, e a conversa com a Dani (P): as telas reais (PR 20; DEC-211 no toada-sistema).
-  - O Hoje fala com o workflow 23 (POST /hoje: o estado, o que espera a pessoa, as metas, a proposta e a porta da Dani)
-    e, para o que a pessoa comeu e bebeu hoje, com o 30 (POST /comida, o mesmo da Comida), porque o 23 ainda devolve o
-    consumo e a água vazios. O "+ água" é o do 33 (POST /agua, o recipiente da pessoa), com o id_local e a fila sem
-    internet, como em C7. O alerta de segurança sai pelo 11 (POST /perfil/alerta), como em V6.
+  - O Hoje fala só com o workflow 23 (POST /hoje: o estado, o primeiro nome, o que espera a pessoa, as metas, o que ela
+    comeu e bebeu hoje, a proposta e a porta da Dani; DEC-216 no toada-sistema). O "+ água" é o do 33 (POST /agua, o
+    recipiente da pessoa), com o id_local e a fila sem internet, como em C7. O alerta de segurança sai pelo 11 (POST
+    /perfil/alerta), como em V6; o "Entendi" da energia baixa (ia.md, 9.6) tira o aviso do Hoje pelo 23 (POST
+    /hoje/entendi), e o alerta continua valendo até sair.
   - A conversa fala com o 20: POST /conversa/historico (as mensagens, a proposta que espera e a porta) e POST /conversa
     ({ texto, tela, id_local }). O id_local nasce aqui, um por mensagem; o "Tentar de novo" manda a mesma mensagem com o
     mesmo id_local, para o servidor não gravar duas vezes (plano da Fase 3, seção 6, item 6). Se o 20 devolver a resposta
@@ -129,7 +130,7 @@
       sofrimento: { titulo: 'Você não precisa passar por isso só', tel: [T188, T192], botao: 'Já tive atendimento', pausa: 'tudo' },
       transtorno_alimentar: { dani: true, tel: [T188], botao: 'Já tive atendimento', pausa: 'calorias' },
       exame_critico: { titulo: 'Procure um médico agora', tel: [T192], botao: 'Já tive atendimento' },
-      energia_baixa: { titulo: 'Energia baixa', botao: 'Já falei com um profissional' },
+      energia_baixa: { titulo: 'Energia baixa', botao: 'Já falei com um profissional', entendi: true },
     };
     var ALERTA_OUTRO = { titulo: 'Alerta de segurança', botao: 'Já tive atendimento' };
 
@@ -184,8 +185,8 @@
         var g = icone('i-circle-notch'); g.setAttribute('data-girando', ''); g.setAttribute('hidden', ''); b.appendChild(g);
         var rot = el('span', null, 'Confirmar'); rot.setAttribute('data-rotulo', ''); b.appendChild(rot);
         var erro = el('p', 'texto-2'); erro.setAttribute('role', 'alert'); erro.hidden = true;
-        ac2.appendChild(voltar); ac2.appendChild(b); conf.appendChild(ac2); conf.appendChild(erro);
-        abrir.addEventListener('click', function () { conf.hidden = false; acoes.hidden = true; b.focus(); });
+        ac2.appendChild(voltar); ac2.appendChild(b); conf.appendChild(ac2); if (!tx.entendi) conf.appendChild(erro);
+        abrir.addEventListener('click', function () { conf.hidden = false; acoes.hidden = true; erro.hidden = true; b.focus(); });
         voltar.addEventListener('click', function () { conf.hidden = true; acoes.hidden = false; abrir.focus(); });
         b.addEventListener('click', function () {
           if (b.hasAttribute('aria-busy')) return;
@@ -197,7 +198,25 @@
           });
         });
         acoes.appendChild(abrir);
+        // "Entendi" (só na energia baixa, ia.md 9.6): o aviso sai do Hoje; o alerta continua valendo (sem déficit, em V6)
+        // até sair. Sem confirmação: nada se perde, e um alerta novo volta ao Hoje.
+        if (tx.entendi) {
+          var ent = el('button', 'botao botao--suave'); ent.type = 'button';
+          var ge = icone('i-circle-notch'); ge.setAttribute('data-girando', ''); ge.setAttribute('hidden', ''); ent.appendChild(ge);
+          var re = el('span', null, 'Entendi'); re.setAttribute('data-rotulo', ''); ent.appendChild(re);
+          ent.addEventListener('click', function () {
+            if (ent.hasAttribute('aria-busy')) return;
+            T.tela.ocupado(ent, true, 'Salvando'); erro.hidden = true;
+            T.chamar('hoje/entendi', { id: a.id }).then(function (r) {
+              T.tela.ocupado(ent, false);
+              if (r.ok || r.motivo === 'sem_alerta') { carregar(); return; }
+              erro.textContent = falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.fazer; erro.hidden = false;
+            });
+          });
+          acoes.appendChild(ent);
+        }
         x.corpo.appendChild(acoes); x.corpo.appendChild(conf);
+        if (tx.entendi) x.corpo.appendChild(erro);
       } else if (acoes.children.length) x.corpo.appendChild(acoes);
       return { av: x.av, tel: principal, pausa: tx.pausa || null };
     }
@@ -278,10 +297,10 @@
         if (mm.motivo === 'sem_consentimento') { var a = el('a', 'botao botao--texto', 'Abrir Privacidade e dados'); a.href = '../voce/privacidade.html'; vz.appendChild(a); }
         ms.appendChild(vz); bloco.hidden = false; return;
       }
-      // Sem o que comeu (o 30 não respondeu), o bloco não aparece: nada de número inventado.
+      // Sem o que comeu (o 23 não mandou), o bloco não aparece: nada de número inventado.
       if (!c || !c.ok) { bloco.hidden = true; return; }
       var m = mm.metas || {}, t = c.total || {}, sm = mm.sem_meta || {};
-      var sem = semCalorias === true || h.faixa === '14_17' || sm.calorias_a_vista === true || c.sem_calorias_a_vista === true;
+      var sem = semCalorias === true || h.faixa === '14_17' || sm.calorias_a_vista === true;
       var pct = function (f, meta) { return tem(meta) && Number(meta) > 0 ? (Number(f) || 0) / Number(meta) * 100 : null; };
       var PQ = function (n) { return '../pq.html?numero=' + n + '&de=hoje'; };
       if (!sem && tem(m.calorias)) ms.appendChild(linhaMeta('Calorias', inteiro(t.kcal || 0), inteiro(m.calorias), 'kcal', pct(t.kcal, m.calorias), PQ('calorias')));
@@ -289,15 +308,24 @@
       if (sem && tem(m.refeicoes)) ms.appendChild(linhaMeta('Refeições feitas', inteiro(t.refeicoes || 0), inteiro(m.refeicoes), '', pct(t.refeicoes, m.refeicoes), null));
       var ml = Number((c.agua || {}).ml) || 0;
       ms.appendChild(linhaMeta('Água', fmt(0, 1)(ml / 1000), tem(m.agua) ? litros(m.agua) : null, 'L', pct(ml / 1000, m.agua), tem(m.agua) ? PQ('agua') : null));
-      var nada = !(c.refeicoes || []).length;
+      var nada = !(Number(t.refeicoes) > 0);
       $('sem-refeicao').hidden = !nada;
       $('sem-refeicao-texto').textContent = c.pode_foto === true ? 'Uma foto já resolve.' : 'Uma busca já resolve.';
       $('gestacao').hidden = sm.gestacao !== true;
       bloco.hidden = false;
     }
 
+    // O que a pessoa comeu e bebeu hoje vem no próprio Hoje (o 23, DEC-216): o total, a água e se a foto está aberta.
+    function comidaDe(h) {
+      if (!h.consumo || typeof h.consumo !== 'object') return null;
+      return { ok: true, total: h.consumo, agua: h.agua || { ml: 0 }, pode_foto: h.pode_foto === true };
+    }
+    // "Oi, Ana" (voz.md, H): o primeiro nome que o servidor manda; sem ele, "Hoje".
+    function saudar(h) { var s = $('saudacao'); if (s) s.textContent = h && typeof h.nome === 'string' && h.nome ? 'Oi, ' + h.nome : 'Hoje'; }
+
     function mostrar(h, c) {
       atual = { hoje: h, comida: c };
+      saudar(h);
       // A sessão deste aparelho acompanha o estado que o servidor diz.
       if (h.estado === 'ativa') T.contaAbriu();
       var pausada = h.estado === 'pausada', espera = h.estado === 'aguardando_responsavel';
@@ -326,9 +354,8 @@
       estado('carregando'); acao('esperando'); $('espera').textContent = ''; $('dani').hidden = true;
       $('atalhos').hidden = true; $('bloco-comida').hidden = true; $('bloco-pausada').hidden = true; avisar('acao-erro', '');
       mostrarFila();
-      Promise.all([T.chamar('hoje', {}), T.chamar('comida', { dia: '' })]).then(function (rs) {
-        var h = rs[0], c = rs[1];
-        if (h.ok && h.estado) { mostrar(h, c); return; }
+      T.chamar('hoje', {}).then(function (h) {
+        if (h.ok && h.estado) { mostrar(h, comidaDe(h)); return; }
         estado('falhou', falhaDeRede(h) ? ERROS.sem_internet : ERROS.erro);
         // Sem carregar, as ações rápidas continuam (o que for registrado espera na fila).
         $('atalhos').hidden = false; $('atalho-registrar').hidden = true;

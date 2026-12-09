@@ -13,7 +13,7 @@
     mostra nada.
 */
 'use strict';
-var VERSAO = 'toada-app-15';
+var VERSAO = 'toada-app-17';
 var BASE = [
   './', 'index.html', 'entrar.html', 'codigo.html', 'app.js', 'motor.js', 'manifest.webmanifest',
   'comeco/comeco.js', 'comeco/nascimento.html', 'comeco/menos-de-14.html', 'comeco/consentimento.html', 'comeco/ia-fora.html', 'comeco/nome.html',
