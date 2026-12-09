@@ -1,0 +1,56 @@
+<!doctype html>
+<html data-tela="E2" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Peso e medidas · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span id="voltar-nome">Evolução</span></a><span class="cabecalho__titulo">Peso e medidas</span></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <section class="bloco" aria-labelledby="t-peso"><h2 class="bloco__titulo" id="t-peso">Peso</h2>
+      <div class="metas" id="tendencia" hidden><a class="meta" href="pq-tendencia.html" id="tendencia-link"><span class="meta__linha"><span class="meta__nome">Peso pela tendência</span><span class="meta__valor"><span class="num" id="tendencia-kg"></span> kg<svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg></span></span></a></div>
+      <figure class="grafico" id="grafico" hidden>
+        <svg class="grafico__desenho" id="grafico-desenho" viewBox="0 0 320 120" aria-hidden="true" focusable="false"></svg>
+        <div class="grafico__eixo" aria-hidden="true"><span id="eixo-inicio"></span><span>Hoje</span></div>
+        <figcaption class="texto-2">A linha é a tendência; os pontos, o peso do dia.</figcaption>
+        <table class="so-leitor"><caption>Pesagens e tendência das últimas semanas</caption><thead><tr><th scope="col">Dia</th><th scope="col">Peso do dia</th><th scope="col">Tendência</th></tr></thead><tbody id="grafico-tabela"></tbody></table>
+      </figure>
+      <p class="texto-2" id="variacao" hidden></p>
+      <p id="poucas" hidden>Com uma pesagem só, ainda não dá para dizer para onde o peso vai. Com 3 ou mais, a tendência aparece.</p></section>
+    <section class="bloco" aria-labelledby="t-cint" id="bloco-cintura" hidden><h2 class="bloco__titulo" id="t-cint">Cintura</h2><p><span class="num" id="cintura-cm"></span> cm, no ponto médio entre a última costela e o topo do osso do quadril.</p>
+      <div class="lista" id="cintura-altura" hidden><a class="linha" href="pq-cintura.html"><span class="linha__texto"><span class="linha__titulo">Cintura pela altura: <span class="num" id="ca-valor"></span></span><span class="linha__sub" id="ca-faixa"></span></span><svg class="icone linha__fim" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg></a></div></section>
+    <section class="bloco" aria-labelledby="t-gord" id="bloco-gordura" hidden><h2 class="bloco__titulo" id="t-gord">Gordura (estimativa)</h2><p>~<span class="num" id="gordura-pct"></span>% pela fórmula da Marinha, com <span id="gordura-medidas"></span>. É uma estimativa: entre <span class="num" id="gordura-de"></span>% e <span class="num" id="gordura-ate"></span>%.</p></section>
+    <section class="bloco" aria-labelledby="t-reg" id="bloco-pesagens" hidden><h2 class="bloco__titulo" id="t-reg">Pesagens</h2><div class="lista" id="pesagens"></div></section>
+    </div>
+  </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <a class="botao botao--principal" id="registrar" href="peso-registrar.html">Registrar peso</a>
+    <button class="botao botao--principal" type="button" id="tentar" hidden>Tentar de novo</button>
+  </div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chart-line-up"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chart-line-up-cheio"/></svg>Evolução</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="evolucao.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>
