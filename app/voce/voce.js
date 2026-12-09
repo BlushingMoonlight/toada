@@ -1,6 +1,6 @@
 /*
   Você › Privacidade e dados (V10) e Excluir conta (V11), as telas reais (PR 9; DEC-135, DEC-136), Responsável
-  (V12, de 14 a 17; PR 11, DEC-138), e Corpo (V2) e Saúde e segurança (V6), com a lesão e o histórico de peso
+  (V12, de 14 a 17; PR 11, DEC-138; o "Trocar e-mail", DEC-208 e DEC-213), e Corpo (V2) e Saúde e segurança (V6), com a lesão e o histórico de peso
   (PR 18; DEC-175, DEC-176).
   Falam com os workflows 12 (consentimentos), 13 (meus dados), 14 (excluir), 15 (responsável), 11 (o perfil, a
   cintura, as lesões, o histórico de peso e o "Já tive atendimento" em V6) e 10 (sair), sempre com a sessão.
@@ -215,17 +215,23 @@
 
   var minutos = function (n) { n = Number(n) || 0; var h = Math.floor(n / 60), m = n % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; };
   // ---------- Responsável (V12, de 14 a 17) ----------
-  if (tela === 'V12') {
+  var ERROS_CONVITE = {
+    sem_internet: ERROS.sem_internet,
+    muitos_convites: 'Já saíram 5 convites hoje. Tente de novo amanhã.',
+    muitos_pedidos_rede: 'Muitos convites saíram desta rede agora. Espere alguns minutos e tente de novo.',
+    so_14_a_17: 'Com 18 anos, a conta não precisa mais de responsável.',
+    email_falhou: 'Não deu para mandar o convite agora. Tente de novo em alguns minutos.',
+    email_invalido: 'O e-mail do responsável não recebeu o convite. Mande para outro e-mail.',
+    // Provisórios (Q-280): o "Trocar e-mail" (DEC-213).
+    formato: 'Confira o e-mail: falta o @ ou o ponto.',
+    pedido_invalido: 'Confira o e-mail: falta o @ ou o ponto.',
+    email_do_proprio: 'Esse é o seu e-mail. Escreva o do seu responsável.',
+    ja_e_o_responsavel: 'Esse já é o e-mail do seu responsável. Escreva o da outra pessoa.',
+    exclusao_em_andamento: 'Com a exclusão da conta em andamento, o responsável não muda.',
+    erro: 'Não deu para mandar o convite agora. Tente de novo.',
+  };
+  if (tela === 'V12' && pagina === 'responsavel.html') {
     var acao = $('acao'), estadoAtual = '';
-    var ERROS_CONVITE = {
-      sem_internet: ERROS.sem_internet,
-      muitos_convites: 'Já saíram 5 convites hoje. Tente de novo amanhã.',
-      muitos_pedidos_rede: 'Muitos convites saíram desta rede agora. Espere alguns minutos e tente de novo.',
-      so_14_a_17: 'Com 18 anos, a conta não precisa mais de responsável.',
-      email_falhou: 'Não deu para mandar o convite agora. Tente de novo em alguns minutos.',
-      email_invalido: 'O e-mail do responsável não recebeu o convite. Mande para outro e-mail.',
-      erro: 'Não deu para mandar o convite agora. Tente de novo.',
-    };
     var mostrar = function (r) {
       estadoAtual = r.estado;
       $('vinculo').hidden = r.estado === 'nenhum';
@@ -249,7 +255,14 @@
         T.tempo.guardarLimite(aj.limite_minutos_dia || null);
       }
       $('resp-email').textContent = r.email || '';
-      acao.hidden = r.estado === 'confirmado';
+      // A troca que espera (DEC-208, DEC-213): o responsável de agora continua até a pessoa do e-mail novo confirmar.
+      var troca = r.estado === 'confirmado' && r.troca ? r.troca : null;
+      $('linha-troca').hidden = !troca; $('troca-nota').hidden = !troca;
+      if (troca) $('troca').textContent = troca.email + ' · convite enviado em ' + diaMes(troca.convidado_em);
+      // "Trocar e-mail" a qualquer hora, antes ou depois do vínculo confirmado (3 toques: "Trocar e-mail", o e-mail e "Mandar convite").
+      $('trocar').hidden = r.estado === 'nenhum';
+      $('trocar').href = 'trocar-responsavel.html' + (r.estado === 'confirmado' ? '#confirmado' : '');
+      acao.hidden = r.estado === 'confirmado' && !troca;
       acao.querySelector('[data-rotulo]').textContent = r.estado === 'nenhum' ? 'Mandar convite' : 'Reenviar convite';
       delete acao.dataset.texto;
     };
@@ -280,6 +293,33 @@
       });
     });
     carregarV12();
+  }
+
+  // ---------- Trocar e-mail (V12, DEC-208, DEC-213): o convite com o código vai ao e-mail novo ----------
+  if (tela === 'V12' && pagina === 'trocar-responsavel.html') {
+    var campoNovo = $('email-novo'), mandar = $('mandar'), sessaoV12 = T.sessao() || {};
+    var confirmado = location.hash === '#confirmado';
+    $('ajuda-confirmado').hidden = !confirmado; $('ajuda-convidado').hidden = confirmado;
+    var conferirNovo = function () { if (!mandar.hasAttribute('aria-busy')) mandar.disabled = campoNovo.value.trim() === ''; };
+    campoNovo.addEventListener('input', function () { T.tela.limparErro(campoNovo); conferirNovo(); });
+    conferirNovo();
+    $('form-trocar').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (mandar.hasAttribute('aria-busy')) return;
+      var email = campoNovo.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { T.tela.mostrarErro(campoNovo, ERROS_CONVITE.formato); campoNovo.focus(); return; }
+      if (sessaoV12.email && email === sessaoV12.email) { T.tela.mostrarErro(campoNovo, ERROS_CONVITE.email_do_proprio); campoNovo.focus(); return; }
+      T.tela.ocupado(mandar, true, 'Mandando o convite');
+      T.chamar('responsavel/convite', { email: email }).then(function (r) {
+        if (r.ok) { location.replace('responsavel.html'); return; }
+        if (r.motivo === 'so_14_a_17') { T.fezDezoito(); location.replace('index.html'); return; }
+        T.tela.ocupado(mandar, false); conferirNovo();
+        var texto = r.motivo === 'muitos_pedidos_rede' && (Number(r.espera_minutos) || 0) > 60
+          ? 'Muitos convites saíram desta rede hoje. Tente de novo mais tarde ou de outra rede, como os dados do celular.'
+          : (Object.prototype.hasOwnProperty.call(ERROS_CONVITE, r.motivo) ? ERROS_CONVITE[r.motivo] : ERROS_CONVITE.erro);
+        T.tela.mostrarErro(campoNovo, texto); campoNovo.focus();
+      });
+    });
   }
 
   // ---------- Corpo (V2) e Saúde e segurança (V6): o perfil do workflow 11 ----------
