@@ -8,7 +8,9 @@
     carboidrato e a gordura não chegam, e a tela não mostra o lugar deles. A faixa da tela é a conta aproximada da porção
     que a pessoa está ajustando; ao salvar, o servidor calcula de novo, pela base.
   - A foto, o "Escrever" e o "Fotografar a tabela" ficam escondidos enquanto o servidor disser pode_foto falso (Q-230):
-    C2 abre em "Buscar alimento". As ideias (C9) e os nutrientes (C10) não estão aqui.
+    C2 abre em "Buscar alimento". As ideias (C9) não estão aqui.
+  - Nutrientes da semana (C10, DEC-185 no toada-sistema) fala com o workflow 36 (POST /comida/nutrientes): os grupos
+    dos últimos 7 dias, sem miligramas; de 14 a 17, só em palavras, sem número.
   - O código de barras (C4, PR 21b; DEC-184 no toada-sistema) fala com o workflow 32 (POST /produto). A câmera lê
     pelo leitor do próprio site (assets/leitor/), e a imagem nunca sai do aparelho: só o número do código vai ao
     servidor. Sem câmera, digitar o código; sem o produto, buscar pelo nome. O produto do Open Food Facts mostra o
@@ -605,6 +607,87 @@
     };
     estado('conteudo');
     carregarAtalhos();
+  }
+
+  // =====================================================================================================
+  // Nutrientes da semana (C10): os grupos de alimentos dos últimos 7 dias, sem miligramas (DEC-064, DEC-185)
+  // =====================================================================================================
+  if (tela === 'C10') {
+    $('voltar').href = comDia('index.html');
+    if (aguardando()) { vazio('aguardando'); return; }
+    var NOMES = { ferro: 'Dias com fonte de ferro', calcio: 'Dias com fonte de cálcio', feijao: 'Dias com feijão', frutas_verduras: 'Frutas e verduras' };
+    var EXEMPLOS = { ferro: 'feijão, carne, ovo ou folha verde-escura', calcio: 'leite, iogurte ou queijo', feijao: 'feijão, lentilha, grão-de-bico ou ervilha' };
+    // De 14 a 17, sem número: só a frase (grupos-semana.md, "De 14 a 17 anos").
+    function emPalavras(f) { return f >= 1 ? 'todo dia' : f >= 0.6 ? 'quase todo dia' : f >= 0.25 ? 'em alguns dias' : f > 0 ? 'quase nunca' : 'ainda não apareceu'; }
+    function linhaGrupo(g, comNumero) {
+      var de = Number(g.de) || 1, nome = NOMES[g.grupo] || g.grupo, d;
+      if (!comNumero) {   // de 14 a 17: a frase, sem número nem barra
+        d = el('div', 'meta'); var l = el('span', 'meta__linha'); l.appendChild(el('span', 'meta__nome', nome));
+        l.appendChild(el('span', 'meta__valor', emPalavras(Number(g.dias) / de))); d.appendChild(l);
+      } else if (g.grupo === 'frutas_verduras') {
+        d = linhaMeta(nome, fmt(0, 1)(g.por_dia), tem(g.referencia_por_dia) ? g.referencia_por_dia : null, 'por dia',
+          tem(g.referencia_por_dia) ? Number(g.por_dia) / Number(g.referencia_por_dia) * 100 : null);
+      } else {
+        var ref = tem(g.referencia) ? Number(g.referencia) : de;
+        d = linhaMeta(nome, String(g.dias), ref, ref === 1 ? 'dia' : 'dias', Number(g.dias) / ref * 100);
+      }
+      if (g.grupo === 'frutas_verduras') d.appendChild(el('span', 'texto-2', comNumero ? 'Porções de frutas, legumes e verduras, na média dos dias com registro.' : 'Frutas, legumes e verduras.'));
+      if (EXEMPLOS[g.grupo]) d.appendChild(el('span', 'texto-2', 'Conta: ' + EXEMPLOS[g.grupo] + '.'));
+      return d;
+    }
+    function aviso(a) {
+      var c = el('div', 'aviso aviso--atencao'); c.setAttribute('role', 'status');
+      c.appendChild(icone('i-info'));
+      var corpo = el('div', 'aviso__corpo'); corpo.appendChild(el('p', '', a.texto));
+      var b = el('button', 'botao botao--texto', 'Entendi'); b.type = 'button'; b.addEventListener('click', function () { c.remove(); });
+      corpo.appendChild(b); c.appendChild(corpo);
+      return c;
+    }
+    function mostrar(r) {
+      // O servidor manda a referência só para 18+: sem ela, a tela fala só em palavras (DEC-185).
+      var adolescente = (r.grupos || []).length ? !r.grupos.some(function (g) { return tem(g.referencia) || tem(g.referencia_por_dia); })
+        : (T.sessao() || {}).faixa_etaria === '14-17';
+      $('explica').textContent = adolescente
+        ? 'Os grupos de alimentos da sua semana, sem números. Só você vê, a não ser que queira mostrar.'
+        : 'Os grupos de alimentos da semana, pelo Guia Alimentar. A foto não mede miligramas, então aqui contam os grupos.';
+      var av = $('avisos'); av.textContent = '';
+      (r.avisos || []).forEach(function (a) { av.appendChild(aviso(a)); });
+      if (r.sem_contagens) {
+        $('bloco-semana').hidden = true; $('bloco-sal').hidden = true; $('sem-registro').hidden = false;
+        $('sem-registro').querySelector('.vazio__titulo').textContent = 'Por enquanto, sem contagens aqui';
+        $('sem-registro').querySelector('p:last-child').textContent = 'O que você registra continua guardado. Se quiser conversar sobre a comida, a Dani está em Hoje.';
+        estado('conteudo'); return;
+      }
+      var lista = r.grupos || [];
+      $('bloco-semana').hidden = !lista.length; $('sem-registro').hidden = !!lista.length;
+      var gs = $('grupos'); gs.textContent = '';
+      // A ordem da prancheta aprovada (frutas e verduras, ferro, feijão, cálcio); os nomes são os do protocolo grupos-semana.md.
+      ['frutas_verduras', 'ferro', 'feijao', 'calcio'].forEach(function (k) {
+        var g = lista.filter(function (x) { return x.grupo === k; })[0]; if (g) gs.appendChild(linhaGrupo(g, !adolescente));
+      });
+      // O sal pela lupa da semana, como o do dia em C7: o nome e quantas vezes, nunca miligramas (DEC-064).
+      var sal = $('sal'); sal.textContent = '';
+      (r.lupa || []).forEach(function (s) {
+        var d = el('div', 'linha'); d.appendChild(icone('i-warning', 'linha__icone'));
+        var tx = el('span', 'linha__texto'); tx.appendChild(el('span', 'linha__titulo', s.nome));
+        // De 14 a 17, só a lupa explicada, sem as vezes (sodio-lupa.md).
+        tx.appendChild(el('span', 'linha__sub', 'Alto em sódio na lupa' + (adolescente ? '' : ' · ' + (Number(s.vezes) === 1 ? '1 vez' : inteiro(s.vezes) + ' vezes'))));
+        d.appendChild(tx); sal.appendChild(d);
+      });
+      sal.hidden = !sal.children.length; $('sal-nenhum').hidden = !!sal.children.length; $('bloco-sal').hidden = !lista.length;
+      $('dias-registro').textContent = !lista.length ? '' : adolescente ? 'Contam só os dias com registro. O tempero não conta.' : 'Contam ' + r.dias_com_registro + (Number(r.dias_com_registro) === 1 ? ' dia' : ' dias') + ' com registro dos últimos 7. Dia sem registro fica fora da conta. O tempero não conta.';
+      estado('conteudo');
+    }
+    function carregar() {
+      estado('carregando'); $('acao').hidden = true;
+      T.chamar('comida/nutrientes', { fim: DIA === HOJE ? '' : DIA }).then(function (r) {
+        if (r.ok) { mostrar(r); return; }
+        if (recusa(r)) return;
+        estado('falhou', falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.erro); $('acao').hidden = false;
+      });
+    }
+    $('tentar').addEventListener('click', carregar);
+    carregar();
   }
 
   // =====================================================================================================
