@@ -72,6 +72,7 @@
     sem_musculacao: ['Sem musculação no seu plano', 'O seu plano não tem musculação. Para mudar, ajuste as modalidades em Você.', false],
     descanso: ['Hoje é descanso', 'Nenhum treino de musculação marcado para hoje. O próximo está na semana.', false],
     sem_plano: ['Sem plano ainda', 'O plano aparece quando o começo estiver completo.', false],
+    teste_nao_cabe: ['Sem teste de campo agora', 'O teste é uma vez só, depois de 2 semanas, para quem corre, tem 18 anos ou mais e está sem lesão ou alerta de saúde.', false],
   };
   function estado(qual, texto) {
     ['carregando', 'falhou', 'vazio', 'conteudo'].forEach(function (id) { if ($(id)) $(id).hidden = id !== qual; });
@@ -356,7 +357,9 @@
       T.chamar('treino/hoje', { treino: pedido }).then(function (r) {
         if (r.ok && r.em_andamento) { guardar({ sessao: r.em_andamento, tirados: [] }); location.replace('serie.html'); return; }
         if (r.ok && Array.isArray(r.exercicios)) {
-          dados = r; mostrarT2(); estado('conteudo');
+          // Na semana leve do ciclo, o treino já abre na versão mais leve (DEC-236).
+          dados = r; if (r.semana_leve) { leve = true; $('leve-aviso').textContent = 'Semana leve do ciclo: uma série a menos e a mesma carga.'; }
+          mostrarT2(); estado('conteudo');
           $('acao').hidden = !(r.estado || {}).pode_registrar; return;
         }
         if (r.motivo === 'treino_pausado') { location.replace('index.html'); return; }
@@ -684,5 +687,107 @@
     });
     $('tentar').addEventListener('click', carregarT8);
     carregarT8();
+  }
+
+  // ======================================================================================== T10 (o ciclo)
+  if (tela === 'T10') {
+    var GRUPOS = { peito: 'Peito', costas: 'Costas', pernas: 'Pernas', ombros: 'Ombros' };
+    function dataSpan(iso) { var sp = el('span'); sp.setAttribute('data-data', iso); sp.setAttribute('data-futuro', ''); sp.textContent = new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long' }).format(new Date(iso + 'T12:00:00')); return sp; }
+    function mostrarT10(r) {
+      var c = r.ciclo, sl = c.semana_leve || {}, pl = c.proxima_leve;
+      $('fase-titulo').textContent = 'Semana ' + c.semana + ' de ' + c.semanas + (sl.leve ? ', a leve' : '');
+      var ft = $('fase-texto'); ft.textContent = '';
+      if (sl.leve) ft.textContent = 'Esta semana é leve, ' + (sl.porque === 'sinais' ? 'pelos sinais que você aceitou' : 'pelo calendário') + ': uma série a menos por exercício e a mesma carga, para o corpo recuperar e continuar melhorando.';
+      else if (pl) {
+        ft.appendChild(document.createTextNode('A próxima semana leve começa em '));
+        ft.appendChild(dataSpan(pl.semana));
+        ft.appendChild(document.createTextNode(pl.porque === 'sinais' ? ', pelos sinais: você aceitou a proposta.' : ', pelo calendário: depois das semanas puxadas, uma mais fácil ajuda a continuar melhorando.'));
+      }
+      if (c.adolescente) ft.appendChild(document.createTextNode(' Na sua idade, a progressão é mais lenta: primeiro as repetições, depois a carga, em degraus menores.'));
+      var tr = $('troca'); tr.textContent = ''; tr.appendChild(dataSpan(c.troca_em)); tr.appendChild(document.createTextNode(': os exercícios mudam, a divisão fica'));
+      var pr = r.proposta;
+      $('proposta').hidden = !pr || !(r.estado || {}).pode_registrar;
+      if (pr) $('proposta-porque').textContent = 'Pelos sinais desta semana: ' + (pr.motivos || []).map(function (m) { return m.texto; }).join(', ') + '. Pelo protocolo de progressão e deload, rascunho.';
+      var ms = $('musculos'); ms.textContent = '';
+      (r.musculos || []).forEach(function (m) {
+        var d = el('div', 'meta'), l = el('span', 'meta__linha');
+        l.appendChild(el('span', 'meta__nome', GRUPOS[m.grupo] || m.grupo));
+        l.appendChild(comNumeros(el('span', 'meta__valor'), ['', inteiro(m.series), (m.series === 1 ? ' série' : ' séries') + ' · faixa ' + m.min + ' a ' + m.max]));
+        d.appendChild(l);
+        var b = el('span', 'progresso'), frac = Math.min(1, m.series / Math.max(1, m.max)); b.setAttribute('role', 'img'); b.setAttribute('aria-label', Math.round(frac * 100) + '% da faixa');
+        var f = el('span', 'progresso__feito'); f.style.width = Math.round(frac * 100) + '%'; b.appendChild(f); d.appendChild(b);
+        ms.appendChild(d);
+      });
+      $('rascunho').hidden = !r.rascunho;
+      estado('conteudo'); $('acao').hidden = false;
+    }
+    function responder(aceita) {
+      var b = $('leve-aplicar'); if (aceita) T.tela.ocupado(b, true, 'Aplicando...');
+      T.chamar('treino/ciclo/semana-leve', { aceita: aceita }).then(function (r) {
+        if (aceita) T.tela.ocupado(b, false);
+        if (r.ok && r.ciclo) { mostrarT10(r); recado(aceita ? 'A semana que vem fica leve.' : 'Combinado: a semana segue normal.'); return; }
+        recado(falhaDeRede(r) ? ERROS.sem_internet : 'Não deu para responder agora.');
+      });
+    }
+    $('leve-aplicar').addEventListener('click', function () { responder(true); });
+    $('leve-agora-nao').addEventListener('click', function () { responder(false); });
+    function carregarT10() {
+      estado('carregando'); $('acao').hidden = true;
+      T.chamar('treino/ciclo', {}).then(function (r) {
+        if (r.ok && r.ciclo) { mostrarT10(r); return; }
+        if (!recusa(r)) falhou(r);
+      });
+    }
+    $('tentar').addEventListener('click', carregarT10);
+    carregarT10();
+  }
+
+  // ======================================================================================== O teste de campo (DEC-237)
+  var NIVEIS = { comecando: 'começando', voltando: 'voltando', ja_treina: 'já treina' };
+  function textoTeste(res) {
+    var km = kg(res.distancia_m / 1000) + ' km em 12 minutos. ';
+    return km + (res.nivel_antes && res.nivel_antes !== res.nivel ? 'O seu plano de corrida passa para o nível “' + NIVEIS[res.nivel] + '”.' : 'O seu plano de corrida continua no nível “' + NIVEIS[res.nivel] + '”.');
+  }
+  if (tela === 'T-teste') {
+    function carregarTeste() {
+      estado('carregando'); $('acao').hidden = true;
+      T.chamar('treino/teste-campo', {}).then(function (r) {
+        if (!(r.ok && r.estado)) { if (!recusa(r)) falhou(r); return; }
+        if (r.estado === 'feito') { $('vazio-titulo').textContent = 'Teste feito'; $('vazio-texto').textContent = textoTeste(r.resultado); estado('vazio'); return; }
+        if (r.estado === 'recusado') { $('vazio-titulo').textContent = 'Sem teste de campo'; $('vazio-texto').textContent = 'Você preferiu não fazer. O plano segue pelas suas respostas do começo.'; estado('vazio'); return; }
+        $('recusar').hidden = r.estado !== 'oferta';
+        estado('conteudo'); $('acao').hidden = false;
+      });
+    }
+    $('recusar').addEventListener('click', function () {
+      T.chamar('treino/teste-campo/responder', { aceita: false }).then(function (r) {
+        if (r.ok) { carregarTeste(); return; }
+        recado(falhaDeRede(r) ? ERROS.sem_internet : 'Não deu para responder agora.');
+      });
+    });
+    $('tentar').addEventListener('click', carregarTeste);
+    carregarTeste();
+  }
+  if (tela === 'T-teste-resultado') {
+    estado('conteudo'); $('acao').hidden = false;
+    $('form-teste').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var v = $('dist').value.trim().replace(/\s/g, '').replace(',', '.'), km = Number(v);
+      var erro = function (t) { $('teste-erro').querySelector('[data-texto]').textContent = t; $('teste-erro').hidden = false; $('dist').focus(); };
+      if (!/^\d{1,2}(\.\d{1,3})?$/.test(v) || km < 0.2 || km > 5) { erro('Escreva a distância em km, de 0,2 a 5 (por exemplo, 1,9).'); return; }
+      $('teste-erro').hidden = true;
+      var b = $('salvar'); T.tela.ocupado(b, true, 'Salvando...');
+      T.chamar('treino/teste-campo/resultado', { distancia_km: km, caminhou: document.querySelector('input[name="cam"]:checked').value === 'sim' }).then(function (r) {
+        T.tela.ocupado(b, false);
+        if (r.ok) {
+          $('form-teste').hidden = true; $('salvar').hidden = true; $('voltar-treino').hidden = false;
+          $('pronto-texto').textContent = textoTeste(r); $('pronto').hidden = false; $('pronto').focus();
+          return;
+        }
+        if (r.motivo === 'ja_feito') { erro('O teste já foi registrado. Ele é uma vez só.'); return; }
+        if (r.motivo === 'teste_nao_cabe') { erro(VAZIOS.teste_nao_cabe[1]); return; }
+        erro(falhaDeRede(r) ? ERROS.sem_internet : 'Não deu para salvar agora. Tente de novo.');
+      });
+    });
   }
 })();
