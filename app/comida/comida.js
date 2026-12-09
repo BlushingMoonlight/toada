@@ -7,8 +7,12 @@
   - Quem decide o que aparece é o servidor: de 14 a 17, na gestação e com transtorno alimentar, as calorias, o
     carboidrato e a gordura não chegam, e a tela não mostra o lugar deles. A faixa da tela é a conta aproximada da porção
     que a pessoa está ajustando; ao salvar, o servidor calcula de novo, pela base.
-  - A foto, o "Escrever" e o "Fotografar a tabela" ficam escondidos enquanto o servidor disser pode_foto falso (Q-230):
-    C2 abre em "Buscar alimento". As ideias (C9) não estão aqui.
+  - A foto da refeição (C2 "Tirar foto" → C3; DEC-190 no toada-sistema) fala com o workflow 31 (POST /refeicao/foto). C2
+    abre na foto só quando o servidor diz pode_foto (ou falta só o consentimento das fotos: o pedido fica logo acima do
+    botão, e o botão é a autorização, DEC-072); senão, em "Buscar alimento". A foto é reduzida no aparelho (até 1024 px,
+    JPEG) e vai só nesse pedido: nunca fica guardada no aparelho nem na fila, e sem internet ela não sai. O que voltar
+    abre C3 com a confiança baixa (pela foto), para a pessoa conferir e corrigir; "não é comida", "não reconheci" e a
+    falha voltam para a busca. O "Escrever" e o "Fotografar a tabela" seguem escondidos. As ideias (C9) não estão aqui.
   - Nutrientes da semana (C10, DEC-185 no toada-sistema) fala com o workflow 36 (POST /comida/nutrientes): os grupos
     dos últimos 7 dias, sem miligramas; de 14 a 17, só em palavras, sem número.
   - O código de barras (C4, PR 21b; DEC-184 no toada-sistema) fala com o workflow 32 (POST /produto). A câmera lê
@@ -261,8 +265,14 @@
     }
     return Math.max(0.5, Math.min(20, Math.round((q + (mais ? 0.5 : -0.5)) * 2) / 2));
   }
-  // A faixa da estimativa (DEC-019): pela base com medida caseira ±20%, pelo rótulo ±10% (Q-232).
-  var pctDe = function (it) { return it.fonte === 'TACO' ? 0.2 : 0.1; };
+  // A faixa da estimativa (DEC-019): pela foto ±40%, pela base com medida caseira ±20%, pelo rótulo ±10% (Q-232).
+  var pctDe = function (it) { return it.foto ? 0.4 : it.fonte === 'TACO' ? 0.2 : 0.1; };
+  // Um item que a foto trouxe (workflow 31): os números da base, com a confiança baixa. Sem calorias à vista, o
+  // servidor não manda as calorias, e o item fica sem elas.
+  function itemDaFoto(i) {
+    var it = itemDoServidor(i); it.item_id = undefined; it.foto = true; it.mudou = true;
+    return it;
+  }
 
   function Itens(opcoes) {
     var lista = [], aberto = -1;
@@ -277,12 +287,13 @@
         var soma = kc.reduce(function (a, x) { return a + x; }, 0);
         var min = lista.reduce(function (a, it, k) { return a + kc[k] * (1 - pctDe(it)); }, 0), max = lista.reduce(function (a, it, k) { return a + kc[k] * (1 + pctDe(it)); }, 0);
         $('total-kcal-num').textContent = '~' + inteiro(soma);
-        $('faixa').textContent = 'Entre ' + inteiro(Math.round(min / 10) * 10) + ' e ' + inteiro(Math.round(max / 10) * 10) + ' kcal: as porções são as médias da tabela.';
+        $('faixa').textContent = 'Entre ' + inteiro(Math.round(min / 10) * 10) + ' e ' + inteiro(Math.round(max / 10) * 10) + ' kcal: ' + (lista.some(function (it) { return it.foto; }) ? 'a foto erra bastante.' : 'as porções são as médias da tabela.');
       } else { $('faixa').hidden = true; $('total-kcal').setAttribute('aria-expanded', 'false'); }
       var p = comProt ? inteiro(pr.reduce(function (a, x) { return a + x; }, 0)) : null;
       $('total-prot').textContent = p === null ? '' : (comKcal ? ' · ' : '') + p + ' g de proteína';
-      var rotulo = lista.some(function (it) { return it.fonte !== 'TACO'; });
-      $('total-confianca').textContent = comKcal ? 'Confiança da estimativa: ' + (rotulo && lista.every(function (it) { return it.fonte !== 'TACO'; }) ? 'alta (pelo rótulo).' : 'média (pela base de alimentos).') + ' Toque no número para ver a faixa.'
+      var rotulo = lista.some(function (it) { return it.fonte !== 'TACO'; }), foto = lista.some(function (it) { return it.foto; });
+      $('total-confianca').textContent = foto ? (comKcal ? 'Confiança da estimativa: baixa (pela foto). Confira as porções; toque no número para ver a faixa.' : 'Pela foto: a estimativa é baixa. Confira as porções.')
+        : comKcal ? 'Confiança da estimativa: ' + (rotulo && lista.every(function (it) { return it.fonte !== 'TACO'; }) ? 'alta (pelo rótulo).' : 'média (pela base de alimentos).') + ' Toque no número para ver a faixa.'
         : 'Pela base de alimentos, com as porções médias da tabela.';
     }
     function botaoPorcao(it, k, mais) {
@@ -468,7 +479,7 @@
   // Registrar refeição (C2) e Confira a refeição (C3)
   // =====================================================================================================
   if (tela === 'C2') {
-    var itensC3 = null, trocando = -1, acrescentando = false;
+    var itensC3 = null, trocando = -1, acrescentando = false, pelaFoto = false, comFoto = false;
     $('voltar').href = comDia('index.html');
     if (DIA !== HOJE) { $('para-dia').hidden = false; $('para-dia-data').appendChild(spanDia(DIA)); }
     if (aguardando() || !podeRegistrarNoDia) {
@@ -489,7 +500,7 @@
     function ver(qual, empilhar) {
       var c3 = qual === 'C3';
       $('ver-registrar').hidden = c3; $('ver-confira').hidden = !c3;
-      $('buscar').hidden = c3; $('salvar').hidden = !c3;
+      $('buscar').hidden = c3 || comFoto; $('fotografar').hidden = c3 || !comFoto; $('salvar').hidden = !c3;
       document.documentElement.dataset.tela = qual;
       // Com itens já escolhidos (a busca do "Acrescentar" e do "Trocar"), sair para o código perderia a refeição.
       $('outros-jeitos').hidden = !c3 && !!(itensC3 && itensC3.lista().length);
@@ -497,6 +508,7 @@
       if (empilhar && history.pushState) history.pushState({ vista: qual }, '');
       window.scrollTo(0, 0);
       if (c3) { $('t-itens').textContent = nomeTipo(tipoEscolhido()); avisar('salvar-erro', ''); }
+      else if (!(itensC3 && itensC3.lista().length)) pelaFoto = false;
     }
     // A pilha: nada (C2), C3 (conferir) e, por cima de C3, C2b (a busca do "Acrescentar item" e do "Trocar").
     window.addEventListener('popstate', function (e) {
@@ -512,7 +524,7 @@
       if (!itensC3) itensC3 = Itens({ trocar: trocarItem, aoEsvaziar: function () { history.back(); } });
       if (trocando >= 0) itensC3.trocarPor(trocando, it);
       else if (acrescentando) itensC3.acrescentar(it);
-      else itensC3.por([it]);
+      else { itensC3.por([it]); pelaFoto = false; avisar('foto-confira', ''); }
       trocando = -1; acrescentando = false;
       busca.limpar(); mostrarAtalhos(true);
       if ($('ver-confira').hidden) {
@@ -545,7 +557,8 @@
     $('salvar').addEventListener('click', function () {
       if (this.hasAttribute('aria-busy') || !itensC3 || !itensC3.lista().length) return;
       var tipo = tipoEscolhido();
-      gravar({ tipo: tipo, comida_em: quando(tipo), origem: 'busca', itens: itensC3.pedido() }, this, 'Salvando');
+      // A refeição que começou pela foto vai como foto (o servidor marca todos os itens com a confiança baixa).
+      gravar({ tipo: tipo, comida_em: quando(tipo), origem: pelaFoto ? 'foto' : 'busca', itens: itensC3.pedido() }, this, 'Salvando');
     });
 
     // Repetir uma recente: grava direto, com o "Desfazer" em Comida (arvore.md, C2).
@@ -603,10 +616,114 @@
     busca.escolherDireto = function (a) {
       var it = itemDaBusca(a);
       if (!itensC3) itensC3 = Itens({ trocar: trocarItem, aoEsvaziar: function () { history.back(); } });
-      itensC3.por([it]); ver('C3', true);
+      itensC3.por([it]); pelaFoto = false; avisar('foto-confira', ''); ver('C3', true);
     };
+
+    // ---------- A foto da refeição (workflow 31, DEC-190) ----------
+    // O servidor diz se a foto abre (pode_foto) e por quê (foto_motivo). Com sem_fotos, o pedido do consentimento fica
+    // logo acima do botão, e o botão é a autorização (voz.md, "A primeira foto"; DEC-072): 1 toque.
+    var pedirFotos = false, autorizando = null;
+    var FOTO_ERROS = {
+      sem_internet: 'Sem internet agora: a foto não foi enviada nem guardada. Busque o alimento pelo nome.',
+      foto_grande: 'Essa foto é grande demais. Tente outra.',
+      foto_invalida: 'Não deu para abrir essa foto. Tente outra, ou busque o alimento pelo nome.',
+      fechada: 'A foto não está disponível agora. Busque o alimento pelo nome.',
+      erro: 'Não deu para ler a foto agora. Tente de novo, ou busque o alimento pelo nome.',
+    };
+    function rotuloFoto(texto) { var b = $('fotografar'); b.dataset.texto = texto; if (!b.hasAttribute('aria-busy')) b.querySelector('[data-rotulo]').textContent = texto; }
+    function usarFoto(sim, motivo) {
+      comFoto = !!sim; pedirFotos = sim && motivo === 'sem_fotos';
+      $('foto-pedido').hidden = !pedirFotos;
+      rotuloFoto(pedirFotos ? 'Autorizo e tirar a foto' : 'Tirar foto');
+      if ($('ver-confira').hidden) { $('buscar').hidden = comFoto; $('fotografar').hidden = !comFoto; }
+    }
+    function avisoFoto(texto) { avisar('foto-aviso', texto); if (texto) $('foto-aviso').scrollIntoView({ block: 'nearest' }); }
+    $('foto-buscar').addEventListener('click', function () { avisoFoto(''); busca.campo.focus(); });
+    $('foto-agora-nao').addEventListener('click', function () { usarFoto(false); busca.campo.focus(); });
+    $('fotografar').addEventListener('click', function () {
+      if (this.hasAttribute('aria-busy')) return;
+      avisoFoto(''); avisar('registrar-erro', '');
+      if (navigator.onLine === false) { avisoFoto(FOTO_ERROS.sem_internet); return; }
+      // O consentimento das fotos vai junto com o toque; a câmera abre no mesmo toque (o navegador só abre no toque).
+      if (pedirFotos && !autorizando) {
+        autorizando = T.chamar('consentimentos/mudar', { tipo: 'fotos', dado: true, versao: T.VERSAO_FOTOS }).then(function (r) {
+          if (r.ok) { usarFoto(true, null); return true; }
+          autorizando = null; return false;
+        });
+      }
+      $('foto-arquivo').value = '';
+      $('foto-arquivo').click();
+    });
+    // Reduz a foto no aparelho: até 1024 px no lado maior, JPEG 0,8. Nada fica guardado: a imagem vive só nesta função.
+    function reduzir(arquivo) {
+      return new Promise(function (ok, falha) {
+        var url = URL.createObjectURL(arquivo), img = new Image();
+        img.onload = function () {
+          var lado = Math.max(img.naturalWidth, img.naturalHeight) || 1, k = Math.min(1, 1024 / lado);
+          var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          URL.revokeObjectURL(url);
+          var dados = c.toDataURL('image/jpeg', 0.8); c.width = c.height = 0;
+          ok(dados.slice(dados.indexOf(',') + 1));
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); falha(new Error('foto_invalida')); };
+        img.src = url;
+      });
+    }
+    function lendo(sim) {
+      $('lendo-foto').hidden = !sim; $('conteudo').querySelector('#form-busca').hidden = sim;
+      clearTimeout(lendo.relogio); $('lendo-foto-texto').hidden = true;
+      if (sim) lendo.relogio = setTimeout(function () { $('lendo-foto-texto').hidden = false; }, 2000);
+      T.tela.ocupado($('fotografar'), sim, 'Olhando a foto');
+    }
+    $('foto-arquivo').addEventListener('change', function () {
+      var arquivo = this.files && this.files[0]; this.value = '';
+      if (!arquivo) return;
+      if (navigator.onLine === false) { avisoFoto(FOTO_ERROS.sem_internet); return; }
+      lendo(true);
+      Promise.resolve(autorizando).then(function (autorizou) {
+        if (autorizou === false) throw new Error('fechada');
+        return reduzir(arquivo);
+      }).then(function (imagem) {
+        arquivo = null;
+        return T.chamar('refeicao/foto', { imagem: imagem, tipo: 'image/jpeg' }, { espera: 60000 });
+      }).then(function (r) {
+        lendo(false);
+        var texto = r.texto && r.texto.texto;
+        if (r.ok && r.resultado === 'itens' && Array.isArray(r.itens)) {
+          var vistos = r.itens.filter(function (i) { return i && !i.nao_reconheci && i.alimento_id; });
+          var fora = r.itens.length - vistos.length;
+          if (!vistos.length) { avisoFoto(FOTO_ERROS.erro); return; }
+          if (!itensC3) itensC3 = Itens({ trocar: trocarItem, aoEsvaziar: function () { history.back(); } });
+          itensC3.por(vistos.map(itemDaFoto)); pelaFoto = true;
+          avisar('foto-confira', fora ? (fora === 1 ? 'Um alimento da foto não foi reconhecido. Se ele faltou, acrescente pelo “Acrescentar item”.'
+            : fora + ' alimentos da foto não foram reconhecidos. Se faltou algum, acrescente pelo “Acrescentar item”.') : '');
+          ver('C3', true);
+          return;
+        }
+        if (r.ok && (r.resultado === 'nao_e_comida' || r.resultado === 'nao_reconheci' || r.resultado === 'falha')) { avisoFoto(texto || FOTO_ERROS.erro); return; }
+        if (recusa(r)) return;
+        if (r.motivo === 'limite_foto') { usarFoto(false); avisoFoto(texto || FOTO_ERROS.fechada); return; }
+        if (FOTO_ERROS[r.motivo]) { avisoFoto(FOTO_ERROS[r.motivo]); return; }
+        if (r.status === 0 && navigator.onLine === false) { avisoFoto(FOTO_ERROS.sem_internet); return; }
+        if (r.status === 401 || r.status === 500 || r.motivo === 'erro') { avisoFoto(FOTO_ERROS.erro); return; }
+        // A porta fechou no caminho (a chave, o consentimento): a foto sai da tela e a busca fica.
+        usarFoto(false); avisoFoto(FOTO_ERROS.fechada);
+      }).catch(function (e) {
+        lendo(false);
+        if (e && e.message === 'fechada') { avisoFoto(FOTO_ERROS.fechada); return; }
+        avisoFoto(FOTO_ERROS.foto_invalida);
+      });
+    });
+    // A porta da foto vem com a Comida do dia (o workflow 30): sem resposta, C2 fica na busca.
+    function carregarFoto() {
+      T.chamar('comida', { dia: DIA === HOJE ? '' : DIA }).then(function (r) {
+        if (r.ok && (r.pode_foto === true || r.foto_motivo === 'sem_fotos')) usarFoto(true, r.pode_foto === true ? null : r.foto_motivo);
+      });
+    }
     estado('conteudo');
     carregarAtalhos();
+    carregarFoto();
   }
 
   // =====================================================================================================
