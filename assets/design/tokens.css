@@ -101,6 +101,25 @@
   --tempo-lento: 280ms;
   --curva: cubic-bezier(0.2, 0, 0, 1);
 
+  /* ---------- O site de apresentação: o Pulso (DEC-290 a DEC-292) ---------- */
+  /* O título e o número grandes da página inicial: crescem com a tela, nunca abaixo do titulo-1. */
+  --titulo-site: clamp(2.25rem, 9vw, 5.5rem);
+  --numero-site: clamp(3.5rem, 16vw, 7rem);
+  --altura-linha-site: 1.02;
+  --espaco-letra-site: -0.03em;
+  --espaco-letra-fase: 0.18em;
+  /* A duração de uma batida em cada fase da página (60000 ms / batidas por minuto). O 3D, o som e o anel da versão
+     leve leem daqui; nenhum outro arquivo escreve um ritmo. */
+  --pulso-repouso: 1000ms;        /* 60 por minuto */
+  --pulso-aquecimento: 700ms;     /* ~86 */
+  --pulso-ritmo: 500ms;           /* 120 */
+  --pulso-esforco: 380ms;         /* ~158 */
+  --pulso-pausa: 940ms;           /* ~64 */
+  --pulso-recuperacao: 820ms;     /* ~73 */
+  --pulso-respiracao: 4000ms;     /* o anel da versão leve: uma respiração lenta */
+  --cena-altura: 100svh;          /* cada cena da página ocupa uma tela */
+  --pulso-anel: min(78vw, 420px); /* o anel da versão leve */
+
   /* ---------- Área segura (notch e barra de gestos) ---------- */
   --seguro-topo: env(safe-area-inset-top, 0px);
   --seguro-baixo: env(safe-area-inset-bottom, 0px);
