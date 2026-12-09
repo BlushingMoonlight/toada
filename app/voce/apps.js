@@ -28,6 +28,7 @@
     recusou: 'A Polar não foi conectada. Quando quiser, é só conectar de novo.',
     erro: 'Não deu para fazer isso agora. Tente de novo.',
     aguardando_responsavel: 'A Polar pode ser conectada quando o seu responsável confirmar a sua conta.',
+    conta_pausada: 'O acesso da sua conta está pausado. Enquanto isso, não dá para conectar a Polar.',
   };
   var erroDe = function (motivo) {
     if (motivo === 'sem_consentimento' && (T.sessao() || {}).faixa_etaria === '14-17') motivo = 'sem_consentimento_14';
