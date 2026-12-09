@@ -8,7 +8,11 @@
     carboidrato e a gordura não chegam, e a tela não mostra o lugar deles. A faixa da tela é a conta aproximada da porção
     que a pessoa está ajustando; ao salvar, o servidor calcula de novo, pela base.
   - A foto, o "Escrever" e o "Fotografar a tabela" ficam escondidos enquanto o servidor disser pode_foto falso (Q-230):
-    C2 abre em "Buscar alimento". O código de barras (C4), as ideias (C9) e os nutrientes (C10) não estão aqui.
+    C2 abre em "Buscar alimento". As ideias (C9) e os nutrientes (C10) não estão aqui.
+  - O código de barras (C4, PR 21b; DEC-184 no toada-sistema) fala com o workflow 32 (POST /produto). A câmera lê
+    pelo leitor do próprio site (assets/leitor/), e a imagem nunca sai do aparelho: só o número do código vai ao
+    servidor. Sem câmera, digitar o código; sem o produto, buscar pelo nome. O produto do Open Food Facts mostra o
+    crédito (ODbL).
   - Sem internet, só entra na fila do aparelho o que já estava na tela (a busca e as recentes já carregadas), com o
     id_local, para o servidor nunca gravar duas vezes (Q-234). Mudar e apagar não entram na fila.
   - De 14 a 17, com a conta à espera do responsável, nada se grava, nem no aparelho (Q-235): a tela explica.
@@ -474,6 +478,10 @@
     var sugerido = DIA === HOJE ? tipoPelaHora() : 'almoco';
     var radio = document.querySelector('input[name="tipo"][value="' + sugerido + '"]'); if (radio) radio.checked = true;
     var tipoEscolhido = function () { var x = document.querySelector('input[name="tipo"]:checked'); return x ? x.value : 'outra'; };
+    // "Ler código de barras" leva a refeição escolhida e o dia para C4 (só o tipo e a data, que não dizem o que foi comido).
+    $('ir-codigo').addEventListener('click', function () {
+      this.href = 'codigo.html?tipo=' + encodeURIComponent(tipoEscolhido()) + (DIA === HOJE ? '' : '&dia=' + DIA);
+    });
 
     // As duas vistas da mesma página: C2 (buscar e repetir) e C3 (conferir), com o "‹ Voltar" do aparelho.
     function ver(qual, empilhar) {
@@ -481,6 +489,8 @@
       $('ver-registrar').hidden = c3; $('ver-confira').hidden = !c3;
       $('buscar').hidden = c3; $('salvar').hidden = !c3;
       document.documentElement.dataset.tela = qual;
+      // Com itens já escolhidos (a busca do "Acrescentar" e do "Trocar"), sair para o código perderia a refeição.
+      $('outros-jeitos').hidden = !c3 && !!(itensC3 && itensC3.lista().length);
       document.title = (c3 ? 'Confira a refeição' : 'Registrar refeição') + ' · Toada';
       if (empilhar && history.pushState) history.pushState({ vista: qual }, '');
       window.scrollTo(0, 0);
@@ -597,6 +607,229 @@
     carregarAtalhos();
   }
 
+  // =====================================================================================================
+  // Produto do código (C4): ler o código pela câmera ou digitar, o produto com a tabela por porção, e "Salvar"
+  // =====================================================================================================
+  if (tela === 'C4') {
+    var parametros = new URLSearchParams(location.search);
+    var tipoC4 = TIPOS[parametros.get('tipo')] ? parametros.get('tipo') : (DIA === HOJE ? tipoPelaHora() : 'almoco');
+    var voltarC2 = comDia('registrar.html');
+    ['voltar', 'voltar-nao-achou', 'voltar-produto', 'buscar-nome', 'ir-busca'].forEach(function (id) { $(id).href = voltarC2; });
+    if (aguardando() || !podeRegistrarNoDia) {
+      if (aguardando()) vazio('aguardando');
+      else { $('vazio-titulo').textContent = 'Esse dia já passou do prazo'; $('vazio-texto').textContent = 'Dá para registrar até 30 dias para trás.'; $('vazio-privacidade').hidden = true; estado('vazio'); $('acao').hidden = true; }
+      return;
+    }
+    // A tentativa: cada abertura da câmera tem um número; o que chega de uma tentativa velha (a pessoa digitou e procurou
+    // enquanto a câmera abria) é desligado e descartado.
+    var campoCodigo = $('codigo'), produto = null, lendo = false, fluxo = null, relogioLeitura = null, tentativa = 0;
+
+    // O código pelo dígito verificador (GS1), como o servidor (toada.codigo_valido): uma leitura torta não vira pedido.
+    function codigoCerto(c) {
+      c = String(c || '').replace(/[\s-]/g, '');
+      if (!/^(\d{8}|\d{12,14})$/.test(c) || /^0+$/.test(c)) return '';
+      var soma = 0;
+      for (var i = 1; i < c.length; i++) soma += Number(c.charAt(c.length - 1 - i)) * (i % 2 ? 3 : 1);
+      return (10 - soma % 10) % 10 === Number(c.charAt(c.length - 1)) ? c : '';
+    }
+
+    function ver(qual) {
+      $('ver-ler').hidden = qual !== 'ler'; $('ver-nao-achou').hidden = qual !== 'nao-achou'; $('ver-produto').hidden = qual !== 'produto';
+      $('procurar').hidden = qual !== 'ler'; $('ir-busca').hidden = qual !== 'nao-achou'; $('salvar').hidden = qual !== 'produto';
+      document.title = (qual === 'produto' && produto ? produto.nome : 'Código de barras') + ' · Toada';
+      window.scrollTo(0, 0);
+    }
+
+    // ---------- A câmera: a leitura é sozinha (jornadas.md, 3); a imagem nunca sai do aparelho ----------
+    function pararCamera() {
+      lendo = false; clearTimeout(relogioLeitura); tentativa++;
+      if (fluxo) { fluxo.getTracks().forEach(function (t) { t.stop(); }); fluxo = null; }
+      $('video').srcObject = null; $('leitor').hidden = true; $('leitor-dica').hidden = true;
+    }
+    function semCamera(texto) { pararCamera(); avisar('sem-camera', texto); }
+    // O leitor em WebAssembly do próprio site (assets/leitor/), só quando a câmera abre.
+    var leitor = null;
+    function carregarLeitor() {
+      if (leitor) return leitor;
+      leitor = new Promise(function (ok, falha) {
+        if (typeof window.BarcodeDetector === 'function') { ok(window.BarcodeDetector); return; }
+        var s = document.createElement('script');
+        s.src = new URL('../../assets/leitor/barcode-detector.js', location.href).href;   // C4 fica em app/comida/
+        s.onload = function () {
+          var api = window.BarcodeDetectionAPI;
+          if (!api || !api.BarcodeDetector) { falha(); return; }
+          var wasm = new URL('../../assets/leitor/zxing_reader.wasm', s.src).href;
+          api.prepareZXingModule({ overrides: { locateFile: function (p, prefixo) { return /\.wasm$/.test(p) ? wasm : prefixo + p; } } });
+          ok(api.BarcodeDetector);
+        };
+        s.onerror = falha;
+        document.head.appendChild(s);
+      });
+      return leitor;
+    }
+    function abrirCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { semCamera('Este navegador não abre a câmera aqui. Digite o código ou busque pelo nome.'); return; }
+      var vez = ++tentativa; $('ler-de-novo').hidden = true;
+      function velha(f) { if (vez === tentativa) return false; if (f) f.getTracks().forEach(function (t) { t.stop(); }); return true; }
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (f) {
+        if (velha(f)) return;
+        fluxo = f; var v = $('video'); v.srcObject = f;
+        $('leitor').hidden = false; $('leitor-dica').hidden = false; avisar('sem-camera', '');
+        return v.play().then(function () { return carregarLeitor(); }).then(function (Detector) {
+          if (velha(null)) return;
+          var detector = new Detector({ formats: ['ean_13', 'ean_8', 'upc_a'] }), anterior = '';
+          lendo = true;
+          (function olhar() {
+            if (!lendo) return;
+            detector.detect(v).then(function (achados) {
+              // O mesmo código em duas leituras seguidas, com o dígito verificador certo.
+              var c = achados && achados.length ? codigoCerto(achados[0].rawValue) : '';
+              if (c && c === anterior) { pararCamera(); procurar(c); return; }
+              anterior = c;
+              relogioLeitura = setTimeout(olhar, 200);
+            }).catch(function () { relogioLeitura = setTimeout(olhar, 400); });
+          })();
+        });
+      }).catch(function (e) {
+        if (vez !== tentativa) return;
+        semCamera(e && e.name === 'NotAllowedError'
+          ? 'A câmera está bloqueada para o Toada. Para liberar: Ajustes › Safari › Câmera. Enquanto isso, digite o código ou busque pelo nome.'
+          : 'Não deu para abrir a câmera. Digite o código ou busque pelo nome.');
+      });
+    }
+    // Ao voltar do segundo plano, a câmera abre de novo se a pessoa ainda está lendo.
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { pararCamera(); return; }
+      if (!produto && !$('ver-ler').hidden && $('procurando').hidden && $('sem-camera').hidden) abrirCamera();
+    });
+    $('ler-de-novo').addEventListener('click', function () { avisar('procurar-erro', ''); abrirCamera(); });
+    window.addEventListener('pagehide', pararCamera);
+
+    // ---------- Procurar o código (workflow 32) ----------
+    var MOTIVOS = {
+      codigo_invalido: 'Esse código não está certo. Confira os números e tente de novo.',
+      ocupado: 'Muita gente lendo códigos agora. Tente de novo em um minuto, ou busque pelo nome.',
+      fora_do_ar: 'O Open Food Facts não respondeu agora. Tente de novo em alguns minutos, ou busque pelo nome.',
+    };
+    function procurar(c) {
+      avisar('procurar-erro', ''); T.tela.limparErro(campoCodigo);
+      campoCodigo.value = c;
+      $('procurando').hidden = false; T.tela.ocupado($('procurar'), true, 'Procurando');
+      T.chamar('produto', { codigo: c }).then(function (r) {
+        $('procurando').hidden = true; T.tela.ocupado($('procurar'), false);
+        if (r.ok && r.achado && r.produto) { mostrarProduto(r.produto); return; }
+        if (r.ok && r.achado === false) { ver('nao-achou'); return; }
+        if (recusa(r)) return;
+        if (r.motivo === 'codigo_invalido') { T.tela.mostrarErro(campoCodigo, MOTIVOS.codigo_invalido); campoCodigo.focus(); return; }
+        $('ler-de-novo').hidden = !!fluxo || !$('sem-camera').hidden;   // a câmera fechou na leitura: dá para abrir de novo
+        avisar('procurar-erro', MOTIVOS[r.motivo] || (falhaDeRede(r) ? 'Sem internet agora. O código precisa da conexão; confira e tente de novo.' : 'Não deu para procurar agora. Tente de novo.'));
+      });
+    }
+    $('form-codigo').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if ($('procurar').hasAttribute('aria-busy')) return;
+      var c = codigoCerto(campoCodigo.value);
+      if (!c) { T.tela.mostrarErro(campoCodigo, campoCodigo.value.trim() ? MOTIVOS.codigo_invalido : 'Digite os números do código.'); campoCodigo.focus(); return; }
+      pararCamera(); procurar(c);
+    });
+    campoCodigo.addEventListener('input', function () { T.tela.limparErro(campoCodigo); });
+    $('outro-codigo').addEventListener('click', function () { produto = null; campoCodigo.value = ''; ver('ler'); abrirCamera(); });
+
+    // ---------- O produto (C4): a tabela por porção e "Quanto você comeu" ----------
+    var escolha = null;   // { medida, quantidade }
+    function gramasDaEscolha() {
+      if (!escolha) return null;
+      if (escolha.medida === 'g' || escolha.medida === 'ml') return escolha.quantidade;
+      var m = (produto.medidas || []).filter(function (x) { return x.nome === escolha.medida; })[0];
+      return m ? Number(m.gramas) * escolha.quantidade : null;
+    }
+    // "1 unidade (45 g)" (o rótulo), "meia porção (22,5 g)", "2 porções (90 g)", "150 g".
+    function textoPorcao(q, medida, g) {
+      var un = produto.liquido ? 'ml' : 'g';
+      if (medida === 'g' || medida === 'ml') return quantia(q) + ' ' + medida;
+      if (medida === 'porção' && q === 1 && produto.porcao && produto.porcao.rotulo) return produto.porcao.rotulo;
+      return (q === 0.5 ? 'meia ' + medida : porcaoTexto(q, medida)) + ' (' + quantia(g) + ' ' + un + ')';
+    }
+    // A tabela da porção escolhida: a conta da tela, pelos números por 100 g do servidor (o servidor calcula de novo ao salvar).
+    function desenharTabela() {
+      var g = gramasDaEscolha(), p100 = produto.por_100 || {}, l = $('tabela'); l.textContent = '';
+      $('t-porcao').textContent = g ? 'Na porção: ' + textoPorcao(escolha.quantidade, escolha.medida, g) : 'Na porção';
+      [['kcal', 'Calorias', 'kcal', 0], ['proteina', 'Proteína', 'g', 1], ['carboidrato', 'Carboidrato', 'g', 1], ['gordura', 'Gordura', 'g', 1]].forEach(function (x) {
+        if (!(x[0] in p100)) return;   // de 14 a 17, na gestação e com transtorno alimentar, o servidor não manda: sem lugar vazio
+        var v = tem(p100[x[0]]) && g ? Number(p100[x[0]]) * g / 100 : null;
+        var d = el('div', 'meta'), li = el('span', 'meta__linha');
+        li.appendChild(el('span', 'meta__nome', x[1]));
+        var val = el('span', 'meta__valor'); val.appendChild(el('span', 'num', v === null ? '—' : (x[3] ? fmt(0, 1)(v) : inteiro(v)))); val.appendChild(document.createTextNode(' ' + x[2]));
+        li.appendChild(val); d.appendChild(li); l.appendChild(d);
+      });
+    }
+    function opcao(rotulo, medida, quantidade, marcada) {
+      var lb = el('label', 'opcao'), i = document.createElement('input');
+      i.type = 'radio'; i.name = 'porcao'; i.checked = !!marcada;
+      i.addEventListener('change', function () {
+        $('outra-campo').hidden = medida !== null;
+        if (medida === null) { escolha = null; $('outra').focus(); lerOutra(); return; }
+        escolha = { medida: medida, quantidade: quantidade }; desenharTabela();
+      });
+      lb.appendChild(i); lb.appendChild(document.createTextNode(' ' + rotulo));
+      return lb;
+    }
+    function lerOutra() {
+      var n = Number(String($('outra').value).replace(/\D/g, ''));
+      escolha = n >= 1 && n <= 3000 ? { medida: produto.liquido ? 'ml' : 'g', quantidade: n } : null;
+      desenharTabela();
+    }
+    $('outra').addEventListener('input', function () { T.tela.limparErro($('outra')); lerOutra(); });
+    function mostrarProduto(p) {
+      produto = p;
+      $('produto-nome').textContent = p.nome;
+      $('produto-sub').textContent = (p.marca ? p.marca + '. ' : '') + 'Lido pelo código de barras' + (p.fonte === 'Open Food Facts' ? ', com a tabela do Open Food Facts.' : '.');
+      $('produto-lupa').hidden = p.lupa_sodio !== true;
+      var faltam = [], inc = (p.numeros || {}).incompleto || {};
+      [['kcal', 'as calorias'], ['proteina', 'a proteína'], ['carboidrato', 'o carboidrato'], ['gordura', 'a gordura']].forEach(function (x) { if (inc[x[0]]) faltam.push(x[1]); });
+      $('produto-incompleto').textContent = faltam.length ? 'O rótulo não traz ' + juntar(faltam) + ': fica sem esse número.' : '';
+      $('produto-incompleto').hidden = !faltam.length;
+      $('produto-credito').textContent = p.credito || ''; $('produto-credito').hidden = !p.credito;
+      // As porções, três no máximo (uma linha de duas e "Outra" embaixo): meia e uma porção do rótulo, ou 100 g (ml);
+      // a sugerida (a última que a pessoa usou) entra no lugar da primeira quando não é nenhuma delas.
+      var s = p.sugestao || {}, f = $('porcoes'), un = p.liquido ? 'ml' : 'g';
+      Array.prototype.slice.call(f.querySelectorAll('.opcao')).forEach(function (x) { x.remove(); });
+      var lista = p.porcao ? [['Meia porção', 'porção', 0.5], ['1 porção', 'porção', 1]] : [['100 ' + un, un, 100]];
+      if (s.medida && !lista.some(function (x) { return x[1] === s.medida && x[2] === Number(s.quantidade); })) {
+        var sug = [porcaoTexto(Number(s.quantidade), s.medida), s.medida, Number(s.quantidade)];
+        if (lista.length > 1) lista[0] = sug; else lista.unshift(sug);
+      }
+      escolha = { medida: s.medida || lista[0][1], quantidade: Number(s.quantidade) || lista[0][2] };
+      lista.forEach(function (x) { f.appendChild(opcao(x[0], x[1], x[2], x[1] === escolha.medida && x[2] === escolha.quantidade)); });
+      f.appendChild(opcao('Outra quantidade', null, null, false));
+      $('outra-rotulo').textContent = produto.liquido ? 'Quantos ml' : 'Quantos gramas';
+      $('outra-campo').hidden = true; $('outra').value = '';
+      desenharTabela(); avisar('salvar-erro', '');
+      ver('produto');
+    }
+
+    // ---------- Salvar: online grava e volta para Comida com o "Desfazer"; sem internet, entra na fila ----------
+    $('salvar').addEventListener('click', function () {
+      var b = this;
+      if (b.hasAttribute('aria-busy') || !produto) return;
+      if (!escolha) { T.tela.mostrarErro($('outra'), 'Diga quantos ' + (produto.liquido ? 'ml' : 'gramas') + ', de 1 a 3.000.'); $('outra').focus(); return; }
+      var corpo = { tipo: tipoC4, comida_em: quando(tipoC4), origem: 'codigo', itens: [{ alimento_id: produto.alimento_id, medida: escolha.medida, quantidade: escolha.quantidade }] };
+      var id = T.novoId(); corpo.id_local = id;
+      T.tela.ocupado(b, true, 'Salvando'); avisar('salvar-erro', '');
+      T.chamar('refeicao', corpo).then(function (r) {
+        if (r.ok && r.refeicao && r.refeicao.id) { location.replace(comDia('index.html') + (DIA === HOJE ? '?' : '&') + 'salva=' + encodeURIComponent(r.refeicao.id)); return; }
+        if (falhaDeRede(r) && r.status !== 401 && T.fila.adicionar('refeicao', corpo, id) >= 0) { location.replace(comDia('index.html') + (DIA === HOJE ? '?' : '&') + 'fila=' + encodeURIComponent(id)); return; }
+        T.tela.ocupado(b, false);
+        if (recusa(r)) { ver('ler'); return; }
+        avisar('salvar-erro', r.motivo === 'hora_invalida' ? 'Esse dia já passou do prazo: dá para registrar até 30 dias para trás.' : 'Não deu para salvar agora. O produto continua aqui; tente de novo.');
+      });
+    });
+
+    estado('conteudo');
+    ver('ler');
+    var lido = codigoCerto(parametros.get('codigo'));
+    if (lido) procurar(lido); else abrirCamera();
+  }
   // =====================================================================================================
   // Refeição (C6): ver, mudar e apagar, com o "Desfazer"
   // =====================================================================================================

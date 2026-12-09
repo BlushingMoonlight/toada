@@ -455,6 +455,11 @@ a.camera:active, a.camera.tocado { background: var(--cor-superficie-2); }
 .mais summary { min-height: var(--alvo-min); display: flex; align-items: center; color: var(--cor-destaque); font-weight: var(--peso-forte); cursor: pointer; }
 .mais[open] { display: flex; flex-direction: column; gap: var(--esp-3); }
 
+/* ---------- O leitor do código de barras (C4, DEC-184): a câmera com a mira; a imagem nunca sai do aparelho ---------- */
+.leitor { position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--raio); overflow: hidden; background: var(--cor-superficie-2); }
+.leitor__video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.leitor__mira { position: absolute; inset: var(--esp-8) var(--esp-6); border-radius: var(--raio-pequeno); border: var(--borda-foco) solid var(--cor-sobre-destaque); pointer-events: none; }
+
 /* ---------- Administrador (seção 7, DEC-122) ---------- */
 /* No iPad (760 px ou mais), os blocos em duas colunas, lidos na mesma ordem (da esquerda para a direita, de cima para
    baixo); o cabeçalho, os avisos e o que não é bloco ocupam a largura toda. No celular, uma coluna. Só nas 7 telas
