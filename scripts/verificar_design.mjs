@@ -7,7 +7,8 @@
 //   node scripts/verificar_design.mjs --estatico → só a parte estática (sem navegador)
 //
 // O que bloqueia:
-//   1. cor, tamanho de fonte, espaço, raio, sombra ou tempo escritos fora de assets/design/tokens.css;
+//   1. cor, tamanho de fonte, espaço, raio, sombra ou tempo escritos fora de assets/design/tokens.css; e cor escrita nos
+//      scripts do site (assets/site/, o 3D do Pulso e os shaders dele): as cores vêm dos tokens (DEC-291);
 //   2. contraste abaixo de 4,5:1 nos pares de texto (3:1 nas bordas), em claro e escuro (os pares ficam no tokens.css);
 //   3. alvo de toque menor que 44 × 44 px (nas páginas, em 390, 820 e 1024 px);
 //   4. texto abaixo de 12 px (nas páginas);
@@ -105,6 +106,15 @@ function conferirCss(arq) {
 }
 
 for (const arq of listar('.', ['.css'])) if (arq !== TOKENS) conferirCss(arq);
+
+// O 3D do site (o Pulso, DEC-291 do toada-sistema): os scripts de assets/site/ e os shaders dentro deles leem as cores
+// dos tokens pelo getComputedStyle; nenhuma cor escrita no código. Os números dos shaders (tamanho, brilho, distância)
+// são conta, não cor, e ficam livres. A cópia do Three.js (assets/vendor/) fica de fora: não é código nosso.
+for (const arq of listar('assets/site', ['.js', '.glsl', '.frag', '.vert'])) {
+  const js = fs.readFileSync(path.join(RAIZ, arq), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const m = js.match(/#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|hwb|oklch|oklab)\(|\b0x[0-9a-fA-F]{6}\b/);
+  if (m) erro(arq, `cor escrita no código ("${m[0]}"): leia a cor dos tokens (getComputedStyle, --cor-...)`);
+}
 
 // Estilo escrito no próprio HTML também não pode ter cor nem tamanho.
 for (const arq of listar('.', ['.html'])) {
