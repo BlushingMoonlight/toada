@@ -102,6 +102,10 @@
         $('zona-fala').closest('.lista').hidden = false;
         var ul = $('preparo'); ul.textContent = '';
         (r.preparo || []).forEach(function (p) { ul.appendChild(el('li', null, p.texto)); });
+        // O clima, ou o convite para dizer a cidade, abre o passo da cidade (DEC-252): lá ela diz, muda ou apaga.
+        var cid = (r.preparo || []).filter(function (p) { return p.chave === 'cidade' || p.chave === 'clima'; })[0];
+        $('cidade-link').hidden = !cid;
+        if (cid) $('cidade-link').textContent = cid.chave === 'cidade' ? 'Dizer a cidade' : 'Mudar a cidade';
         $('bloco-preparo').hidden = !(r.preparo || []).length;
       }
       if (sem.total) {
