@@ -26,10 +26,13 @@
     <div class="aviso aviso--bom" id="ligados" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-check-circle"/></svg><div class="aviso__corpo"><p>Avisos ligados neste aparelho.</p></div></div>
     <fieldset class="opcoes opcoes--grade-2" id="limite"><legend class="campo__rotulo">Quantos por dia</legend><label class="opcao"><input type="radio" name="limite" value="1"> Até 1</label><label class="opcao" id="opcao-2"><input type="radio" name="limite" value="2"> Até 2</label></fieldset>
     <p class="texto-2" id="limite-14" hidden>De 14 a 17, o máximo é 1 por dia.</p>
-    <p class="texto-2" id="limite-responsavel" hidden>O seu responsável escolheu nenhum aviso por dia. Só ele muda isso.</p>
+    <!-- Texto provisório até o Jean revisar (voz.md, 6.10b; DEC-212). -->
+    <p class="texto-2" id="limite-responsavel" data-provisorio hidden>O seu responsável escolheu nenhum aviso por dia. Enquanto for assim, os avisos não ligam neste aparelho. Só ele muda isso, na área dele.</p>
     <div class="lista"><div class="linha"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-moon"/></svg><span class="linha__texto"><span class="linha__titulo">Silêncio</span><span class="linha__sub">Das 21h às 8h, até você confirmar seus horários</span></span></div></div>
     <fieldset class="opcoes opcoes--lista"><legend class="campo__rotulo">Quais avisos</legend><label class="opcao"><input type="checkbox" name="tipos" value="agua"> Água</label></fieldset>
     <p class="texto-2">Por enquanto, o Toada avisa da água à tarde, quando falta bastante para a meta do dia. Os outros avisos chegam depois.</p>
+    <!-- O texto do consentimento dos avisos, versão avisos-v1 (Toada.VERSAO_AVISOS; voz.md, 6.10b). Mudou o texto: versão nova. -->
+    <p class="texto-2" id="consentimento" data-versao="avisos-v1" hidden>Ao ligar, o Toada guarda o endereço e as chaves deste aparelho para mandar os avisos. O título e o texto de cada aviso passam cifrados pelo serviço de avisos do aparelho (Apple, Google, Mozilla ou Microsoft), que pode ficar fora do Brasil. O registro de cada aviso fica 90 dias. Dá para desligar aqui e retirar a permissão em Privacidade e dados.</p>
     <button class="botao botao--texto" type="button" id="desligar" hidden><span data-rotulo>Desligar neste aparelho</span></button>
     <div class="aviso aviso--bom" id="salvo" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-check-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
     <div class="aviso aviso--risco" id="salvar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>

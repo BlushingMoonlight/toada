@@ -19,6 +19,8 @@
     sem_chave: 'Os avisos ainda não estão prontos. Tente de novo em alguns minutos.',
     responsavel_retirou: 'Quem tirou esta permissão foi o seu responsável. Só o responsável pode dar de novo.',
     aguardando_responsavel: 'Os avisos abrem quando o seu responsável confirmar o vínculo.',
+    responsavel_nenhum: 'O seu responsável escolheu nenhum aviso por dia. Só ele muda isso, na área dele.',
+    versao_invalida: 'Não deu para ligar agora. Feche e abra o Toada, e tente de novo.',
     erro: 'Não deu para fazer isso agora. Tente de novo.',
   };
   var erroDe = function (r) { return Object.prototype.hasOwnProperty.call(ERROS, r.motivo) ? ERROS[r.motivo] : ERROS.erro; };
@@ -56,7 +58,9 @@
     // Quantos por dia: de 14 a 17, só "Até 1" (DEC-012); o responsável pode ter escolhido nenhum (R4).
     $('opcao-2').hidden = adolescente;
     $('limite-14').hidden = !adolescente;
-    $('limite-responsavel').hidden = !(adolescente && r.limite_que_vale === 0);
+    // De 14 a 17 com o "Nenhum" do responsável (R4): não liga (o servidor também recusa) e diz por quê.
+    var nenhum = adolescente && r.limite_que_vale === 0;
+    $('limite-responsavel').hidden = !nenhum;
     Array.prototype.forEach.call(document.querySelectorAll('input[name="limite"]'), function (i) { i.checked = Number(i.value) === r.limite_avisos; });
     var tipos = Array.isArray(r.tipos) ? r.tipos : [];
     document.querySelector('input[name="tipos"][value="agua"]').checked = tipos.indexOf('agua') >= 0;
@@ -67,7 +71,10 @@
     var imp = ligadoAqui ? null : impedimento(r);
     $('aparelho').hidden = !imp;
     if (imp) { $('aparelho-titulo').textContent = imp[0]; $('aparelho-texto').textContent = imp[1]; }
-    modo = !ligadoAqui && !imp ? 'ligar' : 'salvar';
+    // O texto do consentimento aparece só antes de "Ligar os avisos" e só liga com a versão que o app grava.
+    var versaoCerta = $('consentimento').dataset.versao === T.VERSAO_AVISOS;
+    modo = !ligadoAqui && !imp && !nenhum && versaoCerta ? 'ligar' : 'salvar';
+    $('consentimento').hidden = modo !== 'ligar';
     rotulo.textContent = modo === 'ligar' ? 'Ligar os avisos' : 'Salvar';
     delete botao.dataset.texto;
     estado('conteudo');
@@ -112,7 +119,7 @@
           if (r.motivo === 'negado') { carregar(); return; }
           avisar('salvar-erro', erroDe(r)); return;
         }
-        return salvarEscolhas().then(function (s) { depois(s.ok ? s : r.estado ? Object.assign({ ok: true }, r.estado) : s, 'Avisos ligados. O primeiro já chegou neste aparelho.'); });
+        return salvarEscolhas().then(function (s) { depois(s.ok ? s : r.estado ? Object.assign({ ok: true }, r.estado) : s, 'Avisos ligados. O primeiro está a caminho.'); });
       });
       return;
     }

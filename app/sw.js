@@ -7,7 +7,7 @@
     nem com o endereço antigo da API; sem rede, a cópia guardada. Só as fontes e os ícones, que não mudam, vêm primeiro
     do guardado.
   - A API (o n8n, outro endereço) nunca passa por aqui: só o que é deste site e só GET.
-  - Os avisos (Web Push, PR 25; DEC-212 no toada-sistema): o workflow 51 manda o aviso cifrado com o título, o texto e
+  - Os avisos (Web Push, PR 26 da entrega 1; DEC-212 no toada-sistema): o workflow 51 manda o aviso cifrado com o título, o texto e
     a tela que abre (sempre dentro de app/). Aqui ele vira a notificação; o toque abre o app nessa tela (ou traz a janela
     que já está aberta). Sem conteúdo legível, a notificação diz só "Toada": o iPhone desliga quem recebe push e não
     mostra nada.

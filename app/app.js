@@ -13,7 +13,7 @@
      PR 22); o resto (sem rede, servidor fora, 403, 404) tenta depois. A tela que pôs um registro na fila pode tirá-lo
      de lá antes de subir (o "Desfazer").
   4. O service worker (sw.js): instalar na Tela de Início e abrir sem internet. Caminhos sempre relativos (DEC-103).
-     Os avisos (Web Push, PR 25; DEC-212 no toada-sistema): T.avisos liga e desliga a inscrição deste aparelho, com a
+     Os avisos (Web Push, PR 26 da entrega 1; DEC-212 no toada-sistema): T.avisos liga e desliga a inscrição deste aparelho, com a
      chave pública VAPID que o workflow 52 devolve. Sair da conta desliga a inscrição deste aparelho.
   5. As telas da entrada: a abertura (passo 1, com ou sem o aceite, DEC-150), o e-mail (passo 15) e o código (passo 16),
      pelos webhooks do workflow 10 (DEC-126); o e-mail sem o pedido de acesso aceito ouve "Pedir para entrar".
