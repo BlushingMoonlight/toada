@@ -14,12 +14,15 @@
     sem_internet: 'Sem internet agora. Confira a conexão e tente de novo.',
     em_preparo: 'A análise do treino ainda está sendo preparada. Os números do treino continuam no Treino.',
     nao_encontrado: 'Não achei este treino. Ele pode ter sido apagado.',
+    pedido_invalido: 'Não achei este treino. Ele pode ter sido apagado.',
+    sem_conta: 'A sua conta ainda não está aberta para a análise do treino.',
     erro: 'Não deu para abrir a análise agora. Tente de novo.',
   };
   // O sinal de risco (a observação contou dor no peito, por exemplo) é o aviso de risco, anunciado na hora.
   function avisar(texto, risco) {
-    var a = $('aviso'); a.querySelector('[data-texto]').textContent = texto || ''; a.hidden = !texto;
-    a.className = 'aviso ' + (risco ? 'aviso--risco' : 'aviso--atencao'); a.setAttribute('role', risco ? 'alert' : 'status');
+    // O papel e a classe antes do texto: o leitor de tela anuncia o alerta quando o texto entra.
+    var a = $('aviso'); a.className = 'aviso ' + (risco ? 'aviso--risco' : 'aviso--atencao'); a.setAttribute('role', risco ? 'alert' : 'status');
+    a.querySelector('[data-texto]').textContent = texto || ''; a.hidden = !texto;
   }
   function num(n, casas) { return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: casas || 0 }).format(n); }
   function linha(titulo, sub) {
@@ -47,8 +50,8 @@
     var ul = $('mudou'); ul.textContent = '';
     mud.forEach(function (m) { var li = document.createElement('li'); li.textContent = String(m); ul.appendChild(li); });
     var n = g.parecidas && Number(g.parecidas.quantas);
-    $('comparada').textContent = n > 0 ? 'Comparada com ' + num(n) + (n === 1 ? ' sessão parecida' : ' sessões parecidas') + ' dos últimos ' + num(g.parecidas.dias) + ' dias.' : 'Ainda não há treinos parecidos para comparar.';
-    $('mudou-bloco').hidden = mud.length === 0 && !(n > 0);
+    $('comparada').textContent = n > 0 ? 'Comparada com ' + num(n) + (n === 1 ? ' sessão parecida' : ' sessões parecidas') + ' dos últimos ' + num(g.parecidas.dias) + ' dias.' : 'Ainda não tenho treinos parecidos para comparar. A partir do próximo, eu comparo.';
+    $('mudou-bloco').hidden = false;
     $('explica').textContent = t.explica || ''; $('explica-bloco').hidden = !t.explica;
     $('fazer').textContent = t.fazer || ''; $('fazer-bloco').hidden = !t.fazer;
     // As calorias só vêm para quem tem 18 anos ou mais (o servidor nem manda de 14 a 17): os dois números, com a fonte.
@@ -62,7 +65,7 @@
   function carregar() {
     $('analise').setAttribute('aria-busy', 'true'); $('acao').hidden = true; avisar('');
     $('o-que-foi').textContent = 'Escrevendo a análise…';
-    if (!/^[0-9a-f-]{36}$/.test(id)) { mostrar({ ok: false, motivo: 'nao_encontrado' }); return; }
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) { mostrar({ ok: false, motivo: 'nao_encontrado' }); return; }
     T.chamar('treino/analise', { atividade_id: id }, { espera: 60000 }).then(mostrar);
   }
   $('tentar').addEventListener('click', carregar);
