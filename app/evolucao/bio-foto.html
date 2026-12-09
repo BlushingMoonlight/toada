@@ -23,9 +23,9 @@
     <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
     <div class="conteudo" id="conteudo" hidden>
     <div id="foto">
-      <div class="camera" role="img" aria-label="A câmera abre no toque"><span>Fotografe o relatório da bioimpedância</span></div>
-      <p class="texto-2">A foto vai à IA só para ler os números e é apagada depois que você conferir. "Idade metabólica", "tipo físico" e "escore" não são guardados.</p>
-      <p class="texto-2" id="foto-pedido" hidden>A foto vai para a Anthropic (fora do Brasil) só para ler os números do relatório, e é apagada depois.</p>
+      <div class="camera" role="img" aria-label="A câmera abre no toque"><span>Fotografe só a tabela de números do relatório, sem o seu nome</span></div>
+      <p class="texto-2">A foto vai à IA só para ler os números e nunca fica no Toada. "Idade metabólica", "tipo físico" e "escore" não são guardados.</p>
+      <p class="texto-2" id="foto-pedido" hidden>Ela vai para a Anthropic, fora do Brasil, que apaga o que recebe em até 30 dias.</p>
       <div class="aviso aviso--atencao" id="foto-aviso" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
       <div class="bloco" id="lendo" hidden aria-busy="true"><span class="esqueleto"></span><span class="esqueleto"></span><p class="texto-2">Lendo o relatório…</p></div>
       <input type="file" id="foto-arquivo" accept="image/*" hidden>

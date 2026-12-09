@@ -1114,7 +1114,7 @@
       var ap = (r.aparelhos || []).length, se = (r.sessoes || []).length;
       nos.push(lista([
         linha({ href: 'aparelhos.html', icone: 'i-lock', titulo: 'Entrada e aparelhos', sub: pl(ap, 'aparelho lembrado', 'aparelhos lembrados') + ' · ' + pl(se, 'sessão aberta', 'sessões abertas') }),
-        linha({ href: 'chaves.html', icone: 'i-gear', titulo: 'Chaves', sub: 'Foto do prato ' + (foto.ligada === false ? 'desligada' : 'ligada') + ' · Modo profissional ' + (prof.ligada ? 'ligado' : 'desligado') })]));
+        linha({ href: 'chaves.html', icone: 'i-gear', titulo: 'Chaves', sub: 'Foto do prato ' + (foto.ligada === false ? 'desligada' : 'ligada') + ' · Bioimpedância ' + ((ch.foto_bioimpedancia || {}).ligada === false ? 'desligada' : 'ligada') + ' · Modo profissional ' + (prof.ligada ? 'ligado' : 'desligado') })]));
       mostrar(nos);
     });
   };
@@ -1154,27 +1154,38 @@
     });
   };
 
-  // ---------- AY3: Chaves (a foto do prato, nível 2; o Modo profissional tem a própria tela, nível 3) ----------
+  // ---------- AY3: Chaves (a foto do prato e a da bioimpedância, nível 2; o Modo profissional tem a própria tela, nível 3) ----------
+  // As duas fotos que vão à IA: o nome, o que o app faz desligado e o recado (DEC-272 no toada-sistema).
+  var FOTOS = {
+    foto_prato: { nome: 'a foto do prato', titulo: 'Foto do prato', icone: 'i-camera',
+      desligada: 'O app explica que a foto está indisponível e oferece a busca e o código de barras.' },
+    foto_bioimpedancia: { nome: 'a foto da bioimpedância', titulo: 'Foto da bioimpedância', icone: 'i-scales',
+      desligada: 'O "Importar relatório" some de Medidas do corpo; as medidas da fita e os relatórios já salvos continuam.' },
+  };
   TELAS.AY3 = function () {
     if (raiz.dataset.pagina === 'profissional') { profissional(); return; }
     var tentar = abrir(function () { return lerTela('sistema'); }, function (r) {
       var ch = r.chaves || {}, foto = ch.foto_prato || {}, prof = ch.modo_profissional || {}, pr = r.profissional || {};
-      var ligada = foto.ligada !== false;
       var aprov = (pr.aprovados || []).length, total = aprov + (pr.faltam || []).length;
       mostrar([
-        bloco('Foto do prato', [lista([linha({ clique: function () { trocarFoto(ligada); }, icone: 'i-camera', titulo: ligada ? 'Ligada' : 'Desligada',
-          sub: (ligada ? 'Desligar numa emergência de custo' : 'Ligar de novo') + (foto.mudada_em ? ' · mudou ' + quando(foto.mudada_em, true) : '') })]),
-          h('p', { class: 'texto-2' }, 'Desligada, o app explica que a foto está indisponível e oferece a busca e o código de barras.')]),
+        blocoFoto('foto_prato', foto), blocoFoto('foto_bioimpedancia', ch.foto_bioimpedancia || {}),
         bloco('Modo profissional', [lista([linha({ href: 'profissional.html', icone: 'i-lock', titulo: prof.ligada ? 'Ligado' : 'Desligado',
           sub: (total ? numero(aprov) + ' de ' + pl(total, 'protocolo aprovado', 'protocolos aprovados') : 'Nenhum protocolo ainda') + ' · confirmar digitando o nome' })])]),
       ]);
     });
-    function trocarFoto(ligada) {
-      janela({ titulo: ligada ? 'Desligar a foto do prato?' : 'Ligar a foto do prato?', perigo: ligada, acao: ligada ? 'Desligar a foto' : 'Ligar a foto', ocupado: ligada ? 'Desligando' : 'Ligando',
-        texto: [ligada ? 'Para todo mundo, na próxima vez que o app abrir. O app explica que a foto está indisponível e oferece a busca e o código de barras. Fica no registro.'
+    function blocoFoto(chave, c) {
+      var f = FOTOS[chave], ligada = c.ligada !== false;
+      return bloco(f.titulo, [lista([linha({ clique: function () { trocarFoto(chave, ligada); }, icone: f.icone, titulo: ligada ? 'Ligada' : 'Desligada',
+        sub: (ligada ? 'Desligar numa emergência de custo' : 'Ligar de novo') + (c.mudada_em ? ' · mudou ' + quando(c.mudada_em, true) : '') })]),
+        h('p', { class: 'texto-2' }, 'Desligada: ' + f.desligada.charAt(0).toLowerCase() + f.desligada.slice(1))]);
+    }
+    function trocarFoto(chave, ligada) {
+      var f = FOTOS[chave];
+      janela({ titulo: (ligada ? 'Desligar ' : 'Ligar ') + f.nome + '?', perigo: ligada, acao: ligada ? 'Desligar a foto' : 'Ligar a foto', ocupado: ligada ? 'Desligando' : 'Ligando',
+        texto: [ligada ? 'Para todo mundo, na próxima vez que o app abrir. ' + f.desligada + ' Fica no registro.'
           : 'Para todo mundo, na próxima vez que o app abrir. As fotos voltam a ir para a Anthropic e a entrar no custo de IA. Fica no registro.'],
-        fazer: function () { return fazer('mudar_chave', { chave: 'foto_prato', ligar: !ligada }).then(function (r) { return r.ok ? r : { erro: erroDe(r) }; }); },
-        depois: function () { tentar(); recado(ligada ? 'Foto do prato desligada. Ficou no registro.' : 'Foto do prato ligada. Ficou no registro.'); },
+        fazer: function () { return fazer('mudar_chave', { chave: chave, ligar: !ligada }).then(function (r) { return r.ok ? r : { erro: erroDe(r) }; }); },
+        depois: function () { tentar(); recado(f.titulo + (ligada ? ' desligada' : ' ligada') + '. Ficou no registro.'); },
       });
     }
   };

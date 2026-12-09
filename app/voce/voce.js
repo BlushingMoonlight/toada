@@ -27,7 +27,7 @@
       sem: 'Sem esta permissão, o Toada deixa de mandar avisos ao aparelho. O que estava no Hoje continua lá.' },
     exames: { titulo: 'Exames', sub: 'Só as linhas dos resultados vão à IA',
       sem: 'Sem esta permissão, os exames novos deixam de ir à IA. Você continua anotando os valores à mão.' },
-    bioimpedancia_ia: { titulo: 'Relatório de bioimpedância à IA', sub: 'A foto do relatório é apagada depois de lida',
+    bioimpedancia_ia: { titulo: 'Relatório de bioimpedância à IA', sub: 'A foto do relatório nunca fica no Toada',
       sem: 'Sem esta permissão, a foto do relatório deixa de ir à IA. Você continua escrevendo os valores.' },
     integracao: { titulo: 'Integração com outros apps', sub: 'Só o que você conectou',
       sem: 'Sem esta permissão, o Toada para de receber dados de outros apps. O que já chegou continua no Toada.' },

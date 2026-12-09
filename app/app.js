@@ -86,6 +86,9 @@
   T.VERSAO_IA_14 = 'ia-fora-14-v2-rascunho';
   // A versão do texto das fotos das refeições à IA (o pedido antes da primeira foto, em C2; DEC-072, DEC-190).
   T.VERSAO_FOTOS = 'fotos-v1-rascunho';
+  // A versão do texto da foto do relatório da bioimpedância à IA (o pedido antes da primeira foto, em E6a; DEC-272).
+  // v2: só a tabela de números, sem o nome; a foto nunca fica no Toada, e a Anthropic apaga em até 30 dias.
+  T.VERSAO_BIO = 'bioimpedancia-v2-rascunho';
   T.sessao = function () { var s = ler(SESSAO); return s && typeof s.token === 'string' ? s : null; };
   T.guardarSessao = function (r, email) {
     gravar(SESSAO, { token: r.token, email: email, faixa_etaria: r.faixa_etaria || null, estado: r.estado || null, desde: new Date().toISOString() });

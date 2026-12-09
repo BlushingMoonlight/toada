@@ -385,7 +385,6 @@
   // (bioimpedancia_ia) vai junto com o primeiro toque em "Tirar foto".
   var BIO = [['gordura_pct', 'Gordura', '%', 2, 70], ['massa_gordura_kg', 'Massa de gordura', 'kg', 1, 200],
     ['massa_muscular_kg', 'Massa muscular', 'kg', 5, 150], ['agua_l', 'Água', 'L', 10, 100]];
-  var VERSAO_BIO = 'bioimpedancia-v1-rascunho';
   function linhaTexto(titulo, sub, n, un) {
     var d = el('div', 'linha'), tx = el('span', 'linha__texto'), ti = el('span', 'linha__titulo', titulo);
     if (n !== undefined) { ti.appendChild(num(n)); ti.appendChild(document.createTextNode(un === '%' ? ' %' : ' ' + un)); }
@@ -394,8 +393,11 @@
   // O bloco de E6: a última, o "mudou" do mesmo aparelho e "Importar relatório".
   function mostrarBio(b) {
     var box = $('m-bio'); if (!box) return;
-    box.hidden = !b;
-    if (!b) return;
+    var pode = (b || {}).pode_importar || {}, importa = !!(pode.pode || pode.motivo === 'sem_consentimento_bio');
+    // Sem registro e sem como importar (a leitura ainda em preparo ou a chave desligada), o bloco não aparece vazio.
+    box.hidden = !b || !(b.fechado || b.ultima || importa);
+    if (box.hidden) return;
+    $('m-bio-regra').hidden = !!b.fechado;
     var lista = $('m-bio-lista'); lista.textContent = '';
     var u = b.ultima;
     if (b.fechado) lista.appendChild(linhaTexto('Bioimpedância', 'Número fechado por agora'));
@@ -405,8 +407,7 @@
       lista.appendChild(linhaTexto('Gordura: ', sub, umaCasa(u.gordura_pct), '%'));
     }
     lista.hidden = !lista.firstChild;
-    var pode = b.pode_importar || {};
-    $('m-bio-importar').hidden = !(pode.pode || pode.motivo === 'sem_consentimento_bio');
+    $('m-bio-importar').hidden = !importa;
   }
 
   if (tela === 'E6a') {
@@ -414,9 +415,9 @@
     var FOTO_ERROS_BIO = {
       sem_internet: 'Sem internet agora: a foto não foi enviada nem guardada.',
       foto_invalida: 'Não deu para abrir essa foto. Tente outra.',
-      nao_e_relatorio: 'Não achei um relatório de bioimpedância nessa foto. Tente de novo, com o papel inteiro e bem iluminado.',
+      nao_e_relatorio: 'Não achei um relatório de bioimpedância nessa foto. Tente de novo, com a tabela de números inteira e bem iluminada, sem o seu nome.',
       fechada: 'A leitura do relatório não está disponível agora.',
-      limite: 'Hoje já foram 3 fotos. Tente de novo amanhã.',
+      limite: 'Hoje já foram as fotos do dia. Tente de novo amanhã.',
       erro: 'Não deu para ler a foto agora. Tente de novo em alguns minutos.',
     };
     var aviso = function (id, txt) { $(id).hidden = !txt; $(id).querySelector('[data-texto]').textContent = txt || ''; };
@@ -515,7 +516,7 @@
       aviso('foto-aviso', '');
       if (navigator.onLine === false) { aviso('foto-aviso', FOTO_ERROS_BIO.sem_internet); return; }
       if (pedirBio && !autorizandoBio) {
-        autorizandoBio = T.chamar('consentimentos/mudar', { tipo: 'bioimpedancia_ia', dado: true, versao: VERSAO_BIO }).then(function (r) {
+        autorizandoBio = T.chamar('consentimentos/mudar', { tipo: 'bioimpedancia_ia', dado: true, versao: T.VERSAO_BIO }).then(function (r) {
           if (r.ok) { usarBio(null); return true; }
           autorizandoBio = null; return false;
         });
