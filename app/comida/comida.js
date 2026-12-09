@@ -5,8 +5,11 @@
   /refeicao/apagar, /comida/preferencias e /comida/preferencias/salvar) e o 33 (POST /agua, /agua/dia, /agua/mudar e
   /agua/apagar), sempre com a sessão.
   - Quem decide o que aparece é o servidor: de 14 a 17, na gestação e com transtorno alimentar, as calorias, o
-    carboidrato e a gordura não chegam, e a tela não mostra o lugar deles. A faixa da tela é a conta aproximada da porção
-    que a pessoa está ajustando; ao salvar, o servidor calcula de novo, pela base.
+    carboidrato e a gordura não chegam, e a tela não mostra o lugar deles. Em C6, enquanto a pessoa não muda nada, o
+    total, a faixa e a confiança são os do servidor (refeicao.total, pela confiança de cada item); quando ela muda uma
+    porção, troca, tira ou acrescenta um item (e em C3), a tela faz a conta aproximada no aparelho, com a mesma
+    regra, e ao salvar o servidor calcula de novo, pela base.
+  - O "Desfazer" do apagar (C6) diz, pelo nome, o item que não volta porque o alimento saiu da base (desfazer.descartados).
   - A foto, o "Escrever" e o "Fotografar a tabela" ficam escondidos enquanto o servidor disser pode_foto falso (Q-230):
     C2 abre em "Buscar alimento". As ideias (C9) não estão aqui.
   - Nutrientes da semana (C10, DEC-185 no toada-sistema) fala com o workflow 36 (POST /comida/nutrientes): os grupos
@@ -247,7 +250,8 @@
     return { item_id: i.item_id, alimento_id: i.alimento_id, nome: i.nome, fonte: i.fonte, liquido: !!i.liquido, medidas: i.medidas || [],
       medida: i.medida, quantidade: Number(i.quantidade), gramasMedida: unidade ? 1 : (g / (Number(i.quantidade) || 1)),
       kcalG: tem(i.kcal) && g ? Number(i.kcal) / g : null, protG: tem(i.proteina) && g ? Number(i.proteina) / g : null,
-      kcalFixa: tem(i.kcal) ? Number(i.kcal) : null, protFixa: tem(i.proteina) ? Number(i.proteina) : null, mudou: false };
+      kcalFixa: tem(i.kcal) ? Number(i.kcal) : null, protFixa: tem(i.proteina) ? Number(i.proteina) : null,
+      confianca: i.confianca, mudou: false };
   }
   var gramasDe = function (it) { return it.quantidade * it.gramasMedida; };
   var kcalDe = function (it) { return it.mudou || it.kcalFixa === null ? (it.kcalG === null ? null : it.kcalG * gramasDe(it)) : it.kcalFixa; };
@@ -261,28 +265,36 @@
     }
     return Math.max(0.5, Math.min(20, Math.round((q + (mais ? 0.5 : -0.5)) * 2) / 2));
   }
-  // A faixa da estimativa (DEC-019): pela base com medida caseira ±20%, pelo rótulo ±10% (Q-232).
-  var pctDe = function (it) { return it.fonte === 'TACO' ? 0.2 : 0.1; };
+  // A faixa da estimativa (DEC-019), a mesma regra da toada.faixa_pct do servidor: pela confiança do item (o rótulo e o
+  // código ±10%, a base com medida caseira ±20%, a foto ±40%, Q-232); o item da busca, pela fonte.
+  var confiancaDe = function (it) { return it.confianca === 'alta' || it.confianca === 'media' || it.confianca === 'baixa' ? it.confianca : (it.fonte === 'TACO' ? 'media' : 'alta'); };
+  var pctDe = function (it) { return { alta: 0.1, media: 0.2, baixa: 0.4 }[confiancaDe(it)]; };
+  var CONFIANCA = { alta: 'alta (pelo rótulo).', media: 'média (pela base de alimentos).', baixa: 'baixa (pela foto).' };
 
   function Itens(opcoes) {
-    var lista = [], aberto = -1;
+    // doServidor: o total que o servidor mandou com a refeição (C6), enquanto a pessoa não mudou nada; depois, null.
+    var lista = [], aberto = -1, doServidor = null;
     function mostrarTotal() {
-      var b = $('bloco-total');
+      var b = $('bloco-total'), s = doServidor;
       var kc = lista.map(kcalDe), pr = lista.map(protDe);
       var comKcal = lista.length && kc.every(function (x) { return x !== null; });
       var comProt = lista.length && pr.every(function (x) { return x !== null; });
+      var faixaS = s && s.faixa && tem(s.faixa.min) && tem(s.faixa.max) && tem(s.kcal) ? s.faixa : null;
       b.hidden = !comKcal && !comProt;
       $('total-kcal').hidden = !comKcal;
       if (comKcal) {
         var soma = kc.reduce(function (a, x) { return a + x; }, 0);
         var min = lista.reduce(function (a, it, k) { return a + kc[k] * (1 - pctDe(it)); }, 0), max = lista.reduce(function (a, it, k) { return a + kc[k] * (1 + pctDe(it)); }, 0);
+        if (faixaS) { soma = Number(s.kcal); min = Number(faixaS.min); max = Number(faixaS.max); }
         $('total-kcal-num').textContent = '~' + inteiro(soma);
         $('faixa').textContent = 'Entre ' + inteiro(Math.round(min / 10) * 10) + ' e ' + inteiro(Math.round(max / 10) * 10) + ' kcal: as porções são as médias da tabela.';
       } else { $('faixa').hidden = true; $('total-kcal').setAttribute('aria-expanded', 'false'); }
-      var p = comProt ? inteiro(pr.reduce(function (a, x) { return a + x; }, 0)) : null;
+      var p = comProt ? inteiro(s && tem(s.proteina) ? s.proteina : pr.reduce(function (a, x) { return a + x; }, 0)) : null;
       $('total-prot').textContent = p === null ? '' : (comKcal ? ' · ' : '') + p + ' g de proteína';
-      var rotulo = lista.some(function (it) { return it.fonte !== 'TACO'; });
-      $('total-confianca').textContent = comKcal ? 'Confiança da estimativa: ' + (rotulo && lista.every(function (it) { return it.fonte !== 'TACO'; }) ? 'alta (pelo rótulo).' : 'média (pela base de alimentos).') + ' Toque no número para ver a faixa.'
+      // A confiança do total é a menor dos itens, como no servidor.
+      var conf = faixaS && CONFIANCA[s.confianca] ? s.confianca
+        : (lista.some(function (it) { return confiancaDe(it) === 'baixa'; }) ? 'baixa' : lista.some(function (it) { return confiancaDe(it) === 'media'; }) ? 'media' : 'alta');
+      $('total-confianca').textContent = comKcal ? 'Confiança da estimativa: ' + CONFIANCA[conf] + ' Toque no número para ver a faixa.'
         : 'Pela base de alimentos, com as porções médias da tabela.';
     }
     function botaoPorcao(it, k, mais) {
@@ -292,7 +304,7 @@
       var limite = mais ? (it.medida === 'g' || it.medida === 'ml' ? 3000 : 20) : (it.medida === 'g' || it.medida === 'ml' ? 10 : 0.5);
       b.disabled = it.quantidade === limite || !it.alimento_id;
       b.addEventListener('click', function () {
-        it.quantidade = passo(it, mais); it.mudou = true; desenhar();
+        it.quantidade = passo(it, mais); it.mudou = true; doServidor = null; desenhar();
         var foco = $('itens').children[k]; if (foco) foco.querySelectorAll('.porcao__botao')[mais ? 1 : 0].focus();
         if (opcoes.aoMudar) opcoes.aoMudar();
       });
@@ -339,10 +351,10 @@
       it.medida = o.value; it.gramasMedida = it.medida === 'g' || it.medida === 'ml' ? 1 : g;
       // Mantém mais ou menos a mesma quantidade comida ao trocar a medida.
       it.quantidade = it.gramasMedida === 1 ? Math.max(10, Math.min(3000, Math.round(antes / 10) * 10 || 100)) : Math.max(0.5, Math.min(20, Math.round((antes / it.gramasMedida) * 2) / 2 || 1));
-      it.mudou = true; desenhar(); if (opcoes.aoMudar) opcoes.aoMudar();
+      it.mudou = true; doServidor = null; desenhar(); if (opcoes.aoMudar) opcoes.aoMudar();
     });
     $('folha-tirar').addEventListener('click', function () {
-      lista.splice(aberto, 1); fecharFolha(); desenhar(); if (opcoes.aoMudar) opcoes.aoMudar();
+      lista.splice(aberto, 1); doServidor = null; fecharFolha(); desenhar(); if (opcoes.aoMudar) opcoes.aoMudar();
       if (!lista.length && opcoes.aoEsvaziar) opcoes.aoEsvaziar();
     });
     $('folha-trocar').addEventListener('click', function () { var k = aberto; fecharFolha(); opcoes.trocar(k); });
@@ -351,9 +363,10 @@
     // A faixa ao tocar no número: quem liga o "#total-kcal" (.aprox, já na página) é o toada.js.
     return {
       lista: function () { return lista; },
-      por: function (novos) { lista = novos; desenhar(); },
-      acrescentar: function (it) { lista.push(it); desenhar(); },
-      trocarPor: function (k, it) { lista[k] = it; desenhar(); },
+      // total: o refeicao.total do servidor (C6), que vale até a primeira mudança da pessoa.
+      por: function (novos, total) { lista = novos; doServidor = total && typeof total === 'object' ? total : null; desenhar(); },
+      acrescentar: function (it) { lista.push(it); doServidor = null; desenhar(); },
+      trocarPor: function (k, it) { lista[k] = it; doServidor = null; desenhar(); },
       // O pedido ao servidor: o item que não mudou vai só com o item_id (C6); o resto, com o alimento, a medida e a quantidade.
       pedido: function () {
         return lista.map(function (it) { return it.item_id && !it.mudou ? { item_id: it.item_id } : { alimento_id: it.alimento_id, medida: it.medida, quantidade: it.quantidade }; });
@@ -944,7 +957,7 @@
       $('voltar-comida').href = $('voltar').getAttribute('href');
       $('como').textContent = 'Registrado às ' + hora(rf.comida_em) + ' ' + (COMO[rf.origem] || 'no Toada') + '. Mude a porção de cada item com o “−” e o “+”.';
       if (!itensC6) itensC6 = Itens({ trocar: abrirBusca, manterUm: true });
-      itensC6.por((rf.itens || []).map(itemDoServidor));
+      itensC6.por((rf.itens || []).map(itemDoServidor), rf.total);
       estado('conteudo'); $('acao').hidden = false; verC6('refeicao');
     }
     function carregarC6() {
@@ -977,6 +990,7 @@
           apagando = r.desfazer || {};
           $('conteudo').hidden = true; $('apagada').hidden = false; verC6('refeicao');
           var podeDesfazer = Array.isArray(apagando.itens) && apagando.itens.length > 0 && dentroDoPrazo(apagando.comida_em);
+          $('apagada-texto').textContent = textoApagada(podeDesfazer, apagando);
           idDesfazer = T.novoId();
           recado(feito(refeicao.tipo, 'apagad'), podeDesfazer ? desfazerApagar : null);
           return;
@@ -985,6 +999,18 @@
         avisar('salvar-erro', falhaDeRede(r) ? ERROS.sem_internet_acao : ERROS.fazer);
       });
     });
+    // O que a tela diz depois de apagar: o item cujo alimento saiu da base não volta pelo "Desfazer" (sql/026,
+    // "descartados"), e a tela diz qual, pelo nome; sem nenhum item que volte, não há "Desfazer".
+    function textoApagada(podeDesfazer, copia) {
+      var fora = (Array.isArray(copia.descartados) ? copia.descartados : []).map(function (d) { return d && d.nome ? '“' + d.nome + '”' : ''; }).filter(Boolean);
+      var nomes = fora.length > 1 ? fora.slice(0, -1).join(', ') + ' e ' + fora[fora.length - 1] : fora[0];
+      if (!podeDesfazer) {
+        var semItens = !(Array.isArray(copia.itens) && copia.itens.length);
+        return 'Ela saiu do seu dia.' + (semItens && fora.length ? (fora.length > 1 ? ' Não dá para desfazer: os itens saíram da base de alimentos.' : ' Não dá para desfazer: o item saiu da base de alimentos.') : '');
+      }
+      return 'Ela saiu do seu dia. Para voltar com ela, toque em “Desfazer”.' + (fora.length
+        ? ' ' + nomes + (fora.length > 1 ? ' não voltam: saíram da base de alimentos.' : ' não volta: saiu da base de alimentos.') : '');
+    }
     var idDesfazer = null;   // um id_local só para todas as tentativas do mesmo "Desfazer"
     function desfazerApagar() {
       var corpo = { id_local: idDesfazer, tipo: apagando.tipo, comida_em: apagando.comida_em, origem: apagando.origem || 'busca', itens: apagando.itens };
