@@ -1,0 +1,117 @@
+/* Toada — o Pulso: a página inicial como uma batida que vai do repouso ao esforço e volta (DEC-290 a DEC-292).
+   Só var(--...): os valores ficam em tokens.css. A página é inteira legível sem JavaScript e sem 3D (a versão leve);
+   o 3D (assets/site/pulso.js) entra por cima, num <canvas> fixo atrás do texto, e só quando o aparelho aguenta.
+   Estados do <html>: data-pulso="leve" (o padrão, o anel em SVG) ou "3d" (o canvas no lugar do anel). */
+
+.pulso { overflow-x: hidden; }
+
+/* ---------- O topo: a marca e "Entrar no app" ---------- */
+.pulso-topo {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2);
+  padding: var(--seguro-topo) max(var(--margem-tela), var(--seguro-direita)) 0 max(var(--margem-tela), var(--seguro-esquerda));
+  min-height: calc(var(--alvo-principal) + var(--seguro-topo));
+  background: var(--cor-fundo);
+  background: color-mix(in srgb, var(--cor-fundo) 72%, transparent);
+}
+.pulso-topo__inicio { display: inline-flex; align-items: center; min-height: var(--alvo-min); min-width: var(--alvo-min); color: var(--cor-texto); }
+.pulso-topo__marca { width: calc(var(--alvo-principal) * 2); }
+
+/* ---------- As cenas: uma por tela, o texto embaixo no celular e à esquerda no iPad e no computador ---------- */
+.pulso-cenas { position: relative; z-index: 1; }
+.cena {
+  position: relative; min-height: var(--cena-altura);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: calc(var(--alvo-principal) + var(--seguro-topo) + var(--esp-6)) max(var(--margem-tela), var(--seguro-direita)) var(--esp-8) max(var(--margem-tela), var(--seguro-esquerda));
+}
+.cena--longa { min-height: 0; padding-top: var(--esp-8); }
+.cena__texto {
+  position: relative; z-index: 1;
+  display: flex; flex-direction: column; gap: var(--esp-4);
+  width: 100%; max-width: var(--largura-conteudo); margin: 0 auto;
+  padding: var(--esp-5);
+  border-radius: var(--raio-grande);
+  /* O véu atrás do texto: o contraste do texto não depende do que o 3D desenha atrás */
+  background: var(--cor-fundo);
+  background: color-mix(in srgb, var(--cor-fundo) 84%, transparent);
+}
+.cena__fase {
+  display: flex; align-items: center; gap: var(--esp-3);
+  font-size: var(--texto-legenda); font-weight: var(--peso-forte);
+  letter-spacing: var(--espaco-letra-fase); text-transform: uppercase;
+  color: var(--cor-destaque);
+}
+.cena__numero { font-variant-numeric: tabular-nums; color: var(--cor-texto-2); }
+.cena__titulo {
+  font-size: var(--titulo-site); line-height: var(--altura-linha-site); letter-spacing: var(--espaco-letra-site);
+  overflow-wrap: break-word; hyphens: auto;
+}
+.cena .texto-grande { font-size: var(--texto-grande); }
+.cena .botao--principal, .cena--chamada .botao { width: 100%; }
+.cena__dica { font-size: var(--texto-pequeno); }
+.pulso-passos { counter-reset: none; }
+.pulso-passos li::marker { color: var(--cor-destaque); font-weight: var(--peso-titulo); }
+.pontos { margin: 0; padding-left: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-2); }
+.cena--chamada { padding-bottom: calc(var(--esp-8) * 2); }
+.pulso-rodape {
+  position: relative; z-index: 1;
+  max-width: var(--largura-conteudo); margin: 0 auto;
+  padding: var(--esp-6) max(var(--margem-tela), var(--seguro-direita)) calc(var(--alvo-principal) * 2 + var(--esp-8) + var(--seguro-baixo)) max(var(--margem-tela), var(--seguro-esquerda));
+  background: var(--cor-fundo);
+}
+
+/* ---------- A versão leve: o anel do "o" do Toada, respirando devagar ---------- */
+.pulso-anel {
+  position: absolute; z-index: 0; left: 50%; top: calc(var(--alvo-principal) + var(--seguro-topo) + var(--esp-4));
+  width: var(--pulso-anel); height: var(--pulso-anel);
+  transform: translateX(-50%);
+  color: var(--cor-destaque);
+  pointer-events: none;
+}
+.pulso-anel circle { stroke-width: 1; vector-effect: non-scaling-stroke; transform-origin: 50% 50%; transform-box: view-box; }
+.pulso-anel__centro { stroke-width: 6; }
+.pulso-anel__onda { opacity: 0.5; animation: pulso-respirar var(--pulso-respiracao) var(--curva) infinite; }
+.pulso-anel__onda--2 { opacity: 0.3; animation-delay: calc(var(--pulso-respiracao) / -3); }
+.pulso-anel__onda--3 { opacity: 0.15; animation-delay: calc(var(--pulso-respiracao) / -1.5); }
+.pulso-anel__centro { animation: pulso-bater var(--pulso-repouso) var(--curva) infinite; }
+@keyframes pulso-respirar { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1.04); } }
+@keyframes pulso-bater { 0%, 100% { transform: scale(1); } 12% { transform: scale(1.06); } 28% { transform: scale(1.01); } 40% { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) {
+  .pulso-anel circle { animation: none; }
+}
+
+/* ---------- O 3D: o canvas fixo atrás de tudo; entra quando a primeira imagem está pronta ---------- */
+.pulso-tela {
+  position: fixed; inset: 0; z-index: 0;
+  width: 100%; height: 100%;
+  display: block; pointer-events: none;
+  opacity: 0; transition: opacity var(--tempo-lento) var(--curva);
+}
+[data-pulso="3d"] .pulso-tela { opacity: 1; }
+[data-pulso="3d"] .pulso-anel { display: none; }
+/* Na versão leve, sem o 3D atrás, cada parte tem só a altura do texto (menos a primeira, com o anel). */
+[data-pulso="leve"] .cena:not(.cena--promessa) { min-height: 0; padding-top: var(--esp-4); padding-bottom: var(--esp-4); }
+
+/* ---------- O ritmo da página: o número, a fase, o som e a inclinação ---------- */
+.pulso-ritmo {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: space-between; gap: var(--esp-2);
+  padding: var(--esp-1) max(var(--margem-tela), var(--seguro-direita)) max(var(--esp-1), var(--seguro-baixo)) max(var(--margem-tela), var(--seguro-esquerda));
+  background: var(--cor-fundo);
+  background: color-mix(in srgb, var(--cor-fundo) 80%, transparent);
+}
+.pulso-ritmo__leitura { display: flex; align-items: baseline; gap: var(--esp-2); min-height: var(--alvo-min); }
+.pulso-ritmo__numero { font-family: var(--fonte-titulo); font-size: var(--numero-grande); line-height: var(--altura-linha-titulo); color: var(--cor-texto); min-width: 2.4ch; transition: transform var(--tempo-rapido) var(--curva); }
+.pulso-ritmo__numero.batida { transform: scale(1.08); }
+.pulso-ritmo__rotulo { display: flex; flex-direction: column; font-size: var(--texto-legenda); color: var(--cor-texto-2); line-height: var(--altura-linha-titulo); }
+.pulso-ritmo__acoes { display: flex; gap: var(--esp-1); }
+.pulso-ritmo__acoes .botao { white-space: nowrap; padding: 0 var(--esp-2); }
+.pulso-ritmo__acoes .botao[data-ligado] { background: var(--cor-destaque-suave); color: var(--cor-sobre-destaque-suave); }
+
+/* ---------- Tela deitada, larga (iPad deitado e computador): o texto à esquerda, o 3D à direita ---------- */
+@media (min-width: 1024px) and (orientation: landscape) {
+  .cena { justify-content: center; }
+  .cena__texto { margin: 0; max-width: calc(var(--largura-conteudo) * 0.9); }
+  .pulso-anel { left: auto; right: max(var(--esp-8), var(--seguro-direita)); top: 50%; transform: translateY(-50%); }
+  .cena--longa .cena__texto { max-width: var(--largura-conteudo); }
+}

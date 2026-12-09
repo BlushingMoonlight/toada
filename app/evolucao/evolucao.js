@@ -2,7 +2,7 @@
   Evolução (E), Peso e cintura (E2), Registrar peso e o "Por que este número" da tendência e da cintura pela altura
   (PQ), as telas reais da entrega 4 (DEC-270 no toada-sistema), da prancheta aprovada (DEC-120), sem desenho novo.
   Falam com o workflow 60 (POST /peso) e o 62 (POST /evolucao e /evolucao/peso), sempre com a sessão.
-  - Quem decide o que aparece é o servidor: de 14 a 17, nada de peso, cintura nem gordura (DEC-066); com o alerta de
+  - Quem decide o que aparece é o servidor: de 14 a 17, o peso aparece (decisão do Jean, DEC-270), sem cintura nem gordura (DEC-066); com o alerta de
     transtorno alimentar, a cintura pela altura e a gordura não chegam. A tela só mostra o que vier.
   - A tendência aparece com 3 dias de pesagem ou mais; antes, o texto de "poucas pesagens".
   - Registrar peso: sem internet, a pesagem entra na fila do aparelho com o id_local (o servidor não grava duas vezes) e
@@ -122,10 +122,9 @@
         var sub = $('e-peso-sub'); sub.textContent = ''; sub.appendChild(num(comSinal(t.variacao_4_semanas)));
         sub.appendChild(document.createTextNode(emQuanto(t) + ' · o peso do dia fica em segundo plano'));
       }
-      // Sem tendência ainda: o texto de quem está começando. De 14 a 17, sem peso: só o resumo, que vem no domingo.
+      // Sem tendência ainda: o texto de quem está começando (de 14 a 17 também, DEC-270).
       $('e-vazio').hidden = !!t;
-      if (!adulto) $('e-vazio-texto').textContent = 'O primeiro resumo chega no domingo.';
-      else if (tem(p.pesagens_no_total) && Number(p.pesagens_no_total) > 0) $('e-vazio-texto').textContent = 'Com 3 pesagens ou mais, em dias diferentes, a tendência aparece. O primeiro resumo chega no domingo.';
+      if (tem(p.pesagens_no_total) && Number(p.pesagens_no_total) > 0) $('e-vazio-texto').textContent = 'Com 3 pesagens ou mais, em dias diferentes, a tendência aparece. O primeiro resumo chega no domingo.';
       // O atalho de Medidas do corpo (E6); de 14 a 17, a Altura com a próxima medida.
       var m = r.medidas || {}, alt = r.altura;
       $('e-medidas').hidden = !adulto;
@@ -137,7 +136,7 @@
       $('e-altura').hidden = adulto || !alt;
       if (!adulto && alt) $('e-altura-sub').textContent = textoProxima(alt.proxima);
       estado('conteudo');
-      if (adulto) acao('registrar'); else $('acao').hidden = true;
+      acao('registrar');
     });
   }
 
@@ -226,7 +225,6 @@
     var de = new URLSearchParams(location.search).get('de') === 'evolucao' ? 'index.html' : 'peso.html';
     $('voltar').href = de; $('voltar-nome').textContent = de === 'index.html' ? 'Evolução' : 'Peso';
     if (aguardando()) { vazio('aguardando'); }
-    else if ((T.sessao() || {}).faixa_etaria === '14-17') { vazio('so_18'); }
     else { estado('conteudo'); acao('salvar'); $('peso').focus(); }
     var campo = $('peso');
     campo.addEventListener('input', function () { T.tela.limparErro(campo); });
