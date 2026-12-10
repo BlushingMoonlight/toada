@@ -651,7 +651,7 @@
         if (Number(x.de_kg) !== Number(x.para_kg)) {
           sub.appendChild(num(umaCasa(x.de_kg))); sub.appendChild(document.createTextNode(' → ')); sub.appendChild(num(umaCasa(x.para_kg)));
           sub.appendChild(document.createTextNode(' kg' + emSem));
-        } else { sub.appendChild(num(umaCasa(x.para_kg))); sub.appendChild(document.createTextNode(' kg, a mesma carga' + emSem)); }
+        } else { sub.appendChild(num(umaCasa(x.para_kg))); sub.appendChild(document.createTextNode(' kg, a mesma carga')); }
         if (adulto && tem(x.maxima_estimada)) { sub.appendChild(document.createTextNode(' · máxima estimada ~')); sub.appendChild(num(inteiro(x.maxima_estimada))); sub.appendChild(document.createTextNode(' kg')); }
         tx.appendChild(el('span', 'linha__titulo', x.nome)); tx.appendChild(sub); a.appendChild(tx);
         lista.appendChild(a);
@@ -671,8 +671,10 @@
       var adulto = r.faixa_etaria === '18+', ss = r.semanas || [];
       // As barras não somam km de bike com km a pé: a pé (corrida e caminhada) quando há; senão, a bike.
       var aPe = ss.some(function (w) { return Number(w.corrida_km) || Number(w.caminhada_km); });
-      var valor = function (w) { return !adulto ? Number(w.longao_km) || 0 : aPe ? (Number(w.corrida_km) || 0) + (Number(w.caminhada_km) || 0) : Number(w.bike_km) || 0; };
-      var algum = ss.some(function (w) { return valor(w) > 0 || Number(w.bike_km) > 0 || tem(w.carga); });
+      // De 14 a 17, o longão; quem só pedala, a bike.
+      var longao = ss.some(function (w) { return Number(w.longao_km); });
+      var valor = function (w) { return !adulto ? (longao ? Number(w.longao_km) || 0 : Number(w.bike_km) || 0) : aPe ? (Number(w.corrida_km) || 0) + (Number(w.caminhada_km) || 0) : Number(w.bike_km) || 0; };
+      var algum = ss.some(function (w) { return valor(w) > 0 || Number(w.bike_km) > 0 || Number(w.carga) > 0; });
       $('c-semanas').hidden = !algum; $('c-vazio').hidden = algum;
       var g = $('c-grafico'), lista = $('c-lista'); g.textContent = ''; lista.textContent = '';
       var maior = Math.max.apply(null, ss.map(valor).concat([0]));
@@ -688,6 +690,7 @@
           if (Number(w.bike_km)) partes.push([kg(w.bike_km), ' km de bike']);
           if (Number(w.caminhada_km)) partes.push([kg(w.caminhada_km), ' km de caminhada']);
         } else if (Number(w.longao_km)) partes.push([kg(w.longao_km), ' km']);
+        else if (Number(w.bike_km)) partes.push([kg(w.bike_km), ' km de bike']);
         if (!partes.length) ti.textContent = 'Sem corrida nem bike';
         partes.forEach(function (x, k) { if (k) ti.appendChild(document.createTextNode(' · ')); ti.appendChild(num(x[0])); ti.appendChild(document.createTextNode(x[1])); });
         var sub = rotuloSemana(i) + (adulto ? (tem(w.carga) ? ' · carga ' + inteiro(w.carga) : '') : (Number(w.longao_km) ? ' · o longão' : ''));
@@ -704,9 +707,10 @@
       $('c-maior').hidden = !m;
       if (m) { var ms = $('c-maior-sub'); ms.textContent = ''; ms.appendChild(num(kg(m.distancia_km))); ms.appendChild(document.createTextNode(' km' + (MODO[m.modalidade] ? ' ' + MODO[m.modalidade] : '') + ' · a base da regra dos 30 dias')); }
       $('c-mais').hidden = $('c-carga').hidden && $('c-maior').hidden;
-      $('c-nota').textContent = !adulto ? 'O longão sobe no máximo 5% por vez na sua idade.'
+      $('c-nota').textContent = !adulto ? (longao ? 'O longão sobe no máximo 5% por vez na sua idade.' : '')
         : r.polar ? 'A carga que vale é a do Toada (esforço × minutos), também com a Polar conectada.'
         : 'Sem relógio, a evolução é pelo ritmo e pelo esforço. Com a Polar conectada, aparece também a FC no mesmo ritmo.';
+      $('c-nota').hidden = !$('c-nota').textContent;
       estado('conteudo');
     });
   }

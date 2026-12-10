@@ -193,7 +193,9 @@ a.meta:active, a.meta.tocado { background: var(--cor-superficie-2); }
 .grafico__area { flex: 1; display: flex; align-items: flex-end; }
 .grafico__barra { width: 100%; background: var(--cor-linha-forte); border-radius: var(--raio-pequeno) var(--raio-pequeno) 0 0; }
 .grafico__coluna:last-child .grafico__barra { background: var(--cor-destaque); }
-.grafico__rotulo { font-size: var(--texto-legenda); color: var(--cor-texto-2); text-align: center; line-height: var(--altura-linha-titulo); min-height: calc(var(--texto-legenda) * var(--altura-linha-titulo) * 2); }
+.grafico__rotulo { font-size: var(--texto-legenda); color: var(--cor-texto-2); text-align: center; line-height: var(--altura-linha-titulo); }
+/* As semanas de E4: o rótulo reserva duas linhas, para as barras terem a mesma base quando um rótulo quebra e outro não. */
+.grafico--semanas .grafico__rotulo { min-height: calc(var(--texto-legenda) * var(--altura-linha-titulo) * 2); }
 
 /* ---------- Listas e linhas ---------- */
 .lista { background: var(--cor-superficie); border-radius: var(--raio); overflow: hidden; }
