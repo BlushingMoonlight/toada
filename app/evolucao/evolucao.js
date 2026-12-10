@@ -185,6 +185,8 @@
     ja_respondida: 'Esta sugestão já foi respondida.', expirou: 'Esta sugestão venceu. A próxima chega no domingo.',
     meta_mudou: 'A meta mudou desde a sugestão, então ela não vale mais.', sem_proposta: 'Esta sugestão não existe mais.',
   };
+  // Os motivos da conferência que cancelam a sugestão (sql/033 e 052): ela não vale mais, e tentar de novo não adianta.
+  ['sem_deficit', 'abaixo_do_limite', 'pausa_propostas', 'sem_calorias_a_vista', 'conta_fora_do_ar'].forEach(function (m) { PROPOSTA_ERROS[m] = 'Esta sugestão não vale mais. O plano continua como está.'; });
   function mostrarProposta(p) {
     var box = $('e-proposta');
     box.hidden = !p || !META[p.meta];
@@ -234,7 +236,8 @@
   if (tela === 'E5' && pagina === 'resumo.html') {
     var semana = new URLSearchParams(location.search).get('semana') || '';
     carregar('evolucao/resumos', function (r) {
-      var x = (r.resumos || []).filter(function (y) { return y.semana === semana; })[0] || (r.resumos || [])[0];
+      var x = (r.resumos || []).filter(function (y) { return y.semana === semana; })[0];
+      // Uma semana que não está na lista (apagada, ou o endereço mudou): volta à lista.
       if (!x) { location.replace('resumos.html'); return; }
       $('r-semana').textContent = ateDomingo(x.semana);
       falaDo(x, 'r-dani', 'r-fala');
