@@ -21,7 +21,7 @@ var BASE = [
   'comeco/dias.html', 'comeco/corpo.html', 'comeco/rotina.html', 'comeco/triagem.html', 'comeco/cuidado.html',
   'comeco/antes-do-deficit.html', 'comeco/aviso.html', 'comeco/proposta.html',
   'desfazer.html', 'desfazer.js', 'voce/voce.js', 'voce/index.html', 'voce/privacidade.html', 'voce/retirar.html', 'voce/dar-saude.html', 'voce/dar-ia.html',
-  'voce/excluir.html', 'voce/excluir-pedido.html', 'voce/responsavel.html', 'responsavel.html', 'convite.js',
+  'voce/dani-sabe.html', 'voce/excluir.html', 'voce/excluir-pedido.html', 'voce/responsavel.html', 'responsavel.html', 'convite.js',
   'voce/corpo.html', 'voce/saude.html', 'voce/saude-lesao.html', 'voce/saude-historico.html',
   'metas.js', 'pq.html', 'comida/index.html', 'comida/metas.html', 'comida/metas-mudar.html',
   'hoje/index.html', 'hoje/conversa.html', 'hoje/hoje.js',
