@@ -212,6 +212,7 @@
       arquivo_invalido: 'Não deu para abrir esse arquivo. Tente outro.',
       arquivo_grande: 'O arquivo passou de 8 MB. Tente o PDF do site do laboratório ou uma foto só da tabela.',
       fora_do_ar: 'A leitura de exames está fora do ar agora. Tente de novo mais tarde.',
+      adolescente_retirou: 'O adolescente retirou a autorização dos exames. Ela só volta se ele der de novo, no app dele.',
       recusa: 'Não deu para ler este arquivo. Tente o PDF do laboratório ou uma foto só da tabela.',
       nao_consegui: 'Não deu para ler o exame agora. Tente de novo em alguns minutos.',
       pdf_sem_texto: 'Esse PDF é uma imagem, sem texto para ler. Envie uma foto só da tabela de resultados.',
