@@ -29,6 +29,9 @@
 //  13. link ou redirecionamento para arquivo que não está publicado: os href e src das páginas (app/, prototipo/ e o
 //      site), o manifesto e os caminhos escritos nos scripts (location.replace, return 'x.html', o service worker),
 //      a partir da pasta de cada página que carrega o script; e nenhum caminho a partir da raiz do domínio (DEC-164).
+//  14. o respiro entre as seções da página inicial (DEC-297), medido no navegador: o espaço do fim do texto de uma seção
+//      numerada ao começo do texto da próxima é igual em todas e igual ao --cena-respiro, no leve e no 3D, em 390, 820 e
+//      1024 px.
 //   Telas do Modo profissional (<html data-modo="profissional">) podem usar "plano alimentar", "cardápio" e "dieta" (DEC-052).
 //
 // A fonte da regra fica aqui, no toada. O toada-sistema guarda uma cópia em scripts/ (DEC-039).
@@ -263,6 +266,37 @@ async function conferirPaginas() {
         for (const m of r.miudos.slice(0, 5)) erro(onde, `texto abaixo de 12 px: ${m}`);
         if (!r.componentes && r.principais > 1) erro(onde, `${r.principais} botões principais visíveis; a regra é um por tela (DEC-048)`);
         for (const d of r.datas) erro(onde, `dia da semana errado: ${d}`);
+        await ctx.close();
+      }
+    }
+  }
+  // 14. O respiro entre as seções da página inicial (DEC-297): o espaço entre o fim do texto de uma seção numerada e o
+  // começo do texto da próxima é o mesmo em todas, igual ao token --cena-respiro, nos dois modos (leve e 3D: o 3D é
+  // só o CSS de [data-pulso="3d"], então a medida não depende do WebGL) e no celular, no iPad e no iPad deitado.
+  if (paginas.includes('index.html')) {
+    for (const [largura, altura] of [[390, 844], [820, 1180], [1024, 768]]) {
+      for (const modo of ['leve', '3d']) {
+        const ctx = await nav.newContext({ viewport: { width: largura, height: altura }, colorScheme: 'dark' });
+        const pg = await ctx.newPage();
+        await pg.goto(`http://localhost:${porta}/index.html?leve`, { waitUntil: 'load' });
+        const r = await pg.evaluate(async (m) => {
+          document.documentElement.dataset.pulso = m;
+          await document.fonts.ready;
+          const sonda = document.createElement('div');
+          sonda.style.height = 'var(--cena-respiro)';
+          document.body.append(sonda);
+          const esperado = sonda.getBoundingClientRect().height;
+          sonda.remove();
+          const caixas = [...document.querySelectorAll('.cena > .cena__texto')].map((e) => e.getBoundingClientRect());
+          const nomes = [...document.querySelectorAll('.cena > .cena__texto .cena__numero')].map((e) => e.textContent.trim());
+          return { esperado, espacos: caixas.slice(1).map((b, i) => ({ entre: `${nomes[i]} e ${nomes[i + 1]}`, px: b.top - caixas[i].bottom })) };
+        }, modo);
+        const onde = `index.html (${largura}×${altura}, ${modo})`;
+        if (r.espacos.length < 2) erro(onde, 'menos de três seções numeradas: a medida do respiro não conferiu nada');
+        if (!(r.esperado > 0)) { erro(onde, 'falta o token --cena-respiro em assets/design/tokens.css (DEC-297)'); await ctx.close(); continue; }
+        for (const e of r.espacos) {
+          if (Math.abs(e.px - r.esperado) > 1) erro(onde, `o respiro entre as seções ${e.entre} é de ${Math.round(e.px)} px; todas têm de ter ${Math.round(r.esperado)} px (--cena-respiro, DEC-297)`);
+        }
         await ctx.close();
       }
     }

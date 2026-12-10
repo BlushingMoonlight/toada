@@ -17,14 +17,22 @@
 .pulso-topo__inicio { display: inline-flex; align-items: center; min-height: var(--alvo-min); min-width: var(--alvo-min); color: var(--cor-texto); }
 .pulso-topo__marca { width: calc(var(--alvo-principal) * 2); }
 
-/* ---------- As cenas: uma por tela, o texto embaixo no celular e à esquerda no iPad e no computador ---------- */
+/* ---------- As cenas: a primeira ocupa a tela; as outras têm a altura do texto, separadas pelo respiro ---------- */
 .pulso-cenas { position: relative; z-index: 1; }
 .cena {
-  position: relative; min-height: var(--cena-altura);
+  position: relative;
   display: flex; flex-direction: column; justify-content: flex-end;
-  padding: calc(var(--alvo-principal) + var(--seguro-topo) + var(--esp-6)) max(var(--margem-tela), var(--seguro-direita)) var(--esp-8) max(var(--margem-tela), var(--seguro-esquerda));
+  padding: 0 max(var(--margem-tela), var(--seguro-direita)) 0 max(var(--margem-tela), var(--seguro-esquerda));
 }
-.cena--longa { min-height: 0; padding-top: var(--esp-8); }
+/* O respiro (DEC-297): o mesmo espaço entre o fim do texto de uma seção e o começo do texto da próxima, em todas, nos
+   dois modos e em qualquer largura. A altura de cada seção varia com o texto; o respiro, não. O teste está na regra
+   14 do scripts/verificar_design.mjs, que mede no navegador. */
+.cena + .cena { padding-top: var(--cena-respiro); }
+/* A primeira ocupa a tela, com o texto acima da leitura do ritmo (fixa embaixo) e espaço para o topo. */
+.cena--promessa {
+  min-height: calc(var(--cena-altura) - var(--alvo-principal) - var(--esp-4));
+  padding-top: calc(var(--alvo-principal) + var(--seguro-topo) + var(--esp-6));
+}
 .cena__texto {
   position: relative; z-index: 1;
   display: flex; flex-direction: column; gap: var(--esp-4);
@@ -52,7 +60,7 @@
 .pulso-passos { counter-reset: none; }
 .pulso-passos li::marker { color: var(--cor-destaque); font-weight: var(--peso-titulo); }
 .pontos { margin: 0; padding-left: var(--esp-5); display: flex; flex-direction: column; gap: var(--esp-2); }
-.cena--chamada { padding-bottom: calc(var(--esp-8) * 2); }
+.cena--chamada { padding-bottom: var(--cena-respiro); }
 .pulso-rodape {
   position: relative; z-index: 1;
   max-width: var(--largura-conteudo); margin: 0 auto;
@@ -89,8 +97,6 @@
 }
 [data-pulso="3d"] .pulso-tela { opacity: 1; }
 [data-pulso="3d"] .pulso-anel { display: none; }
-/* Na versão leve, sem o 3D atrás, cada parte tem só a altura do texto (menos a primeira, com o anel). */
-[data-pulso="leve"] .cena:not(.cena--promessa) { min-height: 0; padding-top: var(--esp-4); padding-bottom: var(--esp-4); }
 
 /* ---------- O ritmo da página: o número, a fase, o som e a inclinação ---------- */
 .pulso-ritmo {
