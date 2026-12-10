@@ -1,0 +1,45 @@
+<!doctype html>
+<html data-tela="E7b" data-area="responsavel" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Marcador · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" href="exames.html" data-com-vinculo><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span>Exames</span></a><span class="cabecalho__titulo" id="titulo">Marcador</span></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <section class="bloco" id="m-texto" aria-labelledby="t-oque"><h2 class="bloco__titulo" id="t-oque">O que é</h2><p id="m-mede"></p><p id="m-mexe"></p><p id="m-profissional"></p></section>
+    <div class="aviso aviso--atencao" id="m-unidade" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <section class="bloco" id="m-tempo" aria-labelledby="t-tempo" hidden><h2 class="bloco__titulo" id="t-tempo">Ao longo do tempo</h2><div class="lista" id="m-serie"></div></section>
+    <section class="bloco" id="m-diario" aria-labelledby="t-diario" hidden><h2 class="bloco__titulo" id="t-diario">Ao lado, o seu diário</h2><p id="m-diario-texto"></p><p class="texto-2">Sem sugestão de comida nem de suplemento por causa do exame.</p></section>
+    <div class="aviso aviso--atencao" id="m-aviso" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <form class="bloco" id="form-corrigir" novalidate hidden><div class="campo"><label class="campo__rotulo" for="corrigido">O último valor, como está no laudo</label><input class="campo__entrada" id="corrigido" type="text" inputmode="decimal" maxlength="12" autocomplete="off"><span class="campo__erro" id="corrigido-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div></form>
+    <div class="perigo" id="m-perigo" hidden><div class="acoes"><button class="botao botao--texto" type="button" id="m-corrigir"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-pencil-simple"/></svg>Corrigir</button><button class="botao botao--perigo" type="button" id="m-apagar"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-trash"/></svg>Apagar este valor</button></div></div>
+    <div class="bloco" id="m-apagar-pergunta" role="alertdialog" aria-labelledby="m-apagar-pergunta-t" hidden><p class="bloco__titulo" id="m-apagar-pergunta-t">Apagar o último valor deste marcador?</p><div class="acoes"><button class="botao botao--contorno" type="button" data-nao>Cancelar</button><button class="botao botao--perigo" type="button" data-sim><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Apagar</span></button></div></div>
+    </div>
+  </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <button class="botao botao--principal" type="button" id="salvar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Salvar</span></button>
+    <button class="botao botao--principal" type="button" id="tentar">Tentar de novo</button>
+  </div>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="../evolucao/exames.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

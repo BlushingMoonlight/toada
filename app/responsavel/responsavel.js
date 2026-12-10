@@ -1,5 +1,6 @@
 /*
   A Área do responsável (R, R1, R2; PR 11, DEC-138; R3 a R5, PR 11b, DEC-144), sobre o workflow 15 (DEC-137, DEC-143).
+  Os exames do adolescente (R7, DEC-206) ficam no ../evolucao/exames.js, com o workflow 65.
   - A sessão do responsável é outra, guardada à parte neste aparelho (toada-sessao-resp): o adolescente e o responsável
     podem usar o mesmo aparelho sem um sair da conta do outro. O token vai só no cabeçalho, nunca no endereço.
   - O link do convite traz o e-mail depois do # (o navegador não manda essa parte ao servidor das páginas); ele sai do
@@ -242,7 +243,7 @@
   if (tela === 'R2') {
     doAdolescente(function (a) {
       var q = '?v=' + encodeURIComponent(a.vinculo_id);
-      $('ir-permissoes').href = 'permissoes.html' + q; $('ir-avisos').href = 'avisos.html' + q; $('ir-encerrar').href = 'encerrar.html' + q;
+      $('ir-permissoes').href = 'permissoes.html' + q; $('ir-avisos').href = 'avisos.html' + q; $('ir-exames').href = 'exames.html' + q; $('ir-encerrar').href = 'encerrar.html' + q;
       var excluindo = a.conta === 'excluindo';
       $('conta').textContent = excluindo ? 'Será excluída em ' + diaMes(a.apagar_em) + ' · o Desfazer está no seu e-mail'
         : 'Ativa · vínculo confirmado em ' + diaMes(a.confirmado_em);
