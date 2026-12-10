@@ -116,6 +116,7 @@
     // A mesma mensagem e o mesmo alerta para o adolescente e o responsável (DEC-069): os dois podem dizer que houve
     // atendimento (a pessoa pelo workflow 11; o responsável pelo 65).
     b.hidden = !a.id;
+    if (RESP) b.querySelector('[data-rotulo]').textContent = 'Já houve atendimento';
     b.onclick = function () {
       if (b.hasAttribute('aria-busy')) return;
       T.tela.ocupado(b, true, 'Guardando');
@@ -283,7 +284,7 @@
 
     // A conferência: a coleta e o laboratório primeiro; depois cada valor, um por vez.
     function comecar(r) {
-      leitura = { coletado_em: r.coletado_em || '', laboratorio: r.laboratorio || '', valores: r.valores.map(function (v) { v.conferido = false; v.de_novo = false; return v; }) };
+      leitura = { coletado_em: r.coletado_em || '', varias: (r.coletas || []).length > 1, laboratorio: r.laboratorio || '', valores: r.valores.map(function (v) { v.conferido = false; v.de_novo = false; return v; }) };
       $('enviar').hidden = true; $('conferir').hidden = false; $('titulo').textContent = 'Conferir o exame';
       mostrarColeta(); k = 0; passo(); window.scrollTo(0, 0);
     }
@@ -310,7 +311,7 @@
       $('passo-numero').textContent = 'Valor ' + (k + 1) + ' de ' + n;
       $('valor-nome').textContent = v.nome;
       var val = $('valor'); val.textContent = ''; valorEm(val, v.valor, v.unidade);
-      $('valor-faixa').textContent = faixaTexto(v);
+      $('valor-faixa').textContent = (leitura.varias && v.coletado_em ? 'Coleta de ' + diaMes(v.coletado_em) + ' · ' : '') + faixaTexto(v);
       $('valor-trecho').textContent = v.trecho ? 'No laudo: "' + v.trecho + '"' : '';
       $('valor-incerto').hidden = v.certeza !== 'conferir';
       v.critico = !!(v.critico || v.conferir_de_novo);
@@ -318,6 +319,7 @@
       $('valor-de-novo').hidden = true;
       $('valor-campo').hidden = true; $('mudar').hidden = false; T.tela.limparErro($('novo-valor'));
       $('confere').querySelector('[data-rotulo]').textContent = 'Confere';
+      if (k > 0) $('valor-nome').focus();
       var lista = $('conferidos'); lista.textContent = '';
       leitura.valores.slice(0, k).forEach(linhaConferida);
       acao('confere');
@@ -365,7 +367,7 @@
       if (!lerColeta()) return;
       aviso('salvar-aviso', '');
       var corpo = { coletado_em: leitura.coletado_em, laboratorio: leitura.laboratorio, valores: leitura.valores.filter(function (x) { return x.conferido; }).map(function (x) {
-        return { id: x.id, marcador: x.marcador, nome: x.nome, valor: String(x.valor), unidade: x.unidade, faixa: x.faixa || null, faixa_da_idade: x.faixa_da_idade, sinal_laudo: x.sinal_laudo, confirmado: true, confirmado_de_novo: !!x.de_novo };
+        return { id: x.id, marcador: x.marcador, nome: x.nome, valor: String(x.valor), unidade: x.unidade, faixa: x.faixa || null, coletado_em: leitura.varias ? x.coletado_em || leitura.coletado_em : undefined, faixa_da_idade: x.faixa_da_idade, sinal_laudo: x.sinal_laudo, confirmado: true, confirmado_de_novo: !!x.de_novo };
       }) };
       T.tela.ocupado(b, true, 'Salvando');
       chamar('exames/salvar', corpo).then(function (r) {
@@ -414,13 +416,14 @@
       var t = r.texto || {};
       $('m-mede').textContent = t.o_que_mede || ''; $('m-mexe').textContent = t.o_que_mexe || '';
       $('m-faixa').textContent = t.faixa || ''; $('m-faixa').hidden = !t.faixa;
-      var serie0 = (r.serie || [])[0];
+      var serie0 = (r.serie || [])[(r.serie || []).length - 1];
       $('m-fora').textContent = t.fora || ''; $('m-fora').hidden = !(t.fora && serie0 && serie0.situacao === 'fora');
       $('m-extra').textContent = t.extra || ''; $('m-extra').hidden = !t.extra;
       $('m-profissional').textContent = t.profissional || '';
       $('m-texto').hidden = !(t.o_que_mede || t.o_que_mexe || t.profissional);
       $('m-unidade').hidden = !r.aviso_unidade; $('m-unidade').querySelector('[data-texto]').textContent = r.aviso_unidade || '';
-      var serie = r.serie || [], lista = $('m-serie'); lista.textContent = '';
+      // A série vem da coleta mais antiga para a mais nova: a tela mostra do mais novo, e o último valor é o fim da lista.
+      var serie = (r.serie || []).slice().reverse(), lista = $('m-serie'); lista.textContent = '';
       $('m-tempo').hidden = !serie.length;
       serie.forEach(function (s) {
         var d = el('div', 'linha'), tx = el('span', 'linha__texto'), ti = el('span', 'linha__titulo');
@@ -431,6 +434,7 @@
       $('m-diario').hidden = !(r.diario && r.diario.texto); $('m-diario-texto').textContent = (r.diario && r.diario.texto) || '';
       // Corrigir e Apagar: o último valor, no fim e separados.
       var ultimo = serie[0], deNovoM = false;
+      $('m-corrigir').hidden = r.pode_corrigir === false;
       $('m-perigo').hidden = !ultimo;
       if (!ultimo) { estado('conteudo'); acao(null); return; }
       $('corrigido').addEventListener('input', function () { deNovoM = false; });
