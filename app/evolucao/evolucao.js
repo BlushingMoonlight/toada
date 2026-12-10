@@ -12,6 +12,9 @@
     "Acompanhar outra medida" abre o Registrar com as 11. De 14 a 17, só a Altura. Sem fila sem internet: as medidas
     pedem a tela aberta, e a falha de rede diz para salvar de novo.
   - Os dados dos dois PQ vêm do próprio /evolucao/peso: nada de saúde vai no endereço da página.
+  - Constância, Força (E3), Corrida e bike (E4) e o PQ da carga (DEC-273, workflow 62): o servidor lê o que as entregas
+    2 e 3 gravam (as sessões, as séries e as atividades). A máxima estimada e a carga da semana só de 18 em diante; de
+    14 a 17, a carga que subiu e o longão. A carga nunca vira risco de lesão (DEC-063).
   - Nada do que vem do servidor vai para o HTML como código: só textContent.
 */
 (function () {
@@ -112,6 +115,57 @@
     return meses <= 0 ? 'A próxima medida este mês' : meses === 1 ? 'A próxima medida em 1 mês' : 'A próxima medida em ' + meses + ' meses';
   }
 
+  // ---------- E: constância, força e corrida (DEC-273; o servidor lê o que as entregas 2 e 3 gravam) ----------
+  var pl = function (n, um, varios) { return Number(n) === 1 ? um : varios; };
+  // "3 de 3 treinos"; sem plano, só os dias com treino. Dias seguidos contam como qualquer outro (DEC-027).
+  function meta(id, c) {
+    var v = $(id), barra = $(id + '-barra'), feitos = Number(c.feitos) || 0, plan = c.planejados;
+    v.textContent = ''; v.appendChild(num(inteiro(feitos)));
+    if (tem(plan) && Number(plan) > 0) {
+      v.appendChild(document.createTextNode(' de ' + inteiro(plan) + pl(plan, ' treino', ' treinos')));
+      var pct = Math.max(0, Math.min(100, Math.round(feitos / Number(plan) * 100)));
+      barra.hidden = false; barra.setAttribute('aria-label', pct + '% da meta'); barra.firstChild.style.width = pct + '%';
+    } else {
+      v.appendChild(document.createTextNode(pl(feitos, ' dia com treino', ' dias com treino')));
+      barra.hidden = true;
+    }
+  }
+  function mostrarConstancia(c) {
+    var sem = (c || {}).semana || {}, mes = (c || {}).mes || {};
+    var algo = Number(sem.feitos) > 0 || Number(mes.feitos) > 0 || Number(sem.planejados) > 0;
+    $('e-const').hidden = !algo;
+    if (!algo) return;
+    meta('e-const-semana', sem); meta('e-const-mes', mes);
+  }
+  var COMPARA = { parecida: 'parecida com as 4 anteriores', mais_pesada: 'mais pesada que as 4 anteriores', mais_leve: 'mais leve que as 4 anteriores' };
+  function mostrarTreino(f, c, adulto) {
+    f = f || {}; c = c || {};
+    var fs = $('e-forca-sub'); fs.textContent = '';
+    if (adulto && f.recorde) {
+      fs.appendChild(document.createTextNode('Recorde: ' + f.recorde.nome + ', ')); fs.appendChild(num(umaCasa(f.recorde.carga_kg)));
+      fs.appendChild(document.createTextNode(' kg' + (tem(f.recorde.repeticoes) ? ' × ' + inteiro(f.recorde.repeticoes) : '')));
+    } else if (f.subiu) {
+      fs.appendChild(document.createTextNode(f.subiu.nome + ': de ')); fs.appendChild(num(umaCasa(f.subiu.de_kg)));
+      fs.appendChild(document.createTextNode(' para ')); fs.appendChild(num(umaCasa(f.subiu.para_kg))); fs.appendChild(document.createTextNode(' kg'));
+    }
+    $('e-forca').hidden = !fs.firstChild;
+    var cs = $('e-corrida-sub'); cs.textContent = '';
+    var km = Number(c.corrida_km) || 0, bike = Number(c.bike_km) || 0, cam = Number(c.caminhada_km) || 0;
+    if (!adulto && tem(c.longao_km)) { cs.appendChild(document.createTextNode('Longão de ')); cs.appendChild(num(kg(c.longao_km))); cs.appendChild(document.createTextNode(' km nesta semana')); }
+    else if (km || bike || cam) {
+      var partes = [];
+      if (km) partes.push([kg(km), ' km de corrida']);
+      if (bike) partes.push([kg(bike), ' km de bike']);
+      if (cam && !km && !bike) partes.push([kg(cam), ' km de caminhada']);
+      partes.forEach(function (x, i) { if (i) cs.appendChild(document.createTextNode(' e ')); cs.appendChild(num(x[0])); cs.appendChild(document.createTextNode(x[1])); });
+      cs.appendChild(document.createTextNode(' nesta semana'));
+    }
+    var cg = adulto && c.carga && COMPARA[c.carga.comparacao];
+    if (cg) cs.appendChild(document.createTextNode((cs.firstChild ? ' · carga da semana ' : 'Carga da semana ') + cg));
+    $('e-corrida').hidden = !cs.firstChild;
+    $('e-treino').hidden = $('e-forca').hidden && $('e-corrida').hidden;
+  }
+
   // ---------- E: Evolução ----------
   if (tela === 'E') {
     carregar('evolucao', function (r) {
@@ -136,6 +190,8 @@
       }
       $('e-altura').hidden = adulto || !alt;
       if (!adulto && alt) $('e-altura-sub').textContent = textoProxima(alt.proxima);
+      mostrarConstancia(r.constancia);
+      mostrarTreino(r.forca, r.corrida, adulto);
       estado('conteudo');
       acao('registrar');
     });
@@ -580,6 +636,106 @@
     });
   }
 
+  // ---------- E3: Força (DEC-273; workflow 62, POST /evolucao/forca) ----------
+  // A carga de cada exercício nas últimas 4 semanas; a máxima estimada (Epley) só de 18 em diante.
+  if (tela === 'E3') {
+    carregar('evolucao/forca', function (r) {
+      var adulto = r.faixa_etaria === '18+', xs = r.exercicios || [], lista = $('f-lista');
+      if (!adulto) $('f-explica').textContent = 'A carga de cada exercício nas últimas 4 semanas.';
+      lista.textContent = ''; lista.hidden = !xs.length; $('f-vazio').hidden = !!xs.length;
+      xs.forEach(function (x) {
+        // O toque em T8 (a tela do exercício) entra quando a tela da entrega 2 estiver publicada (DEC-273).
+        var a = el('div', 'linha');
+        var tx = el('span', 'linha__texto'), sub = el('span', 'linha__sub');
+        var sem = Math.max(1, Number(x.semanas) || 1), emSem = ' em ' + sem + pl(sem, ' semana', ' semanas');
+        if (Number(x.de_kg) !== Number(x.para_kg)) {
+          sub.appendChild(num(umaCasa(x.de_kg))); sub.appendChild(document.createTextNode(' → ')); sub.appendChild(num(umaCasa(x.para_kg)));
+          sub.appendChild(document.createTextNode(' kg' + emSem));
+        } else { sub.appendChild(num(umaCasa(x.para_kg))); sub.appendChild(document.createTextNode(' kg, a mesma carga' + emSem)); }
+        if (adulto && tem(x.maxima_estimada)) { sub.appendChild(document.createTextNode(' · máxima estimada ~')); sub.appendChild(num(inteiro(x.maxima_estimada))); sub.appendChild(document.createTextNode(' kg')); }
+        tx.appendChild(el('span', 'linha__titulo', x.nome)); tx.appendChild(sub); a.appendChild(tx);
+        lista.appendChild(a);
+      });
+      estado('conteudo');
+    });
+  }
+
+  // ---------- E4: Corrida e bike (DEC-273; workflow 62, POST /evolucao/corrida) ----------
+  // Por semana (esta e as 3 anteriores), a carga da semana contra as 4 anteriores (só 18 ou mais; nunca risco, DEC-063)
+  // e o maior treino dos últimos 30 dias. De 14 a 17, o longão de cada semana e a regra dos 5%.
+  var rotuloSemana = function (i) { return i === 0 ? 'Esta semana' : i === 1 ? 'Semana passada' : 'Há ' + i + ' semanas'; };
+  var ritmo = function (seg) { seg = Math.round(Number(seg)); return Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') + '/km'; };
+  var MODO = { corrida: 'de corrida', bike: 'de bike', caminhada: 'de caminhada', outra: '' };
+  if (tela === 'E4') {
+    carregar('evolucao/corrida', function (r) {
+      var adulto = r.faixa_etaria === '18+', ss = r.semanas || [];
+      // As barras não somam km de bike com km a pé: a pé (corrida e caminhada) quando há; senão, a bike.
+      var aPe = ss.some(function (w) { return Number(w.corrida_km) || Number(w.caminhada_km); });
+      var valor = function (w) { return !adulto ? Number(w.longao_km) || 0 : aPe ? (Number(w.corrida_km) || 0) + (Number(w.caminhada_km) || 0) : Number(w.bike_km) || 0; };
+      var algum = ss.some(function (w) { return valor(w) > 0 || Number(w.bike_km) > 0 || tem(w.carga); });
+      $('c-semanas').hidden = !algum; $('c-vazio').hidden = algum;
+      var g = $('c-grafico'), lista = $('c-lista'); g.textContent = ''; lista.textContent = '';
+      var maior = Math.max.apply(null, ss.map(valor).concat([0]));
+      ss.slice().reverse().forEach(function (w) {
+        var i = ss.indexOf(w), col = el('span', 'grafico__coluna'), area = el('span', 'grafico__area'), b = el('span', 'grafico__barra');
+        b.style.height = (maior ? Math.round(valor(w) / maior * 100) : 0) + '%'; area.appendChild(b); col.appendChild(area);
+        col.appendChild(el('span', 'grafico__rotulo', rotuloSemana(i))); g.appendChild(col);
+      });
+      ss.forEach(function (w, i) {
+        var d = el('div', 'linha'), tx = el('span', 'linha__texto'), ti = el('span', 'linha__titulo'), partes = [];
+        if (adulto) {
+          if (Number(w.corrida_km)) partes.push([kg(w.corrida_km), ' km' + (tem(w.ritmo_seg_km) ? ' · ' + ritmo(w.ritmo_seg_km) : '')]);
+          if (Number(w.bike_km)) partes.push([kg(w.bike_km), ' km de bike']);
+          if (Number(w.caminhada_km)) partes.push([kg(w.caminhada_km), ' km de caminhada']);
+        } else if (Number(w.longao_km)) partes.push([kg(w.longao_km), ' km']);
+        if (!partes.length) ti.textContent = 'Sem corrida nem bike';
+        partes.forEach(function (x, k) { if (k) ti.appendChild(document.createTextNode(' · ')); ti.appendChild(num(x[0])); ti.appendChild(document.createTextNode(x[1])); });
+        var sub = rotuloSemana(i) + (adulto ? (tem(w.carga) ? ' · carga ' + inteiro(w.carga) : '') : (Number(w.longao_km) ? ' · o longão' : ''));
+        tx.appendChild(ti); tx.appendChild(el('span', 'linha__sub', sub)); d.appendChild(tx); lista.appendChild(d);
+      });
+      var c = adulto ? r.carga : null;
+      $('c-carga').hidden = !c;
+      if (c) {
+        var ct = $('c-carga-titulo'); ct.textContent = 'Carga da semana: '; ct.appendChild(num(inteiro(c.semana)));
+        $('c-carga-sub').textContent = 'Musculação, corrida e bike (esforço × minutos), ' + (COMPARA[c.comparacao] || 'comparada com as 4 semanas anteriores quando houver 4 semanas de treino');
+      }
+      // De 14 a 17, a regra é a do longão (5% por vez), não a dos 30 dias: a linha fica só de 18 em diante.
+      var m = adulto ? r.maior_30d : null;
+      $('c-maior').hidden = !m;
+      if (m) { var ms = $('c-maior-sub'); ms.textContent = ''; ms.appendChild(num(kg(m.distancia_km))); ms.appendChild(document.createTextNode(' km' + (MODO[m.modalidade] ? ' ' + MODO[m.modalidade] : '') + ' · a base da regra dos 30 dias')); }
+      $('c-mais').hidden = $('c-carga').hidden && $('c-maior').hidden;
+      $('c-nota').textContent = !adulto ? 'O longão sobe no máximo 5% por vez na sua idade.'
+        : r.polar ? 'A carga que vale é a do Toada (esforço × minutos), também com a Polar conectada.'
+        : 'Sem relógio, a evolução é pelo ritmo e pelo esforço. Com a Polar conectada, aparece também a FC no mesmo ritmo.';
+      estado('conteudo');
+    });
+  }
+
+  // ---------- PQ: a carga da semana (DEC-273) ----------
+  // Os dados vêm do próprio /evolucao/corrida: nada de saúde vai no endereço da página.
+  var TIPO = { musculacao: 'Musculação', corrida: 'Corrida', bike: 'Bike', caminhada: 'Caminhada', outra: 'Outra atividade' };
+  if (tela === 'PQ' && pagina === 'pq-carga.html') {
+    carregar('evolucao/corrida', function (r) {
+      var c = r.carga;
+      if (!c) { location.replace('corrida.html'); return; }
+      var n = $('pq-numero'); n.textContent = ''; n.appendChild(num(inteiro(c.semana))); n.appendChild(document.createTextNode(' nesta semana'));
+      var ss = c.sessoes || [], mus = ss.filter(function (x) { return x.tipo === 'musculacao'; }).length, out = ss.length - mus;
+      var quais = [];
+      if (mus) quais.push(mus + ' de musculação');
+      if (out) quais.push(out + ' de corrida, bike ou caminhada');
+      $('pq-conta').textContent = 'A soma de esforço × minutos de cada treino da semana' + (quais.length ? ': ' + quais.join(' e ') + '.' : '.');
+      var ul = $('pq-dados'); ul.textContent = '';
+      ss.forEach(function (x) {
+        var li = el('li'); li.appendChild(document.createTextNode((x.titulo || TIPO[x.tipo] || 'Treino') + ': esforço '));
+        li.appendChild(num(inteiro(x.esforco))); li.appendChild(document.createTextNode(' × ')); li.appendChild(num(inteiro(x.minutos)));
+        li.appendChild(document.createTextNode(' min')); ul.appendChild(li);
+      });
+      if (tem(c.media_4)) { var li = el('li', null, 'A média das 4 semanas anteriores: '); li.appendChild(num(inteiro(c.media_4))); ul.appendChild(li); }
+      if (!ul.firstChild) ul.appendChild(el('li', null, 'Nenhum treino com esforço nesta semana ainda'));
+      estado('conteudo'); acao('entendi');
+    });
+  }
+
   // ---------- PQ: a tendência e a cintura pela altura ----------
   function pontos(lista) {
     var ul = $('dados'); ul.textContent = '';
@@ -589,7 +745,7 @@
       ul.appendChild(li);
     });
   }
-  if (tela === 'PQ') {
+  if (tela === 'PQ' && pagina !== 'pq-carga.html') {
     var cintura = pagina === 'pq-cintura.html';
     carregar('evolucao/peso', function (r) {
       var t = r.tendencia, ca = r.cintura_altura;
