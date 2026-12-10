@@ -55,7 +55,9 @@
   // O valor como está no laudo (o texto, com "<" ou ">"), e a unidade.
   function valorEm(pai, v, unidade) { pai.appendChild(el('span', 'num', String(v))); if (unidade) pai.appendChild(document.createTextNode(' ' + unidade)); }
   var SITUACAO = { dentro: 'dentro', fora: 'fora', sem_faixa: 'sem faixa no laudo' };
-  var faixaTexto = function (x) { return x.faixa ? 'Faixa do laudo: ' + x.faixa : 'Sem faixa no laudo'; };
+  // A faixa vem como { texto, min, max } (a do próprio laudo); sem ela, nem "dentro" nem "fora".
+  var faixaDe = function (x) { var f = x.faixa; return f && typeof f === 'object' ? f.texto || '' : f || ''; };
+  var faixaTexto = function (x) { return faixaDe(x) ? 'Faixa do laudo: ' + faixaDe(x) : 'Sem faixa no laudo'; };
 
   // ---------- Os estados da carga ----------
   var ERROS = { sem_internet: 'Sem internet agora. Confira a conexão e tente de novo.', erro: 'Não deu para carregar agora. Tente de novo em alguns minutos.' };
@@ -111,12 +113,13 @@
     $('x-alerta-titulo').textContent = a.titulo || 'Procure um médico agora';
     $('x-alerta-texto').textContent = a.texto || '';
     var b = $('x-atendido');
-    // O responsável vê a mensagem; quem tira o alerta é o adolescente, no app dele (DEC-069).
-    b.hidden = RESP || !a.id;
+    // A mesma mensagem e o mesmo alerta para o adolescente e o responsável (DEC-069): os dois podem dizer que houve
+    // atendimento (a pessoa pelo workflow 11; o responsável pelo 65).
+    b.hidden = !a.id;
     b.onclick = function () {
       if (b.hasAttribute('aria-busy')) return;
       T.tela.ocupado(b, true, 'Guardando');
-      T.chamar('perfil/alerta', { id: a.id }).then(function (r) {
+      (RESP ? chamar('exames/atendido', { id: a.id }) : T.chamar('perfil/alerta', { id: a.id })).then(function (r) {
         T.tela.ocupado(b, false);
         if (r.ok) { location.reload(); return; }
         aviso('x-aviso', falhaDeRede(r) ? ERROS.sem_internet : 'Não deu para guardar agora. Tente de novo em alguns minutos.');
@@ -130,6 +133,20 @@
       var adulto = r.faixa_etaria === '18+', pode = r.pode || {};
       if (RESP && r.nome) Array.prototype.forEach.call(document.querySelectorAll('[data-nome]'), function (e) { e.textContent = r.nome; });
       mostrarAlerta(r.alerta);
+      var fm = r.falar_com_medico; $('x-medico').hidden = !fm;
+      if (fm) {
+        $('x-medico-texto').textContent = fm.texto || '';
+        var bm = $('x-medico-feito');
+        bm.onclick = function () {
+          if (bm.hasAttribute('aria-busy')) return;
+          T.tela.ocupado(bm, true, 'Guardando');
+          (RESP ? chamar('exames/atendido', { id: fm.id }) : T.chamar('perfil/alerta', { id: fm.id })).then(function (r2) {
+            T.tela.ocupado(bm, false);
+            if (r2.ok) { location.reload(); return; }
+            aviso('x-aviso', falhaDeRede(r2) ? ERROS.sem_internet : 'Não deu para guardar agora. Tente de novo em alguns minutos.');
+          });
+        };
+      }
       var ex = r.exames || [], ms = r.marcadores || [];
       $('x-vazio').hidden = !!ex.length; $('x-exames').hidden = !ex.length; $('x-marcadores').hidden = !ms.length;
       $('x-perigo').hidden = !ex.length;
@@ -153,7 +170,7 @@
         a.appendChild(icone(m.situacao === 'fora' ? 'warning-circle' : m.situacao === 'dentro' ? 'check-circle' : 'info'));
         var tx = el('span', 'linha__texto'), ti = el('span', 'linha__titulo', m.nome + ': ');
         valorEm(ti, m.valor, m.unidade); tx.appendChild(ti);
-        tx.appendChild(el('span', 'linha__sub', faixaTexto(m) + (m.faixa ? ' · ' + (SITUACAO[m.situacao] || '') : '')));
+        tx.appendChild(el('span', 'linha__sub', faixaTexto(m) + (faixaDe(m) ? ' · ' + (SITUACAO[m.situacao] || '') : '')));
         a.appendChild(tx); a.appendChild(icone('caret-right', 'linha__fim')); lm.appendChild(a);
       });
       // Apagar exame: no fim e separado; com mais de um, a pessoa escolhe qual.
@@ -180,6 +197,8 @@
       if (r.alerta) acao('ligar');
       else if (pode.pode || pode.motivo === 'sem_consentimento_exames') acao('enviar');
       else acao(null);
+      $('x-pode').hidden = !(pode.motivo === 'limite' || (pode.motivo === 'fechada' && (adulto || RESP) && ex.length));
+      $('x-pode').textContent = pode.texto || (pode.motivo === 'limite' ? 'Hoje já foram os exames do dia. Envie de novo amanhã.' : 'A leitura de exames não está disponível agora.');
       $('x-so-responsavel').hidden = !( !adulto && !RESP && ex.length);
     });
   }
@@ -191,6 +210,9 @@
       sem_internet: 'Sem internet agora: o exame não foi enviado nem guardado.',
       arquivo_invalido: 'Não deu para abrir esse arquivo. Tente outro.',
       arquivo_grande: 'O arquivo passou de 8 MB. Tente o PDF do site do laboratório ou uma foto só da tabela.',
+      fora_do_ar: 'A leitura de exames está fora do ar agora. Tente de novo mais tarde.',
+      recusa: 'Não deu para ler este arquivo. Tente o PDF do laboratório ou uma foto só da tabela.',
+      nao_consegui: 'Não deu para ler o exame agora. Tente de novo em alguns minutos.',
       pdf_sem_texto: 'Esse PDF é uma imagem, sem texto para ler. Envie uma foto só da tabela de resultados.',
       nao_e_laudo: 'Não achei resultados de exame de sangue nesse arquivo. Confira se é o laudo e tente de novo.',
       limite: 'Hoje já foram as leituras do dia. Tente de novo amanhã.',
@@ -246,11 +268,11 @@
       }).then(function (r) {
         lendo(false);
         if (r.ok && Array.isArray(r.valores) && r.valores.length) { usar(null); comecar(r); return; }
-        if (r.ok) { aviso('ler-aviso', LER_ERROS.nao_e_laudo); return; }
+        if (r.ok) { aviso('ler-aviso', r.texto || LER_ERROS.nao_e_laudo); return; }
         if (recusa(r)) return;
         if (falhaDeRede(r)) { aviso('ler-aviso', LER_ERROS.sem_internet); return; }
         if (r.motivo === 'sem_consentimento_exames') { usar(r.motivo); aviso('ler-aviso', 'Leia o que vai à IA e escolha o arquivo de novo.'); return; }
-        aviso('ler-aviso', LER_ERROS[r.motivo] || LER_ERROS.erro);
+        aviso('ler-aviso', r.texto || LER_ERROS[r.motivo] || LER_ERROS.erro);
       }).catch(function (e) {
         lendo(false);
         aviso('ler-aviso', e && e.message === 'fechada' ? LER_ERROS.fechada : LER_ERROS.arquivo_invalido);
@@ -291,6 +313,7 @@
       $('valor-faixa').textContent = faixaTexto(v);
       $('valor-trecho').textContent = v.trecho ? 'No laudo: "' + v.trecho + '"' : '';
       $('valor-incerto').hidden = v.certeza !== 'conferir';
+      v.critico = !!(v.critico || v.conferir_de_novo);
       $('valor-critico').hidden = !v.critico;
       $('valor-de-novo').hidden = true;
       $('valor-campo').hidden = true; $('mudar').hidden = false; T.tela.limparErro($('novo-valor'));
@@ -342,7 +365,7 @@
       if (!lerColeta()) return;
       aviso('salvar-aviso', '');
       var corpo = { coletado_em: leitura.coletado_em, laboratorio: leitura.laboratorio, valores: leitura.valores.filter(function (x) { return x.conferido; }).map(function (x) {
-        return { id: x.id, marcador: x.marcador, nome: x.nome, valor: String(x.valor), unidade: x.unidade, faixa: x.faixa, critico: !!x.critico, confirmado: true, confirmado_de_novo: !!x.de_novo };
+        return { id: x.id, marcador: x.marcador, nome: x.nome, valor: String(x.valor), unidade: x.unidade, faixa: x.faixa || null, faixa_da_idade: x.faixa_da_idade, sinal_laudo: x.sinal_laudo, confirmado: true, confirmado_de_novo: !!x.de_novo };
       }) };
       T.tela.ocupado(b, true, 'Salvando');
       chamar('exames/salvar', corpo).then(function (r) {
@@ -361,7 +384,11 @@
         }
         var SALVAR_ERROS = {
           data_invalida: 'A data da coleta vai até hoje.',
-          sem_laboratorio: 'Escreva o laboratório, como aparece no laudo.',
+          laboratorio_invalido: 'Escreva o laboratório, como aparece no laudo.',
+          sem_valores: 'Nenhum valor conferido: nada entra.',
+          sem_confirmacao: 'Confira cada valor antes de salvar.',
+          marcador_invalido: 'Um dos marcadores não é aceito. Volte e tire esse valor.',
+          limite_dia: 'Hoje já foram 10 exames. Salve de novo amanhã.',
           valor_invalido: 'Um dos valores não é um número possível. Confira no laudo.',
           hormonio_14_17: 'De 14 a 17 anos, testosterona e estradiol não entram.',
           limite: 'Hoje já foram os exames do dia. Salve de novo amanhã.',
@@ -386,6 +413,10 @@
       $('titulo').textContent = r.nome || 'Marcador';
       var t = r.texto || {};
       $('m-mede').textContent = t.o_que_mede || ''; $('m-mexe').textContent = t.o_que_mexe || '';
+      $('m-faixa').textContent = t.faixa || ''; $('m-faixa').hidden = !t.faixa;
+      var serie0 = (r.serie || [])[0];
+      $('m-fora').textContent = t.fora || ''; $('m-fora').hidden = !(t.fora && serie0 && serie0.situacao === 'fora');
+      $('m-extra').textContent = t.extra || ''; $('m-extra').hidden = !t.extra;
       $('m-profissional').textContent = t.profissional || '';
       $('m-texto').hidden = !(t.o_que_mede || t.o_que_mexe || t.profissional);
       $('m-unidade').hidden = !r.aviso_unidade; $('m-unidade').querySelector('[data-texto]').textContent = r.aviso_unidade || '';
@@ -394,23 +425,25 @@
       serie.forEach(function (s) {
         var d = el('div', 'linha'), tx = el('span', 'linha__texto'), ti = el('span', 'linha__titulo');
         valorEm(ti, s.valor, s.unidade); tx.appendChild(ti);
-        tx.appendChild(el('span', 'linha__sub', diaMes(s.coletado_em) + ' · ' + faixaTexto(s) + (s.faixa ? ' · ' + (SITUACAO[s.situacao] || '') : '')));
+        tx.appendChild(el('span', 'linha__sub', diaMes(s.coletado_em) + ' · ' + faixaTexto(s) + (faixaDe(s) ? ' · ' + (SITUACAO[s.situacao] || '') : '')));
         d.appendChild(tx); lista.appendChild(d);
       });
       $('m-diario').hidden = !(r.diario && r.diario.texto); $('m-diario-texto').textContent = (r.diario && r.diario.texto) || '';
       // Corrigir e Apagar: o último valor, no fim e separados.
-      var ultimo = serie[0];
+      var ultimo = serie[0], deNovoM = false;
       $('m-perigo').hidden = !ultimo;
       if (!ultimo) { estado('conteudo'); acao(null); return; }
+      $('corrigido').addEventListener('input', function () { deNovoM = false; });
       $('m-corrigir').onclick = function () { $('form-corrigir').hidden = false; $('corrigido').value = ultimo.valor; $('corrigido').focus(); acao('salvar'); };
       $('salvar').onclick = function () {
         var b = this; if (b.hasAttribute('aria-busy')) return;
         var v = $('corrigido').value.trim(); T.tela.limparErro($('corrigido'));
         if (!/^[<>]?\s?\d[\d.,]*$/.test(v)) { T.tela.mostrarErro($('corrigido'), 'Escreva o número como está no laudo, como 6,3 ou < 0,5.'); return; }
         T.tela.ocupado(b, true, 'Salvando');
-        chamar('exames/corrigir', { resultado_id: ultimo.resultado_id, valor: v }).then(function (r2) {
+        chamar('exames/corrigir', { resultado_id: ultimo.resultado_id, valor: v, confirmado_de_novo: deNovoM }).then(function (r2) {
           T.tela.ocupado(b, false);
-          if (r2.ok) { location.reload(); return; }
+          if (r2.ok) { location.href = 'exames.html' + q; return; }
+          if (r2.motivo === 'conferir_de_novo') { deNovoM = true; aviso('m-aviso', 'Este valor está numa faixa que pede atenção. Confira de novo no laudo e toque em "Salvar" outra vez.'); return; }
           aviso('m-aviso', falhaDeRede(r2) ? ERROS.sem_internet : r2.motivo === 'valor_invalido' ? 'Esse número não é possível para este marcador. Confira no laudo.' : 'Não deu para corrigir agora. Tente de novo em alguns minutos.');
         });
       };
