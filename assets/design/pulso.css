@@ -117,6 +117,8 @@
 /* ---------- Tela deitada, larga (iPad deitado e computador): o texto à esquerda, o 3D à direita ---------- */
 @media (min-width: 1024px) and (orientation: landscape) {
   .cena { justify-content: center; }
+  /* A primeira ocupa a tela: o texto fica embaixo, para a sobra de altura não entrar no respiro (DEC-297). */
+  .cena--promessa { justify-content: flex-end; }
   .cena__texto { margin: 0; max-width: calc(var(--largura-conteudo) * 0.9); }
   .pulso-anel { left: auto; right: max(var(--esp-8), var(--seguro-direita)); top: 50%; transform: translateY(-50%); }
   .cena--longa .cena__texto { max-width: var(--largura-conteudo); }

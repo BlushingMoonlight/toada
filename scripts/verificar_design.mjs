@@ -30,8 +30,8 @@
 //      site), o manifesto e os caminhos escritos nos scripts (location.replace, return 'x.html', o service worker),
 //      a partir da pasta de cada página que carrega o script; e nenhum caminho a partir da raiz do domínio (DEC-164).
 //  14. o respiro entre as seções da página inicial (DEC-297), medido no navegador: o espaço do fim do texto de uma seção
-//      numerada ao começo do texto da próxima é igual em todas e igual ao --cena-respiro, no leve e no 3D, em 390, 820 e
-//      1024 px.
+//      numerada ao começo do texto da próxima é igual em todas e igual ao --cena-respiro, no leve e no 3D, em 390, 820,
+//      1024 e 1440 px (o computador, largo e baixo).
 //   Telas do Modo profissional (<html data-modo="profissional">) podem usar "plano alimentar", "cardápio" e "dieta" (DEC-052).
 //
 // A fonte da regra fica aqui, no toada. O toada-sistema guarda uma cópia em scripts/ (DEC-039).
@@ -272,9 +272,9 @@ async function conferirPaginas() {
   }
   // 14. O respiro entre as seções da página inicial (DEC-297): o espaço entre o fim do texto de uma seção numerada e o
   // começo do texto da próxima é o mesmo em todas, igual ao token --cena-respiro, nos dois modos (leve e 3D: o 3D é
-  // só o CSS de [data-pulso="3d"], então a medida não depende do WebGL) e no celular, no iPad e no iPad deitado.
+  // só o CSS de [data-pulso="3d"], então a medida não depende do WebGL) no celular, no iPad, no iPad deitado e no computador.
   if (paginas.includes('index.html')) {
-    for (const [largura, altura] of [[390, 844], [820, 1180], [1024, 768]]) {
+    for (const [largura, altura] of [[390, 844], [820, 1180], [1024, 768], [1440, 900]]) {
       for (const modo of ['leve', '3d']) {
         const ctx = await nav.newContext({ viewport: { width: largura, height: altura }, colorScheme: 'dark' });
         const pg = await ctx.newPage();
