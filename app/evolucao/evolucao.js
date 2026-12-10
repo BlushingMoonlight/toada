@@ -12,6 +12,8 @@
     "Acompanhar outra medida" abre o Registrar com as 11. De 14 a 17, só a Altura. Sem fila sem internet: as medidas
     pedem a tela aberta, e a falha de rede diz para salvar de novo.
   - Os dados dos dois PQ vêm do próprio /evolucao/peso: nada de saúde vai no endereço da página.
+  - O resumo e a sugestão da semana (E, E5; DEC-274, workflows 61 e 62): o nome da Dani só quando ela escreveu; a
+    sugestão aplica pelo POST /proposta (workflow 22).
   - Constância, Força (E3), Corrida e bike (E4) e o PQ da carga (DEC-273, workflow 62): o servidor lê o que as entregas
     2 e 3 gravam (as sessões, as séries e as atividades). A máxima estimada e a carga da semana só de 18 em diante; de
     14 a 17, a carga que subiu e o longão. A carga nunca vira risco de lesão (DEC-063).
@@ -166,6 +168,85 @@
     $('e-treino').hidden = $('e-forca').hidden && $('e-corrida').hidden;
   }
 
+  // ---------- E: o resumo e a sugestão da semana (DEC-274; workflow 61, domingo às 19h) ----------
+  // O nome da Dani só aparece quando ela escreveu (fonte "dani"); o texto fixo do Toada vai sem nome. A sugestão é uma
+  // regra fixa (o gasto real, até 150 kcal), por isso "Sugestão da semana"; "Aplicar" é o POST /proposta (workflow 22).
+  function falaDo(r, idDani, idFala) {
+    var dani = r.fonte === 'dani';
+    $(idDani).hidden = !dani; $(idFala).hidden = dani;
+    $(dani ? idDani + '-fala' : idFala).textContent = r.fala || '';
+  }
+  function mostrarResumo(r) {
+    $('e-resumo').hidden = !r || !r.fala;
+    if (r && r.fala) falaDo(r, 'e-resumo-dani', 'e-resumo-fala');
+  }
+  var META = { calorias: ['a meta de calorias', ' kcal'], proteina: ['a meta de proteína', ' g'], agua: ['a meta de água', ' L'] };
+  var PROPOSTA_ERROS = {
+    ja_respondida: 'Esta sugestão já foi respondida.', expirou: 'Esta sugestão venceu. A próxima chega no domingo.',
+    meta_mudou: 'A meta mudou desde a sugestão, então ela não vale mais.', sem_proposta: 'Esta sugestão não existe mais.',
+  };
+  function mostrarProposta(p) {
+    var box = $('e-proposta');
+    box.hidden = !p || !META[p.meta];
+    if (box.hidden) return;
+    var m = META[p.meta], valor = p.meta === 'agua' ? umaCasa(p.depois) : inteiro(p.depois);
+    var t = $('e-proposta-texto'); t.textContent = (p.direcao === 'subir' ? 'Subir ' : 'Descer ') + m[0] + ' para ';
+    t.appendChild(num(valor)); t.appendChild(document.createTextNode(m[1] + '?'));
+    $('e-proposta-porque').textContent = p.porque || '';
+    var responder = function (aplicar, b) {
+      if (b.hasAttribute('aria-busy')) return;
+      T.tela.ocupado(b, true, aplicar ? 'Aplicando' : 'Guardando');
+      T.chamar('proposta', { id: p.id, aplicar: aplicar }).then(function (r) {
+        T.tela.ocupado(b, false);
+        var aviso = $('e-proposta-aviso');
+        if (r.ok || PROPOSTA_ERROS[r.motivo]) {
+          box.hidden = true;
+          var f = $('e-proposta-feita'); f.hidden = false;
+          f.textContent = r.ok ? (aplicar ? 'Pronto: ' + m[0] + ' agora é ' + valor + m[1] + '.' : 'Tudo bem. O plano continua como está.') : PROPOSTA_ERROS[r.motivo];
+          return;
+        }
+        aviso.hidden = false;
+        aviso.querySelector('[data-texto]').textContent = falhaDeRede(r) ? ERROS.sem_internet : 'Não deu para responder agora. Tente de novo em alguns minutos.';
+      });
+    };
+    $('e-proposta-sim').onclick = function () { responder(true, this); };
+    $('e-proposta-nao').onclick = function () { responder(false, this); };
+  }
+
+  // ---------- E5: Resumos da semana (workflow 62, POST /evolucao/resumos) ----------
+  // A lista, da semana mais nova para a mais antiga; cada uma abre o resumo (resumo.html?semana=AAAA-MM-DD, a segunda).
+  var ateDomingo = function (seg) { var d = new Date(seg + 'T12:00:00'); d.setDate(d.getDate() + 6); return 'Semana até ' + diaMes(d.toISOString()); };
+  if (tela === 'E5' && pagina === 'resumos.html') {
+    carregar('evolucao/resumos', function (r) {
+      var xs = r.resumos || [], lista = $('r-lista'); lista.textContent = '';
+      $('r-vazio').hidden = !!xs.length; lista.hidden = !xs.length;
+      xs.forEach(function (x) {
+        var a = el('a', 'linha'); a.href = 'resumo.html?semana=' + encodeURIComponent(x.semana);
+        var tx = el('span', 'linha__texto'); tx.appendChild(el('span', 'linha__titulo', ateDomingo(x.semana))); tx.appendChild(el('span', 'linha__sub', x.fala || ''));
+        a.appendChild(tx);
+        var ic = document.createElementNS(SVG, 'svg'); ic.setAttribute('class', 'icone linha__fim'); ic.setAttribute('aria-hidden', 'true');
+        var u = document.createElementNS(SVG, 'use'); u.setAttribute('href', '../../assets/icones/phosphor.svg#i-caret-right'); ic.appendChild(u); a.appendChild(ic);
+        lista.appendChild(a);
+      });
+      estado('conteudo');
+    });
+  }
+  if (tela === 'E5' && pagina === 'resumo.html') {
+    var semana = new URLSearchParams(location.search).get('semana') || '';
+    carregar('evolucao/resumos', function (r) {
+      var x = (r.resumos || []).filter(function (y) { return y.semana === semana; })[0] || (r.resumos || [])[0];
+      if (!x) { location.replace('resumos.html'); return; }
+      $('r-semana').textContent = ateDomingo(x.semana);
+      falaDo(x, 'r-dani', 'r-fala');
+      [['r-andou', x.andou], ['r-travou', x.travou], ['r-muda', x.muda]].forEach(function (par) {
+        var sec = $(par[0]), ul = sec.querySelector('ul'), itens = par[1] || []; ul.textContent = '';
+        itens.forEach(function (t) { ul.appendChild(el('li', null, t)); });
+        sec.hidden = !itens.length;
+      });
+      estado('conteudo');
+    });
+  }
+
   // ---------- E: Evolução ----------
   if (tela === 'E') {
     carregar('evolucao', function (r) {
@@ -190,6 +271,8 @@
       }
       $('e-altura').hidden = adulto || !alt;
       if (!adulto && alt) $('e-altura-sub').textContent = textoProxima(alt.proxima);
+      mostrarResumo(r.resumo);
+      mostrarProposta(r.proposta);
       mostrarConstancia(r.constancia);
       mostrarTreino(r.forca, r.corrida, adulto);
       estado('conteudo');
