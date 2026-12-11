@@ -8,7 +8,8 @@
   Dois modos, escolhidos aqui (o <html data-pulso>):
   - "leve" (o padrão, também sem JavaScript): o anel em SVG da página e o número do ritmo, parado;
   - "3d": o Three.js copiado no repositório (assets/vendor/three), num <canvas> fixo atrás do texto, com as partículas
-    que formam o anel, a onda, o túnel e a esfera.
+    que formam o anel, a onda, o túnel e a esfera; o toque marca o ritmo, a inclinação do celular move a cena e o som
+    (desligado até a pessoa ligar) bate junto.
   Fica no leve: "Reduzir movimento", "Economia de dados", aparelho com pouca memória ou poucos núcleos, sem WebGL, ou
   quando o 3D não passa de 25 quadros por segundo. ?leve e ?3d no endereço forçam um modo (as capturas usam).
 
@@ -27,6 +28,8 @@ const cenas = [...document.querySelectorAll('[data-fase]')];
 const painel = document.querySelector('.pulso-ritmo');
 const numero = document.querySelector('[data-ritmo-numero]');
 const nomeFase = document.querySelector('[data-ritmo-fase]');
+const botaoSom = document.querySelector('[data-som]');
+const botaoInclinar = document.querySelector('[data-inclinar]');
 
 const NOMES = { repouso: 'Repouso', aquecimento: 'Aquecimento', ritmo: 'Ritmo', esforco: 'Esforço', pausa: 'Pausa', recuperacao: 'Recuperação' };
 const FORMAS = ['anel', 'onda', 'tunel', 'esfera'];
@@ -43,7 +46,7 @@ function lerCenas() {
     const fase = el.dataset.fase;
     const bpm = 60000 / emMs(`--pulso-${fase}`);
     const peso = FORMAS.map((f) => (f === el.dataset.forma ? 1 : 0));
-    return { el, fase, bpm, peso, grupo: el.hasAttribute('data-grupo') ? 1 : 0, topo: 0, altura: 1 };
+    return { el, fase, bpm, peso, grupo: el.hasAttribute('data-grupo') ? 1 : 0, fontes: el.hasAttribute('data-fontes-cena') ? 1 : 0, topo: 0, altura: 1 };
   });
 }
 let partes = lerCenas();
@@ -64,6 +67,7 @@ function alvoDaRolagem() {
     bpm: a.bpm + (b.bpm - a.bpm) * t,
     peso: a.peso.map((v, k) => v + (b.peso[k] - v) * t),
     grupo: a.grupo + (b.grupo - a.grupo) * t,
+    fontes: a.fontes + (b.fontes - a.fontes) * t,
   };
 }
 
@@ -121,11 +125,14 @@ function podeTer3D() {
 // ---------- Os shaders: a forma de cada partícula sai da semente, do tempo e dos pesos das formas ----------
 const VERTICE = /* glsl */ `
 attribute vec4 aSemente;
+attribute float aOrdem;
 uniform float uTempo;
 uniform float uFase;
 uniform float uBatida;
 uniform float uEsforco;
 uniform float uGrupo;
+uniform float uFontes;
+uniform float uFontesN;
 uniform float uTamanho;
 uniform vec4 uPeso;
 uniform vec3 uPonteiro;
@@ -184,10 +191,13 @@ void main() {
   // O grupo pequeno: poucas partículas acesas
   float escolhida = step(s.w, 0.07);
   float grupo = mix(1.0, 0.12 + escolhida * 2.2, uGrupo);
+  // A pesquisa: uma partícula acesa por fonte (a ordem é sorteada, então as acesas se espalham pela forma)
+  float fonte = step(aOrdem, uFontesN - 0.5);
+  grupo *= mix(1.0, 0.08 + fonte * 2.4, uFontes);
 
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
-  float tamanho = (1.6 + s.z * 2.4) * (1.0 + uBatida * 0.5) * mix(1.0, 0.7 + escolhida * 1.6, uGrupo);
+  float tamanho = (1.6 + s.z * 2.4) * (1.0 + uBatida * 0.5) * mix(1.0, 0.7 + escolhida * 1.6, uGrupo) * mix(1.0, 0.6 + fonte * 1.4, uFontes);
   gl_PointSize = min(64.0, tamanho * uTamanho * (6.0 / max(-mv.z, 0.3)));
   vBrilho = (0.3 + 0.7 * s.z) * (0.75 + uBatida * 0.6) * grupo + anelToque * 1.5;
   vTom = s.w;
@@ -208,6 +218,47 @@ void main() {
   gl_FragColor = vec4(cor, a * vBrilho * uOpacidade);
 }`;
 
+// ---------- O som: a batida (dois toques graves) e um fundo que abre com o esforço; nasce desligado ----------
+function criarSom() {
+  const Contexto = window.AudioContext || window.webkitAudioContext;
+  if (!Contexto) return null;
+  const ctx = new Contexto();
+  const mestre = ctx.createGain();
+  mestre.gain.value = 0.55;
+  mestre.connect(ctx.destination);
+  const filtro = ctx.createBiquadFilter();
+  filtro.type = 'lowpass';
+  filtro.frequency.value = 300;
+  const fundo = ctx.createGain();
+  fundo.gain.value = 0.035;
+  filtro.connect(fundo).connect(mestre);
+  for (const [tipo, freq] of [['triangle', 110], ['triangle', 164.81], ['sine', 220.5]]) {
+    const o = ctx.createOscillator();
+    o.type = tipo; o.frequency.value = freq; o.connect(filtro); o.start();
+  }
+  function toque(quando, de, para, volume) {
+    const o = ctx.createOscillator();
+    const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(de, quando);
+    o.frequency.exponentialRampToValueAtTime(para, quando + 0.12);
+    g.gain.setValueAtTime(0.0001, quando);
+    g.gain.exponentialRampToValueAtTime(volume, quando + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, quando + 0.2);
+    o.connect(g).connect(mestre);
+    o.start(quando); o.stop(quando + 0.22);
+  }
+  return {
+    ctx,
+    batida(periodo) {
+      const t = ctx.currentTime + 0.01;
+      toque(t, 75, 42, 0.6);
+      toque(t + Math.max(0.12, periodo * 0.2), 62, 38, 0.35);
+    },
+    esforco(e) { filtro.frequency.setTargetAtTime(300 + e * 1600, ctx.currentTime, 0.3); },
+  };
+}
+
 // ---------- O 3D ----------
 async function ligar3D() {
   const VENDOR = new URL('../vendor/three/', import.meta.url).href;
@@ -227,6 +278,8 @@ async function ligar3D() {
   // Tudo o que o 3D escuta sai junto quando ele desliga (fim.abort()).
   const fim = new AbortController();
   const sinal = { signal: fim.signal };
+  const passivo = { passive: true, signal: fim.signal };
+  const quieto = (promessa) => { if (promessa && promessa.catch) promessa.catch(() => {}); };
   const DPR_NIVEIS = [Math.min(devicePixelRatio || 1, 1.75), 1.35, 1];
   let nivel = 0;
   const TOTAL = celular ? 7000 : 12000;
@@ -242,13 +295,20 @@ async function ligar3D() {
     sementes[i * 4 + 2] = Math.random();
     sementes[i * 4 + 3] = Math.random();
   }
+  // A ordem sorteada de cada partícula: as N primeiras acendem na cena da pesquisa (N = o número de fontes do texto)
+  const ordem = new Float32Array(TOTAL);
+  for (let i = 0; i < TOTAL; i++) ordem[i] = i;
+  for (let i = TOTAL - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = ordem[i]; ordem[i] = ordem[j]; ordem[j] = t; }
+  const numeroFontes = Number(((document.querySelector('[data-fontes="total"]') || {}).textContent || '').replace(/\D/g, '')) || 0;
   const geometria = new THREE.BufferGeometry();
   geometria.setAttribute('aSemente', new THREE.BufferAttribute(sementes, 4));
+  geometria.setAttribute('aOrdem', new THREE.BufferAttribute(ordem, 1));
   geometria.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TOTAL * 3), 3));
   geometria.boundingSphere = null;
 
   const u = {
     uTempo: { value: 0 }, uFase: { value: 0 }, uBatida: { value: 0 }, uEsforco: { value: 0 }, uGrupo: { value: 0 },
+    uFontes: { value: 0 }, uFontesN: { value: Math.min(numeroFontes, TOTAL) },
     uTamanho: { value: DPR_NIVEIS[0] }, uPeso: { value: { x: 1, y: 0, z: 0, w: 0 } },
     uPonteiro: { value: new THREE.Vector3(99, 99, 0) }, uPonteiroForca: { value: 0 },
     uToque: { value: { x: 0, y: 0, z: 0, w: -99 } },
@@ -308,12 +368,108 @@ async function ligar3D() {
   if (observador) observador.observe(document.body);
 
   // ---------- O estado que anda a cada quadro ----------
-  const atual = { bpm: BPM_MIN, peso: [1, 0, 0, 0], grupo: 0, esforco: 0 };
+  const atual = { bpm: BPM_MIN, peso: [1, 0, 0, 0], grupo: 0, fontes: 0, esforco: 0 };
   let fase = 0;
   let tempo = 0;
   let ultimo = performance.now();
+  let ritmoProprio = null; // { bpm, ate } quando a pessoa marca o ritmo com o dedo
+  const inclinacao = { x: 0, y: 0, alvoX: 0, alvoY: 0 };
+  const ponteiro = { x: 99, y: 99, forca: 0, alvo: 0 };
+  let som = null;
+  let somLigado = false;
 
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) ultimo = performance.now(); });
+  // A posição na tela vira um ponto no plano da forma (z = 0 do grupo)
+  const v3 = new THREE.Vector3();
+  function noPlano(cx, cy) {
+    v3.set((cx / largura) * 2 - 1, -(cy / altura) * 2 + 1, 0.5).unproject(camera);
+    v3.sub(camera.position).normalize();
+    const dist = -camera.position.z / v3.z;
+    const p = camera.position.clone().add(v3.multiplyScalar(dist));
+    p.sub(grupo.position).divideScalar(grupo.scale.x);
+    return p;
+  }
+
+  // ---------- O toque: a onda e o ritmo marcado pelo dedo ----------
+  const toques = [];
+  let inicioToque = null;
+  // Fora dos botões, dos links, das perguntas, do topo e do painel do ritmo; só o primeiro dedo e o botão esquerdo.
+  const INTERATIVO = 'a, button, summary, input, label, select, textarea, details, .pulso-topo, .pulso-ritmo';
+  addEventListener('pointerdown', (e) => {
+    inicioToque = e.isPrimary && e.button === 0 ? { x: e.clientX, y: e.clientY, t: performance.now(), alvo: e.target } : null;
+  }, passivo);
+  addEventListener('pointercancel', () => { inicioToque = null; }, passivo);
+  addEventListener('pointerup', (e) => {
+    const i = inicioToque; inicioToque = null;
+    if (!i || (i.alvo && i.alvo.closest && i.alvo.closest(INTERATIVO))) return;
+    if (Math.hypot(e.clientX - i.x, e.clientY - i.y) > 12 || performance.now() - i.t > 400) return; // foi rolagem
+    const p = noPlano(e.clientX, e.clientY);
+    u.uToque.value = { x: p.x, y: p.y, z: 0, w: tempo };
+    const agora = performance.now();
+    if (toques.length && agora - toques[toques.length - 1] > 2000) toques.length = 0;
+    toques.push(agora);
+    if (toques.length > 6) toques.shift();
+    if (toques.length >= 3) {
+      const intervalos = toques.slice(1).map((t, k) => t - toques[k]).sort((a, b) => a - b);
+      const meio = intervalos[Math.floor(intervalos.length / 2)];
+      ritmoProprio = { bpm: limitar(60000 / meio, 40, BPM_MAX), ate: agora + 8000 }; // nunca acima de 160 por minuto
+      fase = Math.floor(fase); // a batida cai no toque
+    }
+  }, passivo);
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const p = noPlano(e.clientX, e.clientY);
+    ponteiro.x = p.x; ponteiro.y = p.y; ponteiro.alvo = 1;
+  }, passivo);
+  document.addEventListener('mouseleave', () => { ponteiro.alvo = 0; }, sinal);
+
+  // ---------- A inclinação do celular (o iPhone pede licença, depois de um toque no botão) ----------
+  function aoInclinar(e) {
+    if (e.gamma == null) return;
+    inclinacao.alvoY = limitar(e.gamma / 45, -1, 1) * 0.45;
+    inclinacao.alvoX = limitar(((e.beta || 45) - 45) / 45, -1, 1) * 0.35;
+  }
+  if (botaoInclinar && celular && 'DeviceOrientationEvent' in window) {
+    botaoInclinar.hidden = false;
+    // O estado vai na palavra do botão ("Inclinar" / "Inclinação ligada"); data-ligado só pinta.
+    botaoInclinar.addEventListener('click', async () => {
+      if (botaoInclinar.hasAttribute('data-ligado')) {
+        removeEventListener('deviceorientation', aoInclinar);
+        inclinacao.alvoX = 0; inclinacao.alvoY = 0;
+        botaoInclinar.removeAttribute('data-ligado');
+        botaoInclinar.textContent = 'Inclinar';
+        return;
+      }
+      let licenca = 'granted';
+      try {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function') licenca = await DeviceOrientationEvent.requestPermission();
+      } catch (e) { licenca = 'denied'; }
+      // Sem licença, o botão sai: a cena fica parada no lugar, e o iPhone só pergunta de novo depois de recarregar.
+      if (licenca !== 'granted') { botaoInclinar.hidden = true; return; }
+      addEventListener('deviceorientation', aoInclinar, sinal);
+      botaoInclinar.setAttribute('data-ligado', '');
+      botaoInclinar.textContent = 'Inclinação ligada';
+    }, sinal);
+  }
+
+  // ---------- O som ----------
+  if (botaoSom) {
+    let trocando = false;
+    botaoSom.addEventListener('click', async () => {
+      if (trocando) return; // o segundo toque rápido espera o primeiro acabar
+      if (!som) som = criarSom();
+      if (!som) return;
+      trocando = true;
+      somLigado = !somLigado;
+      try { if (somLigado) await som.ctx.resume(); else await som.ctx.suspend(); } catch (e) { somLigado = false; }
+      trocando = false;
+      botaoSom.toggleAttribute('data-ligado', somLigado);
+      botaoSom.textContent = somLigado ? 'Som ligado' : 'Som desligado';
+    }, sinal);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (som) quieto(som.ctx.suspend()); }
+    else { ultimo = performance.now(); if (som && somLigado) quieto(som.ctx.resume()); }
+  }, sinal);
 
   // ---------- A cada quadro ----------
   const quadros = [];
@@ -328,9 +484,13 @@ async function ligar3D() {
     tempo += dt;
 
     const alvo = alvoDaRolagem();
-    atual.bpm = aproximar(atual.bpm, alvo.bpm, dt, 1.6);
+    let bpmAlvo = alvo.bpm;
+    let proprio = false;
+    if (ritmoProprio && agora < ritmoProprio.ate) { bpmAlvo = ritmoProprio.bpm; proprio = true; } else ritmoProprio = null;
+    atual.bpm = aproximar(atual.bpm, bpmAlvo, dt, proprio ? 6 : 1.6);
     for (let k = 0; k < 4; k++) atual.peso[k] = aproximar(atual.peso[k], alvo.peso[k], dt, 2.4);
     atual.grupo = aproximar(atual.grupo, alvo.grupo, dt, 2);
+    atual.fontes = aproximar(atual.fontes, alvo.fontes, dt, 2);
     atual.esforco = limitar((atual.bpm - BPM_MIN) / (BPM_MAX - BPM_MIN), 0, 1);
 
     // A batida: dois toques (o "tum-tum"), o segundo mais fraco
@@ -339,7 +499,11 @@ async function ligar3D() {
     const f = fase - Math.floor(fase);
     const segundo = f > 0.2 ? 0.55 * Math.exp(-(f - 0.2) * 14) : 0;
     const batida = Math.exp(-f * 10) + segundo;
-    if (Math.floor(fase) !== antes) bater();
+    if (Math.floor(fase) !== antes) {
+      bater();
+      if (som && somLigado) som.batida(60 / atual.bpm);
+    }
+    if (som && somLigado) som.esforco(atual.esforco);
 
     u.uTempo.value = tempo;
     u.uFase.value = fase;
@@ -347,14 +511,21 @@ async function ligar3D() {
     u.uEsforco.value = atual.esforco;
     u.uOpacidade.value = opacidadeBase * (1 + atual.esforco * 0.6 + atual.peso[2] * 0.5);
     u.uGrupo.value = atual.grupo;
+    u.uFontes.value = numeroFontes ? atual.fontes : 0;
     Object.assign(u.uPeso.value, { x: atual.peso[0], y: atual.peso[1], z: atual.peso[2], w: atual.peso[3] });
+    ponteiro.forca = aproximar(ponteiro.forca, ponteiro.alvo, dt, 4);
+    u.uPonteiro.value.set(ponteiro.x, ponteiro.y, 0);
+    u.uPonteiroForca.value = ponteiro.forca;
+
+    inclinacao.x = aproximar(inclinacao.x, inclinacao.alvoX, dt, 3);
+    inclinacao.y = aproximar(inclinacao.y, inclinacao.alvoY, dt, 3);
     const naoTunel = 1 - atual.peso[2];
-    grupo.rotation.x = Math.sin(tempo * 0.21) * 0.12 * naoTunel;
-    grupo.rotation.y = Math.sin(tempo * 0.17) * 0.25 * naoTunel;
+    grupo.rotation.x = inclinacao.x + Math.sin(tempo * 0.21) * 0.12 * naoTunel;
+    grupo.rotation.y = inclinacao.y + Math.sin(tempo * 0.17) * 0.25 * naoTunel;
     grupo.rotation.z = tempo * 0.02;
 
     renderer.render(cena, camera);
-    mostrarRitmo(atual.bpm, NOMES[alvo.cena.fase]);
+    mostrarRitmo(atual.bpm, proprio ? 'no seu ritmo' : NOMES[alvo.cena.fase]);
 
     // O governo dos quadros: mede de 60 em 60; abaixo de ~45 por segundo, desenha menos; abaixo de 25, vai ao leve.
     quadros.push(dt);
@@ -376,8 +547,11 @@ async function ligar3D() {
     cancelAnimationFrame(pedidoQuadro);
     fim.abort();
     if (observador) observador.disconnect();
+    if (som) quieto(som.ctx.close());
     geometria.dispose(); material.dispose(); renderer.dispose();
     canvas.remove();
+    if (botaoSom) botaoSom.hidden = true;
+    if (botaoInclinar) botaoInclinar.hidden = true;
     ligarLeve();
   }
   if (reduzir.addEventListener) reduzir.addEventListener('change', () => { if (reduzir.matches) desligar(); }, sinal);
