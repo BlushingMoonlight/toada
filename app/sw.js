@@ -10,7 +10,7 @@
   - Os avisos (Web Push) entram no PR 25.
 */
 'use strict';
-var VERSAO = 'toada-app-13';
+var VERSAO = 'toada-app-15';
 var BASE = [
   './', 'index.html', 'entrar.html', 'codigo.html', 'pronta.html', 'app.js', 'motor.js', 'manifest.webmanifest',
   'comeco/comeco.js', 'comeco/nascimento.html', 'comeco/menos-de-14.html', 'comeco/consentimento.html', 'comeco/ia-fora.html', 'comeco/nome.html',
@@ -22,6 +22,8 @@ var BASE = [
   'voce/corpo.html', 'voce/saude.html', 'voce/saude-lesao.html', 'voce/saude-historico.html',
   'metas.js', 'pq.html', 'comida/index.html', 'comida/metas.html', 'comida/metas-mudar.html',
   'comida/comida.js', 'comida/registrar.html', 'comida/refeicao.html', 'comida/agua.html', 'comida/codigo.html', 'comida/nutrientes.html', 'voce/comida.html',
+  'treino/treino.js', 'treino/index.html', 'treino/plano.html', 'treino/hoje.html', 'treino/serie.html', 'treino/fim.html',
+  'treino/historico.html', 'treino/sessao.html', 'treino/exercicio.html', 'treino/ciclo.html', 'treino/teste-campo.html', 'treino/teste-campo-resultado.html',
   'responsavel/responsavel.js', 'responsavel/entrar.html', 'responsavel/index.html', 'responsavel/confirmar.html', 'responsavel/adolescente.html',
   '../assets/config.js', '../assets/design/toada.js', '../assets/design/tokens.css', '../assets/design/componentes.css',
   '../assets/icones/phosphor.svg', '../assets/marca/favicon.svg', '../assets/marca/icone-192.png',
