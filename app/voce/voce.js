@@ -1,9 +1,10 @@
 /*
   Você › Privacidade e dados (V10) e Excluir conta (V11), as telas reais (PR 9; DEC-135, DEC-136), Responsável
-  (V12, de 14 a 17; PR 11, DEC-138; o "Trocar e-mail", DEC-208 e DEC-213), e Corpo (V2) e Saúde e segurança (V6), com a lesão e o histórico de peso
-  (PR 18; DEC-175, DEC-176).
+  (V12, de 14 a 17; PR 11, DEC-138; o "Trocar e-mail", DEC-208 e DEC-213), Corpo (V2) e Saúde e segurança (V6), com a lesão e o
+  histórico de peso (PR 18; DEC-175, DEC-176), e O que a Dani sabe (V7), com "Apagar a conversa" (DEC-217).
   Falam com os workflows 12 (consentimentos), 13 (meus dados), 14 (excluir), 15 (responsável), 11 (o perfil, a
-  cintura, as lesões, o histórico de peso e o "Já tive atendimento" em V6) e 10 (sair), sempre com a sessão.
+  cintura, as lesões, o histórico de peso, o "Já tive atendimento" em V6 e o "Apagar a conversa" em V7) e 10 (sair),
+  sempre com a sessão.
   O que é só de 18 anos em diante (a cintura e o histórico de peso) segue a faixa que o servidor devolve no perfil
   (restricoes.faixa_etaria); o app nunca calcula a faixa. Nada do perfil fica guardado no aparelho.
   Nada do que vem do servidor vai para o HTML como código: só textContent.
@@ -654,6 +655,30 @@
   }
 
   // ---------- Pedido recebido (V11, variante) ----------
+  // ---------- O que a Dani sabe (V7; DEC-217) ----------
+  // A memória ainda não existe no servidor (DEC-198): a tela mostra o vazio e, no fim e separado, "Apagar a conversa"
+  // (as mensagens, o resumo e as propostas, sem as metas), com a confirmação de nível 2: o primeiro toque só diz o que
+  // acontece; "Apagar a conversa", de novo, apaga pelo 11 (POST /perfil/apagar { o_que: conversa }).
+  if (tela === 'V7') {
+    var abrirConfirma = function (sim) { $('confirma-apagar').hidden = !sim; $('perigo').hidden = sim; if (sim) $('apagar-agora').focus(); else $('apagar').focus(); };
+    $('apagar').addEventListener('click', function () { $('apagada').hidden = true; avisar('apagar-erro', ''); abrirConfirma(true); });
+    $('nao-apagar').addEventListener('click', function () { abrirConfirma(false); });
+    $('apagar-agora').addEventListener('click', function () {
+      var b = this; if (b.hasAttribute('aria-busy')) return;
+      T.tela.ocupado(b, true, 'Apagando'); avisar('apagar-erro', '');
+      T.chamar('perfil/apagar', { o_que: 'conversa' }).then(function (r) {
+        T.tela.ocupado(b, false);
+        if (r.ok) {
+          // A conversa que não saiu nesta aba também sai (ela é da conversa apagada).
+          try { sessionStorage.removeItem('toada-conversa-pendente'); } catch (e) { /* só nesta aba */ }
+          abrirConfirma(false); $('apagada').hidden = false; return;
+        }
+        if (r.status === 401) return;   // a sessão acabou: o app já foi para a entrada
+        avisar('apagar-erro', r.motivo === 'sem_internet' ? ERROS.sem_internet : 'Não deu para apagar agora, e a conversa continua como estava. Tente de novo em alguns minutos.');
+      });
+    });
+  }
+
   if (pagina === 'excluir-pedido.html') {
     var ate = new URLSearchParams(location.search).get('ate');
     if (ate && !isNaN(new Date(ate))) $('ate').textContent = 'Mandamos um e-mail com o pedido. Até ' + diaPorExtenso(ate) + ', dá para desfazer por ele. Depois, tudo é apagado.';
