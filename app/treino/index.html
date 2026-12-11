@@ -1,0 +1,47 @@
+<!doctype html>
+<html data-tela="T" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Treino · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><div><span class="dia" id="hoje" data-data=""></span><span class="saudacao">Treino</span></div></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p><button class="botao botao--texto" type="button" id="tentar">Tentar de novo</button></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <div class="aviso aviso--atencao" id="pausado" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-lock"/></svg><div class="aviso__corpo"><p class="aviso__titulo">Treinos pausados</p><p>Desde a dor no peito, os treinos ficam pausados até você passar por um médico. Comida e água continuam normais.</p></div></div>
+    <div class="vazio" id="primeira" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell"/></svg><p class="vazio__titulo">A sua primeira semana</p><p>Nada feito ainda. O primeiro treino está na lista abaixo.</p></div>
+    <section class="bloco" aria-labelledby="t-semana"><h2 class="bloco__titulo" id="t-semana">Esta semana</h2><div class="metas" id="metas"></div><div class="lista" id="dias"></div></section>
+    <div class="lista"><a class="linha" href="plano.html"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-calendar"/></svg><span class="linha__texto"><span class="linha__titulo">Plano da semana</span><span class="linha__sub">Os dias e os horários</span></span><svg class="icone linha__fim" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a><div class="linha"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-arrows-clockwise"/></svg><span class="linha__texto"><span class="linha__titulo">O ciclo do treino</span><span class="linha__sub" id="ciclo-sub"></span></span></div><a class="linha" href="historico.html"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-clock"/></svg><span class="linha__texto"><span class="linha__titulo">Histórico</span><span class="linha__sub">Todos os treinos</span></span><svg class="icone linha__fim" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a></div>
+    <p class="texto-2" id="rascunho" hidden>O plano e os exercícios seguem os protocolos em rascunho, até a revisão de um profissional de educação física.</p>
+    </div>
+  </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <a class="botao botao--principal" id="principal" href="hoje.html">Começar o treino de hoje</a>
+  </div>
+  <div class="recado recado--fixo" id="recado" role="status" hidden><span data-texto></span><button class="botao botao--texto" type="button" id="desfazer" hidden>Desfazer</button></div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell-cheio"/></svg>Treino</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="treino.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>
