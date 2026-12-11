@@ -1,0 +1,80 @@
+<!doctype html>
+<html data-tela="T3" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Treino em andamento · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela tela--uso">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span id="voltar-nome">Treino</span></a><span class="cabecalho__titulo" id="titulo">Treino</span></header>
+    <div class="bloco" id="carregando" hidden aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p><button class="botao botao--texto" type="button" id="tentar">Tentar de novo</button></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="conteudo" id="conteudo">
+    <div class="aviso aviso--atencao" id="sem-internet" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p class="aviso__titulo">Sem internet</p><p>Pode seguir: as séries ficam guardadas aqui e sobem quando a conexão voltar.</p></div></div>
+    <div class="aviso aviso--atencao" id="aviso-dor" role="alert" tabindex="-1" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-first-aid-kit"/></svg><div class="aviso__corpo"><p class="aviso__titulo" id="dor-titulo"></p><p id="dor-texto"></p>
+      <a class="botao botao--contorno" id="dor-ligar" href="tel:192" hidden>Ligar para o 192</a>
+      <button class="botao botao--suave" type="button" id="dor-continuar" hidden>Continuar sem essa região</button>
+      <a class="botao botao--texto" id="dor-terminar" href="fim.html" hidden>Terminar o treino</a>
+      <a class="botao botao--texto" id="dor-sair" href="index.html" hidden>Voltar ao Treino</a></div></div>
+    <div id="treino">
+    <div class="bloco descanso" id="descanso" role="status" hidden><p class="campo__rotulo">Descanso</p><p class="cronometro" id="cronometro" role="timer">0:00</p><p class="texto-2" id="descanso-texto"></p></div>
+    <div class="passo"><span class="progresso" id="progresso" role="img"><span class="progresso__feito"></span></span><p class="passo__numero" id="passo"></p><p class="texto-2" id="depois"></p></div>
+    <div class="acoes"><button class="botao botao--texto" type="button" id="pular">Pular série</button><button class="botao botao--texto" type="button" id="trocar">Trocar exercício</button><button class="botao botao--texto" type="button" id="dor"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-first-aid-kit"/></svg>Senti dor</button><a class="botao botao--texto" href="fim.html">Terminar o treino</a></div>
+    <div class="bloco ajustes"><div class="ajuste" id="ajuste-carga" role="group" aria-label="Carga"><button class="botao botao--contorno ajuste__botao" type="button" id="carga-menos" aria-label="Menos carga"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-minus"/></svg></button><span class="ajuste__valor" aria-live="polite"><span class="ajuste__numero"><span class="num" id="carga"></span><span id="carga-un"></span></span><span class="ajuste__rotulo">Carga · na última: <span class="num" id="carga-ultima"></span></span></span><button class="botao botao--contorno ajuste__botao" type="button" id="carga-mais" aria-label="Mais carga"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-plus"/></svg></button></div><div class="ajuste" id="ajuste-reps" role="group" aria-label="Repetições"><button class="botao botao--contorno ajuste__botao" type="button" id="reps-menos" aria-label="Menos repetições"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-minus"/></svg></button><span class="ajuste__valor" aria-live="polite"><span class="ajuste__numero"><span class="num" id="reps"></span><span id="reps-un"></span></span><span class="ajuste__rotulo" id="reps-rotulo">Repetições · na última: <span class="num" id="reps-ultima"></span></span></span><button class="botao botao--contorno ajuste__botao" type="button" id="reps-mais" aria-label="Mais repetições"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-plus"/></svg></button></div></div>
+    <fieldset class="opcoes opcoes--grade"><legend class="campo__rotulo">Quanto ainda dava? (opcional)</legend>
+      <label class="opcao" id="rir-0"><input type="radio" name="rir" value="0"> 0</label><label class="opcao"><input type="radio" name="rir" value="1"> 1</label><label class="opcao"><input type="radio" name="rir" value="2"> 2</label><label class="opcao"><input type="radio" name="rir" value="3"> 3+</label></fieldset>
+    </div>
+    </div>
+  </div>
+  <div class="acao-fixa" id="acao">
+    <button class="botao botao--principal" type="button" id="feita">Feita</button>
+  </div>
+  <div class="recado recado--fixo" id="recado" role="status" hidden><span data-texto></span><button class="botao botao--texto" type="button" id="desfazer" hidden>Desfazer</button></div>
+  <div class="veu" id="folha-trocar" hidden><div class="folha" role="dialog" aria-modal="true" aria-labelledby="trocar-passo">
+    <p class="bloco__titulo" id="trocar-passo">Trocar por</p>
+    <p class="texto-2">Os do mesmo movimento que não carregam uma região com dor. Só hoje.</p>
+    <div class="lista" id="trocar-lista"></div>
+    <div class="aviso aviso--risco" id="trocar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <button class="botao botao--texto" type="button" data-fechar>Fechar</button>
+  </div></div>
+  <div class="veu" id="folha-dor" hidden><form class="folha" role="dialog" aria-modal="true" aria-labelledby="dor-folha-titulo" id="form-dor" novalidate>
+    <p class="bloco__titulo" id="dor-folha-titulo">Senti dor</p>
+    <fieldset class="opcoes opcoes--grade-2"><legend class="campo__rotulo">Onde?</legend>
+      <label class="opcao"><input type="radio" name="onde" value="ombro"> Ombro</label><label class="opcao"><input type="radio" name="onde" value="joelho"> Joelho</label>
+      <label class="opcao"><input type="radio" name="onde" value="costas"> Costas</label><label class="opcao"><input type="radio" name="onde" value="outro"> Outro lugar</label></fieldset>
+    <fieldset class="opcoes"><legend class="campo__rotulo">Como é a dor?</legend>
+      <label class="opcao"><input type="radio" name="como-dor" value="musculo"> Cansaço do músculo, que passa</label>
+      <label class="opcao"><input type="radio" name="como-dor" value="articulacao"> Na articulação, forte, ou incha ou formiga</label>
+      <label class="opcao"><input type="radio" name="como-dor" value="peito"> No peito, falta de ar ou tontura</label></fieldset>
+    <fieldset class="opcoes opcoes--grade-2" id="dor-parte" hidden><legend class="campo__rotulo">Em qual parte?</legend>
+      <label class="opcao"><input type="radio" name="parte" value="punho"> Punho</label><label class="opcao"><input type="radio" name="parte" value="cotovelo"> Cotovelo</label>
+      <label class="opcao"><input type="radio" name="parte" value="quadril"> Quadril</label><label class="opcao"><input type="radio" name="parte" value="tornozelo"> Tornozelo</label>
+      <label class="opcao"><input type="radio" name="parte" value="outro"> Outra parte</label></fieldset>
+    <div class="aviso aviso--risco" id="dor-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <button class="botao botao--suave" type="submit" id="dor-pronto"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Pronto</span></button>
+    <button class="botao botao--texto" type="button" data-fechar>Fechar</button>
+  </form></div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell-cheio"/></svg>Treino</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="treino.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

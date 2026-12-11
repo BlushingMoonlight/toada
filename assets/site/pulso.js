@@ -46,7 +46,7 @@ function lerCenas() {
     const fase = el.dataset.fase;
     const bpm = 60000 / emMs(`--pulso-${fase}`);
     const peso = FORMAS.map((f) => (f === el.dataset.forma ? 1 : 0));
-    return { el, fase, bpm, peso, grupo: el.hasAttribute('data-grupo') ? 1 : 0, topo: 0, altura: 1 };
+    return { el, fase, bpm, peso, grupo: el.hasAttribute('data-grupo') ? 1 : 0, fontes: el.hasAttribute('data-fontes-cena') ? 1 : 0, topo: 0, altura: 1 };
   });
 }
 let partes = lerCenas();
@@ -67,6 +67,7 @@ function alvoDaRolagem() {
     bpm: a.bpm + (b.bpm - a.bpm) * t,
     peso: a.peso.map((v, k) => v + (b.peso[k] - v) * t),
     grupo: a.grupo + (b.grupo - a.grupo) * t,
+    fontes: a.fontes + (b.fontes - a.fontes) * t,
   };
 }
 
@@ -124,11 +125,14 @@ function podeTer3D() {
 // ---------- Os shaders: a forma de cada partícula sai da semente, do tempo e dos pesos das formas ----------
 const VERTICE = /* glsl */ `
 attribute vec4 aSemente;
+attribute float aOrdem;
 uniform float uTempo;
 uniform float uFase;
 uniform float uBatida;
 uniform float uEsforco;
 uniform float uGrupo;
+uniform float uFontes;
+uniform float uFontesN;
 uniform float uTamanho;
 uniform vec4 uPeso;
 uniform vec3 uPonteiro;
@@ -187,10 +191,13 @@ void main() {
   // O grupo pequeno: poucas partículas acesas
   float escolhida = step(s.w, 0.07);
   float grupo = mix(1.0, 0.12 + escolhida * 2.2, uGrupo);
+  // A pesquisa: uma partícula acesa por fonte (a ordem é sorteada, então as acesas se espalham pela forma)
+  float fonte = step(aOrdem, uFontesN - 0.5);
+  grupo *= mix(1.0, 0.08 + fonte * 2.4, uFontes);
 
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
-  float tamanho = (1.6 + s.z * 2.4) * (1.0 + uBatida * 0.5) * mix(1.0, 0.7 + escolhida * 1.6, uGrupo);
+  float tamanho = (1.6 + s.z * 2.4) * (1.0 + uBatida * 0.5) * mix(1.0, 0.7 + escolhida * 1.6, uGrupo) * mix(1.0, 0.6 + fonte * 1.4, uFontes);
   gl_PointSize = min(64.0, tamanho * uTamanho * (6.0 / max(-mv.z, 0.3)));
   vBrilho = (0.3 + 0.7 * s.z) * (0.75 + uBatida * 0.6) * grupo + anelToque * 1.5;
   vTom = s.w;
@@ -288,13 +295,20 @@ async function ligar3D() {
     sementes[i * 4 + 2] = Math.random();
     sementes[i * 4 + 3] = Math.random();
   }
+  // A ordem sorteada de cada partícula: as N primeiras acendem na cena da pesquisa (N = o número de fontes do texto)
+  const ordem = new Float32Array(TOTAL);
+  for (let i = 0; i < TOTAL; i++) ordem[i] = i;
+  for (let i = TOTAL - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = ordem[i]; ordem[i] = ordem[j]; ordem[j] = t; }
+  const numeroFontes = Number(((document.querySelector('[data-fontes="total"]') || {}).textContent || '').replace(/\D/g, '')) || 0;
   const geometria = new THREE.BufferGeometry();
   geometria.setAttribute('aSemente', new THREE.BufferAttribute(sementes, 4));
+  geometria.setAttribute('aOrdem', new THREE.BufferAttribute(ordem, 1));
   geometria.setAttribute('position', new THREE.BufferAttribute(new Float32Array(TOTAL * 3), 3));
   geometria.boundingSphere = null;
 
   const u = {
     uTempo: { value: 0 }, uFase: { value: 0 }, uBatida: { value: 0 }, uEsforco: { value: 0 }, uGrupo: { value: 0 },
+    uFontes: { value: 0 }, uFontesN: { value: Math.min(numeroFontes, TOTAL) },
     uTamanho: { value: DPR_NIVEIS[0] }, uPeso: { value: { x: 1, y: 0, z: 0, w: 0 } },
     uPonteiro: { value: new THREE.Vector3(99, 99, 0) }, uPonteiroForca: { value: 0 },
     uToque: { value: { x: 0, y: 0, z: 0, w: -99 } },
@@ -354,7 +368,7 @@ async function ligar3D() {
   if (observador) observador.observe(document.body);
 
   // ---------- O estado que anda a cada quadro ----------
-  const atual = { bpm: BPM_MIN, peso: [1, 0, 0, 0], grupo: 0, esforco: 0 };
+  const atual = { bpm: BPM_MIN, peso: [1, 0, 0, 0], grupo: 0, fontes: 0, esforco: 0 };
   let fase = 0;
   let tempo = 0;
   let ultimo = performance.now();
@@ -476,6 +490,7 @@ async function ligar3D() {
     atual.bpm = aproximar(atual.bpm, bpmAlvo, dt, proprio ? 6 : 1.6);
     for (let k = 0; k < 4; k++) atual.peso[k] = aproximar(atual.peso[k], alvo.peso[k], dt, 2.4);
     atual.grupo = aproximar(atual.grupo, alvo.grupo, dt, 2);
+    atual.fontes = aproximar(atual.fontes, alvo.fontes, dt, 2);
     atual.esforco = limitar((atual.bpm - BPM_MIN) / (BPM_MAX - BPM_MIN), 0, 1);
 
     // A batida: dois toques (o "tum-tum"), o segundo mais fraco
@@ -496,6 +511,7 @@ async function ligar3D() {
     u.uEsforco.value = atual.esforco;
     u.uOpacidade.value = opacidadeBase * (1 + atual.esforco * 0.6 + atual.peso[2] * 0.5);
     u.uGrupo.value = atual.grupo;
+    u.uFontes.value = numeroFontes ? atual.fontes : 0;
     Object.assign(u.uPeso.value, { x: atual.peso[0], y: atual.peso[1], z: atual.peso[2], w: atual.peso[3] });
     ponteiro.forca = aproximar(ponteiro.forca, ponteiro.alvo, dt, 4);
     u.uPonteiro.value.set(ponteiro.x, ponteiro.y, 0);
