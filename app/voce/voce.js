@@ -1,9 +1,10 @@
 /*
   Você › Privacidade e dados (V10) e Excluir conta (V11), as telas reais (PR 9; DEC-135, DEC-136), Responsável
-  (V12, de 14 a 17; PR 11, DEC-138), e Corpo (V2) e Saúde e segurança (V6), com a lesão e o histórico de peso
-  (PR 18; DEC-175, DEC-176).
+  (V12, de 14 a 17; PR 11, DEC-138; o "Trocar e-mail", DEC-208 e DEC-213), Corpo (V2) e Saúde e segurança (V6), com a lesão e o
+  histórico de peso (PR 18; DEC-175, DEC-176), e O que a Dani sabe (V7), com "Apagar a conversa" (DEC-217).
   Falam com os workflows 12 (consentimentos), 13 (meus dados), 14 (excluir), 15 (responsável), 11 (o perfil, a
-  cintura, as lesões, o histórico de peso e o "Já tive atendimento" em V6) e 10 (sair), sempre com a sessão.
+  cintura, as lesões, o histórico de peso, o "Já tive atendimento" em V6 e o "Apagar a conversa" em V7) e 10 (sair),
+  sempre com a sessão.
   O que é só de 18 anos em diante (a cintura e o histórico de peso) segue a faixa que o servidor devolve no perfil
   (restricoes.faixa_etaria); o app nunca calcula a faixa. Nada do perfil fica guardado no aparelho.
   Nada do que vem do servidor vai para o HTML como código: só textContent.
@@ -24,7 +25,7 @@
     fotos: { titulo: 'Fotos das refeições à IA', sub: 'A foto é apagada depois da estimativa',
       sem: 'Sem esta permissão, as fotos das refeições deixam de ir à IA. Você continua registrando pela busca, pelo código de barras e escrevendo.' },
     avisos: { titulo: 'Avisos', sub: 'No aparelho',
-      sem: 'Sem esta permissão, o Toada deixa de mandar avisos ao aparelho. O que estava no Hoje continua lá.' },
+      sem: 'Sem esta permissão, o Toada deixa de mandar avisos e esquece os aparelhos inscritos. O que estava no Hoje continua lá.' },
     exames: { titulo: 'Exames', sub: 'Só as linhas dos resultados vão à IA',
       sem: 'Sem esta permissão, os exames novos deixam de ir à IA. Você continua anotando os valores à mão.' },
     bioimpedancia_ia: { titulo: 'Relatório de bioimpedância à IA', sub: 'A foto do relatório é apagada depois de lida',
@@ -173,6 +174,10 @@
   // ---------- Autorizar a IA fora do Brasil (V10, variante; DEC-167, DEC-179) ----------
   if (tela === 'V10' && pagina === 'dar-ia.html') {
     var caixaIa = $('concordo'), darIa = $('dar');
+    // Vindo da conversa com a Dani (a porta fechada por falta da autorização ou por texto antigo): volta para ela.
+    var daConversa = new URLSearchParams(location.search).get('de') === 'conversa';
+    var depoisIa = daConversa ? '../hoje/conversa.html' : 'privacidade.html';
+    if (daConversa) { var v = document.querySelector('.voltar'); v.setAttribute('href', depoisIa); v.lastChild.textContent = 'Dani'; }
     $('so-adolescente').hidden = !adolescente();
     caixaIa.addEventListener('change', function () { if (!darIa.hasAttribute('aria-busy')) darIa.disabled = !caixaIa.checked; });
     $('form-dar').addEventListener('submit', function (e) {
@@ -180,7 +185,7 @@
       if (!caixaIa.checked || darIa.hasAttribute('aria-busy')) return;
       T.tela.ocupado(darIa, true, 'Salvando'); avisar('dar-erro', '');
       T.chamar('consentimentos/mudar', { tipo: 'ia_fora_do_brasil', dado: true, versao: adolescente() ? T.VERSAO_IA_14 : T.VERSAO_IA }).then(function (r) {
-        if (r.ok) { location.replace('privacidade.html'); return; }
+        if (r.ok) { location.replace(depoisIa); return; }
         T.tela.ocupado(darIa, false); darIa.disabled = !caixaIa.checked; avisar('dar-erro', erroDe(r));
       });
     });
@@ -211,17 +216,23 @@
 
   var minutos = function (n) { n = Number(n) || 0; var h = Math.floor(n / 60), m = n % 60; return h ? h + ' h' + (m ? ' ' + m + ' min' : '') : m + ' min'; };
   // ---------- Responsável (V12, de 14 a 17) ----------
-  if (tela === 'V12') {
+  var ERROS_CONVITE = {
+    sem_internet: ERROS.sem_internet,
+    muitos_convites: 'Já saíram 5 convites hoje. Tente de novo amanhã.',
+    muitos_pedidos_rede: 'Muitos convites saíram desta rede agora. Espere alguns minutos e tente de novo.',
+    so_14_a_17: 'Com 18 anos, a conta não precisa mais de responsável.',
+    email_falhou: 'Não deu para mandar o convite agora. Tente de novo em alguns minutos.',
+    email_invalido: 'O e-mail do responsável não recebeu o convite. Mande para outro e-mail.',
+    // Provisórios (Q-297): o "Trocar e-mail" (DEC-213).
+    formato: 'Confira o e-mail: falta o @ ou o ponto.',
+    pedido_invalido: 'Confira o e-mail: falta o @ ou o ponto.',
+    email_do_proprio: 'Esse é o seu e-mail. Escreva o do seu responsável.',
+    ja_e_o_responsavel: 'Esse já é o e-mail do seu responsável. Escreva o da outra pessoa.',
+    exclusao_em_andamento: 'Com a exclusão da conta em andamento, o responsável não muda.',
+    erro: 'Não deu para mandar o convite agora. Tente de novo.',
+  };
+  if (tela === 'V12' && pagina === 'responsavel.html') {
     var acao = $('acao'), estadoAtual = '';
-    var ERROS_CONVITE = {
-      sem_internet: ERROS.sem_internet,
-      muitos_convites: 'Já saíram 5 convites hoje. Tente de novo amanhã.',
-      muitos_pedidos_rede: 'Muitos convites saíram desta rede agora. Espere alguns minutos e tente de novo.',
-      so_14_a_17: 'Com 18 anos, a conta não precisa mais de responsável.',
-      email_falhou: 'Não deu para mandar o convite agora. Tente de novo em alguns minutos.',
-      email_invalido: 'O e-mail do responsável não recebeu o convite. Mande para outro e-mail.',
-      erro: 'Não deu para mandar o convite agora. Tente de novo.',
-    };
     var mostrar = function (r) {
       estadoAtual = r.estado;
       $('vinculo').hidden = r.estado === 'nenhum';
@@ -245,7 +256,14 @@
         T.tempo.guardarLimite(aj.limite_minutos_dia || null);
       }
       $('resp-email').textContent = r.email || '';
-      acao.hidden = r.estado === 'confirmado';
+      // A troca que espera (DEC-208, DEC-213): o responsável de agora continua até a pessoa do e-mail novo confirmar.
+      var troca = r.estado === 'confirmado' && r.troca ? r.troca : null;
+      $('linha-troca').hidden = !troca; $('troca-nota').hidden = !troca;
+      if (troca) $('troca').textContent = troca.email + ' · convite enviado em ' + diaMes(troca.convidado_em);
+      // "Trocar e-mail" a qualquer hora, antes ou depois do vínculo confirmado (3 toques: "Trocar e-mail", o e-mail e "Mandar convite").
+      $('trocar').hidden = r.estado === 'nenhum';
+      $('trocar').href = 'trocar-responsavel.html' + (r.estado === 'confirmado' ? '#confirmado' : '');
+      acao.hidden = r.estado === 'confirmado' && !troca;
       acao.querySelector('[data-rotulo]').textContent = r.estado === 'nenhum' ? 'Mandar convite' : 'Reenviar convite';
       delete acao.dataset.texto;
     };
@@ -276,6 +294,33 @@
       });
     });
     carregarV12();
+  }
+
+  // ---------- Trocar e-mail (V12, DEC-208, DEC-213): o convite com o código vai ao e-mail novo ----------
+  if (tela === 'V12' && pagina === 'trocar-responsavel.html') {
+    var campoNovo = $('email-novo'), mandar = $('mandar'), sessaoV12 = T.sessao() || {};
+    var confirmado = location.hash === '#confirmado';
+    $('ajuda-confirmado').hidden = !confirmado; $('ajuda-convidado').hidden = confirmado;
+    var conferirNovo = function () { if (!mandar.hasAttribute('aria-busy')) mandar.disabled = campoNovo.value.trim() === ''; };
+    campoNovo.addEventListener('input', function () { T.tela.limparErro(campoNovo); conferirNovo(); });
+    conferirNovo();
+    $('form-trocar').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (mandar.hasAttribute('aria-busy')) return;
+      var email = campoNovo.value.trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { T.tela.mostrarErro(campoNovo, ERROS_CONVITE.formato); campoNovo.focus(); return; }
+      if (sessaoV12.email && email === sessaoV12.email) { T.tela.mostrarErro(campoNovo, ERROS_CONVITE.email_do_proprio); campoNovo.focus(); return; }
+      T.tela.ocupado(mandar, true, 'Mandando o convite');
+      T.chamar('responsavel/convite', { email: email }).then(function (r) {
+        if (r.ok) { location.replace('responsavel.html'); return; }
+        if (r.motivo === 'so_14_a_17') { T.fezDezoito(); location.replace('index.html'); return; }
+        T.tela.ocupado(mandar, false); conferirNovo();
+        var texto = r.motivo === 'muitos_pedidos_rede' && (Number(r.espera_minutos) || 0) > 60
+          ? 'Muitos convites saíram desta rede hoje. Tente de novo mais tarde ou de outra rede, como os dados do celular.'
+          : (Object.prototype.hasOwnProperty.call(ERROS_CONVITE, r.motivo) ? ERROS_CONVITE[r.motivo] : ERROS_CONVITE.erro);
+        T.tela.mostrarErro(campoNovo, texto); campoNovo.focus();
+      });
+    });
   }
 
   // ---------- Corpo (V2) e Saúde e segurança (V6): o perfil do workflow 11 ----------
@@ -610,6 +655,30 @@
   }
 
   // ---------- Pedido recebido (V11, variante) ----------
+  // ---------- O que a Dani sabe (V7; DEC-217) ----------
+  // A memória ainda não existe no servidor (DEC-198): a tela mostra o vazio e, no fim e separado, "Apagar a conversa"
+  // (as mensagens, o resumo e as propostas, sem as metas), com a confirmação de nível 2: o primeiro toque só diz o que
+  // acontece; "Apagar a conversa", de novo, apaga pelo 11 (POST /perfil/apagar { o_que: conversa }).
+  if (tela === 'V7') {
+    var abrirConfirma = function (sim) { $('confirma-apagar').hidden = !sim; $('perigo').hidden = sim; if (sim) $('apagar-agora').focus(); else $('apagar').focus(); };
+    $('apagar').addEventListener('click', function () { $('apagada').hidden = true; avisar('apagar-erro', ''); abrirConfirma(true); });
+    $('nao-apagar').addEventListener('click', function () { abrirConfirma(false); });
+    $('apagar-agora').addEventListener('click', function () {
+      var b = this; if (b.hasAttribute('aria-busy')) return;
+      T.tela.ocupado(b, true, 'Apagando'); avisar('apagar-erro', '');
+      T.chamar('perfil/apagar', { o_que: 'conversa' }).then(function (r) {
+        T.tela.ocupado(b, false);
+        if (r.ok) {
+          // A conversa que não saiu nesta aba também sai (ela é da conversa apagada).
+          try { sessionStorage.removeItem('toada-conversa-pendente'); } catch (e) { /* só nesta aba */ }
+          abrirConfirma(false); $('apagada').hidden = false; return;
+        }
+        if (r.status === 401) return;   // a sessão acabou: o app já foi para a entrada
+        avisar('apagar-erro', r.motivo === 'sem_internet' ? ERROS.sem_internet : 'Não deu para apagar agora, e a conversa continua como estava. Tente de novo em alguns minutos.');
+      });
+    });
+  }
+
   if (pagina === 'excluir-pedido.html') {
     var ate = new URLSearchParams(location.search).get('ate');
     if (ate && !isNaN(new Date(ate))) $('ate').textContent = 'Mandamos um e-mail com o pedido. Até ' + diaPorExtenso(ate) + ', dá para desfazer por ele. Depois, tudo é apagado.';
