@@ -222,7 +222,7 @@
     so_14_a_17: 'Com 18 anos, a conta não precisa mais de responsável.',
     email_falhou: 'Não deu para mandar o convite agora. Tente de novo em alguns minutos.',
     email_invalido: 'O e-mail do responsável não recebeu o convite. Mande para outro e-mail.',
-    // Provisórios (Q-280): o "Trocar e-mail" (DEC-213).
+    // Provisórios (Q-297): o "Trocar e-mail" (DEC-213).
     formato: 'Confira o e-mail: falta o @ ou o ponto.',
     pedido_invalido: 'Confira o e-mail: falta o @ ou o ponto.',
     email_do_proprio: 'Esse é o seu e-mail. Escreva o do seu responsável.',
