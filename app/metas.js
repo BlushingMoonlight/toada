@@ -262,7 +262,7 @@
     var pedido = new URLSearchParams(location.search);
     var numero = pedido.get('numero');
     // De onde veio: só as telas conhecidas (nada de endereço vindo do link).
-    var ORIGENS = { metas: ['comida/metas.html', 'Metas'], comida: ['comida/index.html', 'Comida'], agua: ['comida/agua.html', 'Água e sal'] };
+    var ORIGENS = { metas: ['comida/metas.html', 'Metas'], comida: ['comida/index.html', 'Comida'], agua: ['comida/agua.html', 'Água e sal'], hoje: ['hoje/index.html', 'Hoje'] };
     var de = ORIGENS[pedido.get('de')] || ORIGENS.metas;
     $('voltar').setAttribute('href', de[0]); $('voltar-nome').textContent = de[1]; $('entendi').setAttribute('href', de[0]);
 

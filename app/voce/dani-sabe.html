@@ -1,0 +1,41 @@
+<!doctype html>
+<html data-tela="V7" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>O que a Dani sabe · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<!-- O que a Dani sabe (V7; DEC-217 no toada-sistema). A memória (a lista de lembranças) ainda não existe no servidor
+     (DEC-198): a tela mostra o vazio e, no fim e separado, "Apagar a conversa" (as mensagens, o resumo e as propostas,
+     sem as metas), com a confirmação de nível 2, pelo workflow 11 (POST /perfil/apagar { o_que: conversa }). -->
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg>Você</a><span class="cabecalho__titulo">O que a Dani sabe</span><a class="botao-dani" href="../hoje/conversa.html?de=V" aria-label="Falar com a Dani"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chat-circle"/></svg></a></header>
+    <div class="vazio"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chat-circle"/></svg><p class="vazio__titulo">Nada guardado</p><p>A Dani ainda não guarda lembranças sobre você. Quando guardar, elas aparecem aqui, com a data, e você apaga quando quiser.</p></div>
+    <div class="aviso aviso--bom" id="apagada" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-check-circle"/></svg><div class="aviso__corpo"><p class="aviso__titulo">Conversa apagada</p><p>As mensagens, o resumo e as propostas da Dani saíram do Toada. As suas metas ficaram como estavam.</p></div></div>
+    <div class="aviso aviso--risco" id="apagar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <div class="aviso aviso--risco" id="confirma-apagar" role="alert" hidden><div class="aviso__corpo"><p class="aviso__titulo">Apagar a conversa?</p><p>As mensagens com a Dani, o resumo que ela guarda da conversa e as propostas dela saem do Toada. As suas metas ficam como estão. Isto não dá para desfazer.</p><div class="acoes"><button class="botao botao--texto" type="button" id="nao-apagar">Voltar</button><button class="botao botao--texto" type="button" id="apagar-agora"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Apagar a conversa</span></button></div></div></div>
+    <div class="perigo" id="perigo"><button class="botao botao--perigo" type="button" id="apagar"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-trash"/></svg>Apagar a conversa</button></div>
+  </div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../hoje/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-house"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-house-cheio"/></svg>Hoje</a>
+    <a href="../comida/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="voce.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>
