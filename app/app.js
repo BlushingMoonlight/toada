@@ -299,9 +299,8 @@
     });
   };
 
-  // O Início. Enquanto o Hoje não existe (PR 20), é a tela "Sua conta foi criada" (DEC-164 do toada-sistema):
-  // nenhum caminho do app leva a uma página que não está publicada.
-  T.INICIO = RAIZ + 'pronta.html';
+  // O Início é o Hoje (DEC-211 do toada-sistema, que troca a tela "Sua conta foi criada" da DEC-164).
+  T.INICIO = RAIZ + 'hoje/index.html';
   // Para onde vai quem acabou de entrar. Conta nova de 14 a 17: o convite ao responsável (passo 17). O resto: o Início.
   T.depoisDeEntrar = function (r) {
     if (r.nova && r.faixa_etaria === '14-17') return 'responsavel.html';
@@ -349,6 +348,8 @@
   // para entrar" (o pedido no site), com "Já fui aceito" e "Já tenho conta". A marca vale só nesta aba (sessionStorage):
   // voltar ao passo 1 depois de começar continua mostrando "Começar". Quem decide é o servidor, no passo 15.
   function telaAbertura() {
+    // Quem já entrou neste aparelho abre o app direto no Hoje (o ícone da Tela de Início abre a abertura).
+    if (T.sessao() && location.hash !== '#aceito') { location.replace(T.INICIO); return; }
     var ACEITO = 'toada-aceito';
     if (location.hash === '#aceito') { gravar(ACEITO, true, sessionStorage); history.replaceState(null, '', location.pathname + location.search); }
     var aceito = ler(ACEITO, sessionStorage) === true;
@@ -562,13 +563,6 @@
   if (tela === 'passo-1') telaAbertura();
   if (tela === 'passo-15') telaEmail();
   if (tela === 'passo-16') telaCodigo();
-  if (tela === 'pronta') {
-    var sp = T.sessao();
-    if (!sp) { T.sessaoAcabou(); return; }
-    // De 14 a 17, enquanto o responsável não confirma, a tela diz o que falta (e some quando ele confirma).
-    var espera = function () { var s1 = T.sessao(); document.getElementById('bloco-espera').hidden = !s1 || s1.estado !== 'aguardando_responsavel'; };
-    espera(); T.conferirResponsavel().then(espera);
-  }
   if (!NA_AREA) {
     T.fila.subir();
     // O passo 17 manda o convite agora, e V12 já pergunta o estado: as duas não perguntam de novo.
