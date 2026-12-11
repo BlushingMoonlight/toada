@@ -1,0 +1,53 @@
+<!doctype html>
+<html data-tela="T6" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Registrar atividade · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="../voce/index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span id="voltar-nome">Você</span></a><span class="cabecalho__titulo" id="titulo">Registrar atividade</span></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <form class="conteudo" id="conteudo" novalidate hidden>
+    <fieldset class="opcoes opcoes--grade-2"><legend class="campo__rotulo">Tipo</legend><label class="opcao"><input type="radio" name="modalidade" value="corrida" checked> Corrida</label><label class="opcao"><input type="radio" name="modalidade" value="caminhada"> Caminhada</label><label class="opcao"><input type="radio" name="modalidade" value="bike"> Bike</label><label class="opcao"><input type="radio" name="modalidade" value="outra"> Outra</label></fieldset>
+    <div class="campo"><label class="campo__rotulo" for="dist">Distância (km)</label><input class="campo__entrada" id="dist" type="text" inputmode="decimal" maxlength="6" autocomplete="off" data-ajuda="dist-ajuda" aria-describedby="dist-ajuda"><span class="campo__ajuda" id="dist-ajuda">Na bike ergométrica ou numa aula, deixe em branco.</span>
+      <span class="campo__erro" id="dist-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div>
+    <div class="campo"><label class="campo__rotulo" for="tempo">Tempo (min)</label><input class="campo__entrada" id="tempo" type="text" inputmode="decimal" maxlength="5" autocomplete="off">
+      <span class="campo__erro" id="tempo-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div>
+    <fieldset class="opcoes opcoes--grade opcoes--escala" id="esforco"><legend class="campo__rotulo">Esforço (de 1 a 10)</legend></fieldset>
+    <details class="mais"><summary>Mais (opcional): subida, frequência cardíaca</summary>
+      <div class="campo"><label class="campo__rotulo" for="subida">Subida (m)</label><input class="campo__entrada" id="subida" type="text" inputmode="numeric" maxlength="5" autocomplete="off">
+        <span class="campo__erro" id="subida-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div>
+      <div class="campo"><label class="campo__rotulo" for="fc">Frequência cardíaca média (bpm)</label><input class="campo__entrada" id="fc" type="text" inputmode="numeric" maxlength="3" autocomplete="off">
+        <span class="campo__erro" id="fc-erro" role="alert"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><span data-texto></span></span></div></details>
+    <div class="aviso aviso--risco" id="salvar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    </form>
+  </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <button class="botao botao--principal" type="submit" form="conteudo" id="salvar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Salvar</span></button>
+  </div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="corrida.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell-cheio"/></svg>Treino</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="atividade.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>
