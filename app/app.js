@@ -93,7 +93,8 @@
     gravar(SESSAO, { token: r.token, email: email, faixa_etaria: r.faixa_etaria || null, estado: r.estado || null, desde: new Date().toISOString() });
   };
   // A sessão sai do aparelho (Sair, ou o porteiro recusou): o tempo de uso dela sai junto.
-  T.esquecerSessao = function () { gravar(SESSAO, null); gravar('toada-tempo', null); desinscreverAqui(); };
+  // O treino em andamento (treino/treino.js) sai junto: séries e cargas são dado de saúde (o T2 recupera pelo servidor).
+  T.esquecerSessao = function () { gravar(SESSAO, null); gravar('toada-tempo', null); gravar('toada-treino', null); desinscreverAqui(); };
   // De 14 a 17: o responsável confirmou (V12 ficou sabendo pelo workflow 15). A conta abre neste aparelho também.
   // Fez 18 anos com a sessão aberta (o servidor recusou o convite com so_14_a_17): a sessão passa a ser de 18+ e abre.
   T.fezDezoito = function () { var s = T.sessao(); if (s) { s.faixa_etaria = '18+'; s.estado = 'ativa'; gravar(SESSAO, s); } };
