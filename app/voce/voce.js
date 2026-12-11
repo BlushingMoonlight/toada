@@ -24,7 +24,7 @@
     fotos: { titulo: 'Fotos das refeições à IA', sub: 'A foto é apagada depois da estimativa',
       sem: 'Sem esta permissão, as fotos das refeições deixam de ir à IA. Você continua registrando pela busca, pelo código de barras e escrevendo.' },
     avisos: { titulo: 'Avisos', sub: 'No aparelho',
-      sem: 'Sem esta permissão, o Toada deixa de mandar avisos ao aparelho. O que estava no Hoje continua lá.' },
+      sem: 'Sem esta permissão, o Toada deixa de mandar avisos e esquece os aparelhos inscritos. O que estava no Hoje continua lá.' },
     exames: { titulo: 'Exames', sub: 'Só as linhas dos resultados vão à IA',
       sem: 'Sem esta permissão, os exames novos deixam de ir à IA. Você continua anotando os valores à mão.' },
     bioimpedancia_ia: { titulo: 'Relatório de bioimpedância à IA', sub: 'A foto do relatório é apagada depois de lida',
