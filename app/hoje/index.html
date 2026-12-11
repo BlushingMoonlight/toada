@@ -1,0 +1,64 @@
+<!doctype html>
+<html data-tela="H" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Hoje · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<!-- O Hoje (H), o Início (PR 20; DEC-211 e DEC-216 no toada-sistema): o que o workflow 23 devolve, com o nome e o que a
+     pessoa comeu e bebeu hoje. Uma coisa por vez no que espera a pessoa. -->
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><div><span class="dia" id="hoje"></span><span class="saudacao" id="saudacao">Hoje</span></div>
+      <a class="botao-dani" id="ir-dani" href="conversa.html?de=H" aria-label="Falar com a Dani"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-chat-circle"/></svg></a></header>
+    <div id="carregando"><div class="bloco" aria-busy="true" aria-label="Carregando o seu dia"><span class="esqueleto"></span><span class="esqueleto"></span></div>
+      <div class="bloco" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg>
+      <p class="falhou__titulo">Não deu para carregar agora</p><p data-texto></p></div>
+    <div id="espera"></div>
+    <div class="dani dani--titulo" id="dani" hidden><span class="dani__marca"><svg class="icone icone--pequeno" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-sparkle"/></svg></span><div class="dani__corpo"><span class="dani__nome">Dani</span><p class="dani__fala" id="dani-fala"></p></div></div>
+    <div class="atalhos" id="atalhos" hidden>
+      <a class="botao botao--contorno" id="atalho-registrar" href="../comida/registrar.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-camera"/></svg>Registrar refeição</a><button class="botao botao--contorno" type="button" id="mais-agua"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-drop"/></svg><span data-rotulo>+ água</span></button>
+    </div>
+    <div class="aviso aviso--risco" id="acao-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <div class="aviso aviso--atencao" id="fila" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-tray"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <section class="bloco" aria-labelledby="t-comida" id="bloco-comida" hidden>
+      <h2 class="bloco__titulo" id="t-comida">Comida e água de hoje</h2>
+      <div class="vazio" id="sem-refeicao" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><p class="vazio__titulo">Nenhuma refeição hoje ainda</p><p id="sem-refeicao-texto">Uma busca já resolve.</p></div>
+      <div class="metas" id="metas"></div>
+      <p class="texto-2" id="gestacao" hidden>Sem meta de calorias na gestação. Quem acompanha os números com você é o nutricionista.</p>
+    </section>
+    <section class="bloco" aria-labelledby="t-registrou" id="bloco-pausada" hidden>
+      <h2 class="bloco__titulo" id="t-registrou">O que você registrou</h2>
+      <div class="lista"><a class="linha" href="../comida/index.html"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><span class="linha__texto"><span class="linha__titulo">Comida</span><span class="linha__sub">Tudo guardado, para ver</span></span><svg class="icone linha__fim" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a><a class="linha" href="../voce/privacidade.html"><svg class="icone linha__icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-tray"/></svg><span class="linha__texto"><span class="linha__titulo">Baixar meus dados</span><span class="linha__sub">Em Você › Privacidade e dados</span></span><svg class="icone linha__fim" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-right"/></svg></a></div>
+    </section>
+  </div>
+  <div class="acao-fixa" id="acao">
+    <button class="botao botao--principal" type="button" id="esperando" aria-busy="true" disabled><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg>Registrar refeição</button>
+    <a class="botao botao--principal" id="registrar" href="../comida/registrar.html" hidden>Registrar refeição</a>
+    <a class="botao botao--principal" id="ligar" href="tel:192" hidden>Ligar para o 192</a>
+    <button class="botao botao--principal" type="button" id="tentar" hidden>Tentar de novo</button>
+  </div>
+  <div class="recado recado--fixo" id="recado" role="status" hidden><span data-texto></span><button class="botao botao--texto" type="button" id="desfazer">Desfazer</button></div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-house"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-house-cheio"/></svg>Hoje</a>
+    <a href="../comida/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="hoje.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

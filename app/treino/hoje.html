@@ -1,0 +1,62 @@
+<!doctype html>
+<html data-tela="T2" data-hoje="" lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<title>Treino de hoje · Toada</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../../assets/marca/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/marca/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Toada">
+<link rel="stylesheet" href="../../assets/design/tokens.css">
+<link rel="stylesheet" href="../../assets/design/componentes.css">
+</head>
+<body>
+<main class="tela">
+  <div class="tela__conteudo">
+    <header class="cabecalho"><a class="voltar" id="voltar" href="index.html"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-caret-left"/></svg><span id="voltar-nome">Treino</span></a><span class="cabecalho__titulo" id="titulo">Treino de hoje</span></header>
+    <div class="bloco" id="carregando" aria-busy="true" aria-label="Carregando"><span class="esqueleto"></span><span class="esqueleto"></span><span class="esqueleto"></span></div>
+    <div class="bloco falhou" id="falhou" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><p class="falhou__titulo">Não deu para carregar agora</p><p data-texto>Tente de novo em alguns minutos.</p><button class="botao botao--texto" type="button" id="tentar">Tentar de novo</button></div>
+    <div class="vazio" id="vazio" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-info"/></svg><p class="vazio__titulo" id="vazio-titulo"></p><p id="vazio-texto"></p><a class="botao botao--texto" id="vazio-privacidade" href="../voce/privacidade.html" hidden>Abrir Privacidade e dados</a></div>
+    <div class="conteudo" id="conteudo" hidden>
+    <p class="texto-2" id="resumo"></p>
+    <div class="aviso aviso--atencao" id="lesao" role="status" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-first-aid-kit"/></svg><div class="aviso__corpo"><p class="aviso__titulo" id="lesao-titulo"></p><p id="lesao-texto"></p></div></div>
+    <div class="bloco proposta" id="proposta" role="status" hidden><span class="rotulo"><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-sparkle"/></svg>A Dani sugere</span><p class="proposta__texto">Uma versão mais leve hoje?</p><p>Uma série a menos por exercício e a mesma carga.</p><p class="proposta__porque">Você disse como está. Pelo protocolo de progressão e deload, rascunho.</p><div class="acoes"><button class="botao botao--texto" type="button" id="leve-agora-nao">Agora não</button><button class="botao botao--suave" type="button" id="leve-aplicar">Aplicar</button></div></div>
+    <p class="texto-2" id="leve-aviso" hidden>Versão mais leve: uma série a menos e a mesma carga.</p>
+    <fieldset class="opcoes opcoes--linha"><legend class="campo__rotulo">Como você está? (opcional)</legend><label class="opcao"><input type="radio" name="como" id="como-bem"> Bem</label><label class="opcao"><input type="radio" name="como" id="como-cansada"> Com cansaço</label><label class="opcao"><input type="radio" name="como" id="como-dor"> Com dor</label></fieldset>
+    <section class="bloco" aria-labelledby="t-ex"><h2 class="bloco__titulo" id="t-ex">Exercícios</h2><div class="lista" id="exercicios"></div></section>
+    <div class="acoes"><button class="botao botao--texto" type="button" id="trocar">Trocar exercício</button><button class="botao botao--texto" type="button" id="ordem">Mudar a ordem</button><button class="botao botao--texto" type="button" id="encurtar">Encurtar</button></div>
+    <p class="texto-2" id="rascunho" hidden>Os exercícios e as cargas seguem os protocolos em rascunho, até a revisão de um profissional de educação física.</p>
+    </div>
+  </div>
+  <div class="acao-fixa" id="acao" hidden>
+    <button class="botao botao--principal" type="button" id="comecar"><svg class="icone" data-girando hidden="" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-circle-notch"/></svg><span data-rotulo>Começar</span></button>
+  </div>
+  <div class="recado recado--fixo" id="recado" role="status" hidden><span data-texto></span><button class="botao botao--texto" type="button" id="desfazer" hidden>Desfazer</button></div>
+  <div class="veu" id="folha-trocar" hidden><div class="folha" role="dialog" aria-modal="true" aria-labelledby="trocar-passo">
+    <p class="bloco__titulo" id="trocar-passo">Qual exercício?</p>
+    <p class="texto-2">Os do mesmo movimento que não carregam uma região com dor. Só hoje.</p>
+    <div class="lista" id="trocar-lista"></div>
+    <div class="aviso aviso--risco" id="trocar-erro" role="alert" hidden><svg class="icone" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-warning-circle"/></svg><div class="aviso__corpo"><p data-texto></p></div></div>
+    <button class="botao botao--texto" type="button" data-fechar>Fechar</button>
+  </div></div>
+  <div class="veu" id="folha-ordem" hidden><div class="folha" role="dialog" aria-modal="true" aria-labelledby="ordem-titulo">
+    <p class="bloco__titulo" id="ordem-titulo">Mudar a ordem</p>
+    <div class="lista" id="ordem-lista"></div>
+    <button class="botao botao--suave" type="button" data-fechar>Pronto</button>
+  </div></div>
+  <nav class="secoes" aria-label="Seções">
+    <a href="../comida/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-fork-knife-cheio"/></svg>Comida</a>
+    <a href="index.html" aria-current="page"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-barbell-cheio"/></svg>Treino</a>
+    <a href="../voce/index.html"><svg class="icone icone--vazio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle"/></svg><svg class="icone icone--cheio" aria-hidden="true"><use href="../../assets/icones/phosphor.svg#i-user-circle-cheio"/></svg>Você</a>
+  </nav>
+</main>
+<script src="../../assets/config.js"></script>
+<script src="../app.js"></script>
+<script src="treino.js"></script>
+<script src="../../assets/design/toada.js"></script>
+</body>
+</html>

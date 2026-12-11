@@ -13,6 +13,8 @@
      PR 22); o resto (sem rede, servidor fora, 403, 404) tenta depois. A tela que pôs um registro na fila pode tirá-lo
      de lá antes de subir (o "Desfazer").
   4. O service worker (sw.js): instalar na Tela de Início e abrir sem internet. Caminhos sempre relativos (DEC-103).
+     Os avisos (Web Push, PR 26 da entrega 1; DEC-212 no toada-sistema): T.avisos liga e desliga a inscrição deste aparelho, com a
+     chave pública VAPID que o workflow 52 devolve. Sair da conta desliga a inscrição deste aparelho.
   5. As telas da entrada: a abertura (passo 1, com ou sem o aceite, DEC-150), o e-mail (passo 15) e o código (passo 16),
      pelos webhooks do workflow 10 (DEC-126); o e-mail sem o pedido de acesso aceito ouve "Pedir para entrar".
   6. O Começo (PR 7, DEC-133): as respostas dos passos 2 a 14 ficam aqui até entrar; logo depois, de 18 anos em
@@ -91,7 +93,8 @@
     gravar(SESSAO, { token: r.token, email: email, faixa_etaria: r.faixa_etaria || null, estado: r.estado || null, desde: new Date().toISOString() });
   };
   // A sessão sai do aparelho (Sair, ou o porteiro recusou): o tempo de uso dela sai junto.
-  T.esquecerSessao = function () { gravar(SESSAO, null); gravar('toada-tempo', null); };
+  // O treino em andamento (treino/treino.js) sai junto: séries e cargas são dado de saúde (o T2 recupera pelo servidor).
+  T.esquecerSessao = function () { gravar(SESSAO, null); gravar('toada-tempo', null); gravar('toada-treino', null); desinscreverAqui(); };
   // De 14 a 17: o responsável confirmou (V12 ficou sabendo pelo workflow 15). A conta abre neste aparelho também.
   // Fez 18 anos com a sessão aberta (o servidor recusou o convite com so_14_a_17): a sessão passa a ser de 18+ e abre.
   T.fezDezoito = function () { var s = T.sessao(); if (s) { s.faixa_etaria = '18+'; s.estado = 'ativa'; gravar(SESSAO, s); } };
@@ -172,6 +175,72 @@
   if ('serviceWorker' in navigator && location.protocol === 'https:' && RAIZ) {
     window.addEventListener('load', function () { navigator.serviceWorker.register(RAIZ + 'sw.js', { scope: RAIZ }).catch(function () {}); });
   }
+
+  // ---------- 4b. Os avisos (Web Push; DEC-212 no toada-sistema) ----------
+  // A versão do texto do consentimento dos avisos (o "Ligar os avisos" de V8 e, depois, o "Sim" do Hoje).
+  T.VERSAO_AVISOS = 'avisos-v1';
+  function b64(s) {
+    var t = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '=';
+    var bin = atob(t), out = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out;
+  }
+  function registro() { return navigator.serviceWorker.getRegistration(RAIZ).then(function (r) { return r || navigator.serviceWorker.register(RAIZ + 'sw.js', { scope: RAIZ }); }); }
+  function desinscreverAqui() {
+    try {
+      if (!('serviceWorker' in navigator) || !RAIZ) return;
+      navigator.serviceWorker.getRegistration(RAIZ).then(function (r) { return r && r.pushManager && r.pushManager.getSubscription(); })
+        .then(function (s) { if (s) s.unsubscribe(); }).catch(function () {});
+    } catch (e) { /* sem service worker: nada a desligar */ }
+  }
+  T.avisos = {
+    // O aparelho recebe avisos? No iPhone e no iPad, só com o Toada na Tela de Início (iOS e iPadOS 16.4 ou mais novo).
+    suporta: function () { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext === true; },
+    instalado: function () { return navigator.standalone === true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches); },
+    apple: function () { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+    permissao: function () { return 'Notification' in window ? Notification.permission : 'default'; },
+    // A inscrição deste aparelho (ou null).
+    atual: function () {
+      if (!T.avisos.suporta()) return Promise.resolve(null);
+      return navigator.serviceWorker.getRegistration(RAIZ).then(function (r) { return r && r.pushManager ? r.pushManager.getSubscription() : null; }).catch(function () { return null; });
+    },
+    // Ligar: a permissão do aparelho (chamada direto do toque, como o iPhone pede), a inscrição com a chave do servidor e
+    // o workflow 52 (que dá o consentimento avisos e manda o "Avisos ligados"). Devolve { ok, motivo, estado }.
+    ligar: function (publica) {
+      if (!T.avisos.suporta()) return Promise.resolve({ ok: false, motivo: 'sem_suporte' });
+      if (!/^[A-Za-z0-9_-]{87}$/.test(String(publica || ''))) return Promise.resolve({ ok: false, motivo: 'sem_chave' });
+      var pedido;
+      try { pedido = Notification.requestPermission(); } catch (e) { pedido = null; }
+      return Promise.resolve(pedido).then(function (p) {
+        p = p || Notification.permission;
+        if (p !== 'granted') return { ok: false, motivo: p === 'denied' ? 'negado' : 'sem_resposta' };
+        var chave = b64(publica);
+        return registro().then(function (reg) {
+          return reg.pushManager.getSubscription().then(function (s) {
+            // Inscrito com outra chave (a do servidor mudou): desliga e liga de novo.
+            var mesma = s && s.options && s.options.applicationServerKey && new Uint8Array(s.options.applicationServerKey).join() === chave.join();
+            if (s && !mesma) return s.unsubscribe().then(function () { return null; });
+            return s;
+          }).then(function (s) { return s || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: chave }); });
+        }).then(function (s) {
+          var j = s.toJSON(), k = j.keys || {};
+          return T.chamar('avisos/inscricao', { endpoint: j.endpoint, p256dh: k.p256dh, auth: k.auth, versao: T.VERSAO_AVISOS }).then(function (r) {
+            // Recusado no servidor: a inscrição não fica no aparelho.
+            if (!r.ok && r.motivo !== 'sem_internet' && r.motivo !== 'erro') s.unsubscribe().catch(function () {});
+            return r;
+          });
+        }).catch(function () { return { ok: false, motivo: 'erro' }; });
+      });
+    },
+    // Desligar neste aparelho: o servidor apaga a inscrição, e o aparelho a desfaz.
+    desligar: function () {
+      return T.avisos.atual().then(function (s) {
+        if (!s) return T.chamar('avisos', {});
+        return T.chamar('avisos/inscricao/apagar', { endpoint: s.endpoint }).then(function (r) {
+          if (r.ok) return s.unsubscribe().catch(function () {}).then(function () { return r; });
+          return r;
+        });
+      });
+    },
+  };
 
   // ---------- Ajudas das telas ----------
   function mostrarErro(campo, texto) {
@@ -298,9 +367,8 @@
     });
   };
 
-  // O Início. Enquanto o Hoje não existe (PR 20), é a tela "Sua conta foi criada" (DEC-164 do toada-sistema):
-  // nenhum caminho do app leva a uma página que não está publicada.
-  T.INICIO = RAIZ + 'pronta.html';
+  // O Início é o Hoje (DEC-211 do toada-sistema, que troca a tela "Sua conta foi criada" da DEC-164).
+  T.INICIO = RAIZ + 'hoje/index.html';
   // Para onde vai quem acabou de entrar. Conta nova de 14 a 17: o convite ao responsável (passo 17). O resto: o Início.
   T.depoisDeEntrar = function (r) {
     if (r.nova && r.faixa_etaria === '14-17') return 'responsavel.html';
@@ -348,6 +416,8 @@
   // para entrar" (o pedido no site), com "Já fui aceito" e "Já tenho conta". A marca vale só nesta aba (sessionStorage):
   // voltar ao passo 1 depois de começar continua mostrando "Começar". Quem decide é o servidor, no passo 15.
   function telaAbertura() {
+    // Quem já entrou neste aparelho abre o app direto no Hoje (o ícone da Tela de Início abre a abertura).
+    if (T.sessao() && location.hash !== '#aceito') { location.replace(T.INICIO); return; }
     var ACEITO = 'toada-aceito';
     if (location.hash === '#aceito') { gravar(ACEITO, true, sessionStorage); history.replaceState(null, '', location.pathname + location.search); }
     var aceito = ler(ACEITO, sessionStorage) === true;
@@ -561,13 +631,6 @@
   if (tela === 'passo-1') telaAbertura();
   if (tela === 'passo-15') telaEmail();
   if (tela === 'passo-16') telaCodigo();
-  if (tela === 'pronta') {
-    var sp = T.sessao();
-    if (!sp) { T.sessaoAcabou(); return; }
-    // De 14 a 17, enquanto o responsável não confirma, a tela diz o que falta (e some quando ele confirma).
-    var espera = function () { var s1 = T.sessao(); document.getElementById('bloco-espera').hidden = !s1 || s1.estado !== 'aguardando_responsavel'; };
-    espera(); T.conferirResponsavel().then(espera);
-  }
   if (!NA_AREA) {
     T.fila.subir();
     // O passo 17 manda o convite agora, e V12 já pergunta o estado: as duas não perguntam de novo.
